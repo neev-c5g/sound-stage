@@ -1,18 +1,18 @@
 #!/system/bin/sh
-# EQ Engine boot step (NEMESIS service eqengine/boot, runs as root at every start).
+# NEEV Soundstage boot step (NEMESIS service neev-soundstage/boot, runs as root at every start).
 #
-# What it does: lays EQ Engine's copy of Android's effects list over the stock one, in memory
-# only (a bind mount), so Android's audio server can load the EQ Engine filter. /system is never
+# What it does: lays NEEV Soundstage's copy of Android's effects list over the stock one, in memory
+# only (a bind mount), so Android's audio server can load the NEEV Soundstage filter. /system is never
 # written. A restart without this step running gives the stock list back.
 #
 # Failsafes:
 #  - Applies only if the stock list is byte-for-byte the one this package was built from (md5).
 #  - Two-strike rule: it marks "applied" before mounting and "good" after GOOD_AFTER seconds
 #    with no unexpected audio-server restart. A start that never reached "good" is a strike;
-#    two strikes in a row turn EQ Engine off until the app turns it back on.
+#    two strikes in a row turn NEEV Soundstage off until the app turns it back on.
 #  - Crash watch: if Android's audio server restarts unexpectedly twice within 60 seconds, or
-#    three times in one start, it removes the overlay and turns EQ Engine off.
-#  - /data/eqengine/state/disabled (written by the app or the rescue stick) turns it off: the
+#    three times in one start, it removes the overlay and turns NEEV Soundstage off.
+#  - /data/neev-soundstage/state/disabled (written by the app or the rescue stick) turns it off: the
 #    overlay is removed within seconds and later starts skip this step.
 #
 # Stage 2 additions:
@@ -24,9 +24,9 @@
 #    Android's default. Fallbacks: tables that fail their check make that start use 3
 #    (state/conv_fallback says why); each unexpected audio server restart steps the choice down
 #    one level (4 -> 3 -> 0), kept in settings/converter with the reason in state/conv_cut.
-#  - Very high quality: with EQ Engine's converter tables (lib/libaudio-resampler.so) matching
+#  - Very high quality: with NEEV Soundstage's converter tables (lib/libaudio-resampler.so) matching
 #    the md5 recorded at install, it sets af.resampler.quality=4 and leaves state/vhq_load. The
-#    EQ Engine filter, which
+#    NEEV Soundstage filter, which
 #    Android's audio server loads with its effect list when it opens its outputs (before any app
 #    can play, so before it converts any audio), then loads those tables into the audio server
 #    (only there). Without the marker nothing is loaded and 4 behaves like 3. The marker stays
@@ -43,32 +43,32 @@
 #    then clears state/lab_active). An unexpected audio server restart while it is on removes it
 #    at once; such restarts (and those in the next 60 s) are put down to it: they neither step the
 #    converter down nor count towards "kept restarting".
-#  - Once Android has finished starting, it starts the EQ Engine app's background service,
+#  - Once Android has finished starting, it starts the NEEV Soundstage app's background service,
 #    which attaches the EQ to all music and re-attaches it after an audio restart. A watchdog
 #    checks every 60 s that the app's process is there and starts the service again if not.
 # Toolbox only: no awk, sed, grep, head or busybox.
 
 umask 022
-VER=0.8.5
-D=/data/eqengine
+VER=1.0.3
+D=/data/neev-soundstage
 S=$D/state
 TARGET=/system/etc/audio_effects.conf
 VENDOR=/vendor/etc/audio_effects.conf
 OURS=$D/conf/audio_effects.conf
-LIB=$D/lib/libeqengine.so
+LIB=$D/lib/libneevsoundstage.so
 VHQLIB=$D/lib/libaudio-resampler.so
 VHQSUM=$D/conf/libaudio-resampler.md5
 SET=$D/settings
 HAL_T=/system/lib/hw/audio.primary.tcc803x.so
-SVC=com.eqengine.app/.EqService
+SVC=kr.neev.soundstage/.EqService
 KEEP_CMD="sh $D/bin/act.sh keep"
 CPW_CMD="sh $D/bin/act.sh cpwboot"
 EXPECT_ORIG=4d98c1b38bd1d9eaf929d9b616c0d118
-EXPECT_OURS=69613834029b0e891c927e5843077c0d
+EXPECT_OURS=57d7e2d7b44a98eb0ecf0948a0490d09
 GOOD_AFTER=45
 # Tests can point these elsewhere.
 [ -n "$EQE_TEST_ROOT" ] && {
-    D=$EQE_TEST_ROOT/data/eqengine; S=$D/state; OURS=$D/conf/audio_effects.conf; LIB=$D/lib/libeqengine.so; SET=$D/settings
+    D=$EQE_TEST_ROOT/data/neev-soundstage; S=$D/state; OURS=$D/conf/audio_effects.conf; LIB=$D/lib/libneevsoundstage.so; SET=$D/settings
     VHQLIB=$D/lib/libaudio-resampler.so; VHQSUM=$D/conf/libaudio-resampler.md5
     HAL_T=$EQE_TEST_ROOT/system/lib/hw/audio.primary.tcc803x.so
     TARGET=$EQE_TEST_ROOT/system/etc/audio_effects.conf; VENDOR=$EQE_TEST_ROOT/vendor/etc/audio_effects.conf
@@ -143,7 +143,7 @@ mounted() {
     return 1
 }
 
-# 0 = the file at $1 is now EQ Engine's own $2, byte for byte (0.7.6: EQ Engine unmounts only its
+# 0 = the file at $1 is now NEEV Soundstage's own $2, byte for byte (0.7.6: NEEV Soundstage unmounts only its
 # own mounts, never another package's at the same path)
 ours() {
     [ -f "$2" ] || return 1
@@ -213,7 +213,7 @@ flat() {
 }
 
 vhq_ok() {
-    # EQ Engine's converter tables are there and are the ones installed (md5 recorded at install)
+    # NEEV Soundstage's converter tables are there and are the ones installed (md5 recorded at install)
     [ -f $VHQLIB ] && [ -f $VHQSUM ] || return 1
     _want=""
     read _want < $VHQSUM
@@ -237,7 +237,7 @@ conv_want() {
 }
 
 conv_quality() {
-    # Sets CONV to what this start uses. Leaves $S/vhq_load (read by the EQ Engine filter in the
+    # Sets CONV to what this start uses. Leaves $S/vhq_load (read by the NEEV Soundstage filter in the
     # audio server) exactly when it is 4; the marker is rewritten in place, never removed first,
     # so an audio server starting right now sees it. Falls back to 3 when the tables fail their
     # check. (Called directly, not in $(...): its event lines must not end up in CONV.)
@@ -250,9 +250,9 @@ conv_quality() {
             return
         fi
         CONV=3
-        echo "EQ Engine's converter tables failed their check" > $S/conv_fallback
+        echo "NEEV Soundstage's converter tables failed their check" > $S/conv_fallback
         chmod 644 $S/conv_fallback
-        event "very high quality converter: EQ Engine's converter tables failed their check; using high quality"
+        event "very high quality converter: NEEV Soundstage's converter tables failed their check; using high quality"
     fi
     rm -f $S/vhq_load
 }
@@ -293,7 +293,7 @@ conv_step_down() {
     event "audio converter stepped down to $_to: $1"
 }
 
-# The Lab driver watch laid over the audio driver: only while the file there is EQ Engine's own
+# The Lab driver watch laid over the audio driver: only while the file there is NEEV Soundstage's own
 # (after 0.7.6, as for the effects list and the CarPlay layer: another package's mount on that path
 # is never taken for it nor removed). 0.6.0's 48 kHz policy copy cannot outlast a car start, so
 # audio_policy.conf is not looked at any more.
@@ -343,7 +343,7 @@ keep_start() {
 }
 
 lab_off() {
-    # removes the Lab driver watch (EQ Engine's own only); 0 when it is not left
+    # removes the Lab driver watch (NEEV Soundstage's own only); 0 when it is not left
     _i=0
     while [ $_i -lt 5 ] && lab_mounted; do
         umount $HAL_T
@@ -428,7 +428,7 @@ app_running() {
     ps | {
         _f=""
         while read _u _p _pp _v _r _w _pc _s _n _x; do
-            [ "$_n" = com.eqengine.app ] && _f=yes
+            [ "$_n" = kr.neev.soundstage ] && _f=yes
         done
         [ -n "$_f" ] && echo yes
     }
@@ -497,7 +497,7 @@ unmount_all() {
 
 # (after 0.7.8) Once the zygote runs, NEMESIS 1.17's LivePatch has built its farms (from its script
 # at app_process, just before the zygote). A farm laid over /system/etc after the car start's
-# overlay hides it: the audio server running now has EQ Engine's list, but the next one (an audio
+# overlay hides it: the audio server running now has NEEV Soundstage's list, but the next one (an audio
 # restart) would read the factory list. Then the overlay is laid again where the farm shows the
 # file, when that is the factory list (never over another package's). Once per zygote.
 FX_FARM=""
@@ -508,13 +508,13 @@ fx_farm_check() {
     [ "$RP" = "$TARGET" ] && return 0
     mounted && ours $TARGET $OURS && return 0
     if [ "$(md5of $TARGET)" != "$EXPECT_ORIG" ]; then
-        event "a NEMESIS LivePatch farm shows Android's effects list from $RP, and it is not the factory list: left alone; the next audio server may not load EQ Engine"
+        event "a NEMESIS LivePatch farm shows Android's effects list from $RP, and it is not the factory list: left alone; the next audio server may not load NEEV Soundstage"
         return 0
     fi
     if $MOUNT -o bind $OURS $RP && mounted && ours $TARGET $OURS; then
         event "effects list overlay laid again at $RP: a NEMESIS LivePatch farm was laid over its folder after the car start's overlay"
     else
-        event "a NEMESIS LivePatch farm hides the effects list overlay, and it could not be laid again at $RP: the next audio server may not load EQ Engine"
+        event "a NEMESIS LivePatch farm hides the effects list overlay, and it could not be laid again at $RP: the next audio server may not load NEEV Soundstage"
     fi
 }
 
@@ -556,38 +556,38 @@ stat_start() {
     STAT_START=$CS_SECS
 }
 
-# $1 = pid: FX = ours (EQ Engine's filter is loaded, so it read EQ Engine's list), factory (effect
-# libraries from the factory list and not EQ Engine's) or none (no effect library loaded yet)
+# $1 = pid: FX = ours (NEEV Soundstage's filter is loaded, so it read NEEV Soundstage's list), factory (effect
+# libraries from the factory list and not NEEV Soundstage's) or none (no effect library loaded yet)
 fx_now() {
     FX=none
     [ -f $PROC/$1/maps ] || return 0
     while read _a _p _o _d _i _f; do
         case "$_f" in
             # (after 0.7.6: also the previous version's, removed by an update before a restart)
-            */libeqengine.so|*/libeqengine.so" (deleted)") FX=ours; return 0 ;;
+            */libneevsoundstage.so|*/libneevsoundstage.so" (deleted)") FX=ours; return 0 ;;
             */soundfx/*) FX=factory ;;
         esac
     done < $PROC/$1/maps
 }
 
-# (after 0.7.6) EQ Engine's filter is in that process only as the file an update removed: the
+# (after 0.7.6) NEEV Soundstage's filter is in that process only as the file an update removed: the
 # previous version, until the next car start or audio restart
 maps_old_only() {
     [ -f $PROC/$1/maps ] || return 1
     _mo=1
     while read _a _p _o _d _i _f; do
         case "$_f" in
-            */libeqengine.so) return 1 ;;
-            */libeqengine.so" (deleted)") _mo=0 ;;
+            */libneevsoundstage.so) return 1 ;;
+            */libneevsoundstage.so" (deleted)") _mo=0 ;;
         esac
     done < $PROC/$1/maps
     return $_mo
 }
 
 # Where Android's audio server was when the overlay went in (0.6.9): state/boot_timing and one
-# event line. If it had already loaded the factory list, this start has no EQ Engine until Android's
+# event line. If it had already loaded the factory list, this start has no NEEV Soundstage until Android's
 # audio restarts: state/late_list tells the app, which offers that restart (parked). Not right
-# after an install: that audio server started before EQ Engine existed (expected, and the install
+# after an install: that audio server started before NEEV Soundstage existed (expected, and the install
 # says to restart the car).
 # Right after the mount (0.6.10), with builtins only: the audio server's pid and what it has
 # loaded at that moment (SNAP_MS, SNAP_FX, T_CHECK). 0.6.9 looked after the housekeeping, so a list
@@ -633,7 +633,7 @@ early_check() {
             ;;
     esac
     case "$FX_AT" in
-        ours) _fxt="EQ Engine's effects list" ;;
+        ours) _fxt="NEEV Soundstage's effects list" ;;
         factory) _fxt="the factory effects list" ;;
         none) _fxt="no effect library yet" ;;
         *) _fxt="? (not found)" ;;
@@ -655,8 +655,8 @@ early_check() {
     if [ "$RESULT" = late ] && [ $FRESH = 0 ]; then
         echo "$BID $_ms" > $S/late_list
         chmod 644 $S/late_list
-        REASON="effects list overlay applied, but the audio server read its effects list before it: EQ Engine is not active until Android's audio is restarted (parked)"
-        event "Android's audio server ($_ms) read the factory effects list before the overlay was in place: EQ Engine is not active this start. Restart Android audio once (parked); the EQ Engine app offers it"
+        REASON="effects list overlay applied, but the audio server read its effects list before it: NEEV Soundstage is not active until Android's audio is restarted (parked)"
+        event "Android's audio server ($_ms) read the factory effects list before the overlay was in place: NEEV Soundstage is not active this start. Restart Android audio once (parked); the NEEV Soundstage app offers it"
     fi
 }
 
@@ -712,24 +712,24 @@ NM_STATE=""
 PRE_MOUNTED=0
 if [ -f $S/disabled ]; then
     read WHY < $S/disabled
-    NM_STATE=off; NM_REASON="turned off ($WHY). Turn it back on in the EQ Engine app."; NM_PHASE=off
+    NM_STATE=off; NM_REASON="turned off ($WHY). Turn it back on in the NEEV Soundstage app."; NM_PHASE=off
 elif [ $STRIKES -ge 2 ]; then
-    echo "two starts in a row ended before EQ Engine was confirmed good" > $S/disabled
-    NM_STATE=off; NM_REASON="two starts in a row ended before EQ Engine was confirmed good. Turn it back on in the app."; NM_PHASE=off
+    echo "two starts in a row ended before NEEV Soundstage was confirmed good" > $S/disabled
+    NM_STATE=off; NM_REASON="two starts in a row ended before NEEV Soundstage was confirmed good. Turn it back on in the app."; NM_PHASE=off
 elif [ -f $VENDOR ]; then
     NM_STATE=refused; NM_REASON="this unit has $VENDOR, which Android reads instead; not applying"; NM_PHASE=refused
 elif mounted && ours $TARGET $OURS; then
     # Already applied during this start (the service was restarted, for example by a reinstall).
-    # Only EQ Engine's own list counts (after 0.7.6): another package's file laid over it goes on
+    # Only NEEV Soundstage's own list counts (after 0.7.6): another package's file laid over it goes on
     # to the checks below and is refused, untouched. (If conf/audio_effects.conf ever changes, an
     # update before a restart would meet the old version's list here: accept its md5 too then.)
     PRE_MOUNTED=1
 elif mounted; then
-    NM_STATE=refused; NM_REASON="another package's file is laid over Android's effects list: EQ Engine does not apply itself while it is there, and leaves it alone"; NM_PHASE=refused
+    NM_STATE=refused; NM_REASON="another package's file is laid over Android's effects list: NEEV Soundstage does not apply itself while it is there, and leaves it alone"; NM_PHASE=refused
 elif [ ! -f $LIB ]; then
     NM_STATE=refused; NM_REASON="the filter library is missing ($LIB)"; NM_PHASE=refused
 elif [ ! -f $OURS ]; then
-    NM_STATE=refused; NM_REASON="EQ Engine's effects list is missing ($OURS)"; NM_PHASE=refused
+    NM_STATE=refused; NM_REASON="NEEV Soundstage's effects list is missing ($OURS)"; NM_PHASE=refused
 else
     O=$(md5of $TARGET)
     W=""
@@ -737,7 +737,7 @@ else
     if [ "$O" != "$EXPECT_ORIG" ]; then
         NM_STATE=refused; NM_REASON="Android's effects list is not the one this package was built for (md5 $O); not applying"; NM_PHASE=refused
     elif [ "$W" != "$EXPECT_OURS" ]; then
-        NM_STATE=refused; NM_REASON="EQ Engine's copy of the effects list is damaged (md5 $W); not applying"; NM_PHASE=refused
+        NM_STATE=refused; NM_REASON="NEEV Soundstage's copy of the effects list is damaged (md5 $W); not applying"; NM_PHASE=refused
     else
         # Mark first: if the unit restarts during or right after this, the next start counts a
         # strike. Except right after an install (state/fresh_install, from postinstall): the audio
@@ -804,7 +804,7 @@ if [ -f $S/events.log ]; then
 fi
 
 [ -n "$EV_PREV" ] && event "$EV_PREV"
-event "EQ Engine boot step $VER starting (strikes $STRIKES)"
+event "NEEV Soundstage boot step $VER starting (strikes $STRIKES)"
 [ -n "$NM_STATE" ] && stop_here "$NM_STATE" "$NM_REASON" "$NM_PHASE"
 
 if [ $PRE_MOUNTED = 1 ]; then
@@ -832,7 +832,7 @@ conv_quality
 setprop af.resampler.quality $CONV
 start_capture
 if [ "$CONV" = 4 ]; then
-    event "audio converter: very high quality requested (af.resampler.quality=4, EQ Engine's tables)"
+    event "audio converter: very high quality requested (af.resampler.quality=4, NEEV Soundstage's tables)"
 elif [ "$CONV" = 3 ]; then
     event "audio converter: high quality requested (af.resampler.quality=3)"
 else
@@ -894,7 +894,7 @@ while :; do
         if [ $EXP = 1 ]; then
             event "audio server restarted on request (pid $MSPID -> ${NEW:-?})"
         elif [ -n "$ZYNEW" ]; then
-            event "audio server restarted with Android's framework (zygote $ZYPID -> $ZYNEW, audio server $MSPID -> ${NEW:-?}): init restarts the audio server with it, so it is not counted against EQ Engine and the converter is kept; the log is in state/crash.log"
+            event "audio server restarted with Android's framework (zygote $ZYPID -> $ZYNEW, audio server $MSPID -> ${NEW:-?}): init restarts the audio server with it, so it is not counted against NEEV Soundstage and the converter is kept; the log is in state/crash.log"
             crash_snapshot "Android's framework restarted: zygote $ZYPID -> $ZYNEW, audio server $MSPID -> ${NEW:-?}"
             ZYPID=""
             [ "$ZYNEW" != "?" ] && ZYPID=$ZYNEW
@@ -931,7 +931,7 @@ while :; do
                 echo "Android's audio server kept restarting" > $S/disabled
                 reset_conv
                 if unmount_all; then OVERLAY=0; fi
-                stop_here crashed "Android's audio server kept restarting; EQ Engine removed itself and is off until you turn it back on" crashed
+                stop_here crashed "Android's audio server kept restarting; NEEV Soundstage removed itself and is off until you turn it back on" crashed
             fi
             LASTR=$NOW
         fi
@@ -952,35 +952,35 @@ while :; do
         set_lastboot good
         REASON="effects list overlay applied and confirmed"
         event "confirmed good"
-        if [ -n "$MSPID" ] && [ -f $PROC/$MSPID/maps ] && ! maps_has $MSPID libeqengine.so && \
+        if [ -n "$MSPID" ] && [ -f $PROC/$MSPID/maps ] && ! maps_has $MSPID libneevsoundstage.so && \
            [ $FRESH = 1 ] && [ "$MSPID" = "$FRESH_MS" ]; then
             # Right after an install, the audio server that was already running started before EQ
             # Engine existed: expected, and the install's instructions say to restart the car.
-            REASON="effects list overlay applied; just installed: the running audio server started before EQ Engine was installed and loads it at the next car start or audio restart (parked)"
-            event "just installed: the running audio server ($MSPID) started before EQ Engine was installed; it loads EQ Engine at the next car start or audio restart (parked)"
+            REASON="effects list overlay applied; just installed: the running audio server started before NEEV Soundstage was installed and loads it at the next car start or audio restart (parked)"
+            event "just installed: the running audio server ($MSPID) started before NEEV Soundstage was installed; it loads NEEV Soundstage at the next car start or audio restart (parked)"
         elif [ -n "$MSPID" ] && [ $FRESH = 1 ] && [ "$MSPID" = "$FRESH_MS" ] && maps_old_only $MSPID; then
             # (after 0.7.6) an update: the running audio server still has the previous version's
             # filter (its file removed by the update), which goes on working until then
             REASON="effects list overlay applied; just installed (an update): the running audio server has the previous version until the next car start or audio restart (parked)"
             event "just installed (an update): the running audio server ($MSPID) has the previous version's filter; this version's loads at the next car start or audio restart (parked)"
-        elif [ -n "$MSPID" ] && [ -f $PROC/$MSPID/maps ] && ! maps_has $MSPID libeqengine.so; then
+        elif [ -n "$MSPID" ] && [ -f $PROC/$MSPID/maps ] && ! maps_has $MSPID libneevsoundstage.so; then
             # The audio server read its effects list before the overlay was in place (0.6.3, one car
             # start in three): no EQ, no converter tables, no 48 kHz output in it. No restart from
             # here: the rear camera runs in the same process.
-            REASON="effects list overlay applied, but the audio server read its effects list before it: EQ Engine is not active until Android's audio is restarted (parked)"
+            REASON="effects list overlay applied, but the audio server read its effects list before it: NEEV Soundstage is not active until Android's audio is restarted (parked)"
             # already noted at the mount (early_check) or not: the app offers the restart either way
             _ll=""
             [ -f $S/late_list ] && read _ll < $S/late_list
             if [ "$_ll" != "$BID $MSPID" ]; then
                 echo "$BID $MSPID" > $S/late_list
                 chmod 644 $S/late_list
-                event "EQ Engine's filter is not loaded in the audio server ($MSPID): it read its effects list before the overlay. Restart Android audio once (parked)"
+                event "NEEV Soundstage's filter is not loaded in the audio server ($MSPID): it read its effects list before the overlay. Restart Android audio once (parked)"
             fi
         elif [ "$CONV" = 4 ] && [ -n "$MSPID" ]; then
             if maps_has $MSPID libaudio-resampler.so; then
-                event "very high quality converter: EQ Engine's tables are loaded in the audio server ($MSPID)"
+                event "very high quality converter: NEEV Soundstage's tables are loaded in the audio server ($MSPID)"
             else
-                event "very high quality converter: EQ Engine's tables are not loaded in the audio server ($MSPID); it uses high quality's"
+                event "very high quality converter: NEEV Soundstage's tables are not loaded in the audio server ($MSPID); it uses high quality's"
             fi
         fi
     fi
@@ -999,7 +999,7 @@ while :; do
         SVC_STARTED=1
         LASTWD=$NOW
         event "Android has started; starting the EQ service: $(flat $(am startservice -n $SVC 2>&1))"
-        # (after 0.7.6) the boot step runs again when EQ Engine is turned back on: a keeper still
+        # (after 0.7.6) the boot step runs again when NEEV Soundstage is turned back on: a keeper still
         # running from before carries on (it follows the setting), so no second one cancels its
         # track hold in the middle of a rate change
         if keep_alive; then

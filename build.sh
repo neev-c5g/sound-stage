@@ -27,13 +27,13 @@ EPOCH=${SOURCE_DATE_EPOCH:-1577836800}
 export TZ=UTC
 stamp() { find "$@" -exec touch -h -d "@$EPOCH" {} + ; }
 for chk in \
-    "app/src/com/eqengine/app/MainActivity.java:static final String VERSION = \"$VER\";" \
+    "app/src/kr/neev/soundstage/MainActivity.java:static final String VERSION = \"$VER\";" \
     "app/AndroidManifest.xml:android:versionName=\"$VER\"" \
     "pkg/bin/act.sh:VER=$VER" \
     "pkg/bin/boot.sh:VER=$VER" \
-    "pkg/scripts/pre.sh:EQ Engine $VER preinstall" \
-    "pkg/scripts/post.sh:EQ Engine $VER installed" \
-    "stick/README-EQENGINE.txt:EQ Engine $VER (NEMESIS package"; do
+    "pkg/scripts/pre.sh:NEEV Soundstage $VER preinstall" \
+    "pkg/scripts/post.sh:NEEV Soundstage $VER installed" \
+    "stick/README-NEEV_SOUNDSTAGE.txt:NEEV Soundstage $VER (NEMESIS package"; do
     f=${chk%%:*}
     want=${chk#*:}
     grep -qF "$want" "$HERE/$f" || { echo "version mismatch: $f does not have '$want' (pkg/NEMESIS.data says $VER)"; exit 1; }
@@ -55,18 +55,18 @@ cp "$B/res.apk" "$B/unsigned.apk"
 stamp "$B/dex"
 (cd "$B/dex" && zip -q -X "$B/unsigned.apk" classes.dex)
 # The app must keep its signing key, or updates will not install over the app on the car.
-if [ ! -f "$KEYS/eqengine.keystore" ] && [ "${EQE_NEW_KEY:-}" != 1 ]; then
-    echo "keys/eqengine.keystore is missing. Restore it (see README.md, Building from source); EQE_NEW_KEY=1 makes a new one." >&2
+if [ ! -f "$KEYS/neevsoundstage.keystore" ] && [ "${EQE_NEW_KEY:-}" != 1 ]; then
+    echo "keys/neevsoundstage.keystore is missing. Restore it (see README.md, Building from source); EQE_NEW_KEY=1 makes a new one." >&2
     exit 1
 fi
-if [ ! -f "$KEYS/eqengine.keystore" ]; then
+if [ ! -f "$KEYS/neevsoundstage.keystore" ]; then
     mkdir -p "$KEYS"
-    keytool -genkeypair -keystore "$KEYS/eqengine.keystore" -alias eqengine -keyalg RSA -keysize 2048 \
-        -validity 10000 -storepass eqengine -keypass eqengine -dname 'CN=EQ Engine,O=EQ Engine,C=US' 2>/dev/null
+    keytool -genkeypair -keystore "$KEYS/neevsoundstage.keystore" -alias neevsoundstage -keyalg RSA -keysize 2048 \
+        -validity 10000 -storepass neevsoundstage -keypass neevsoundstage -dname 'CN=EQ Engine,O=EQ Engine,C=US' 2>/dev/null
 fi
 javac --release 8 -Xlint:-options -cp "$T/apksig-8.13.2.jar" -d "$B/apktool" "$HERE/tools/apktool/ApkTool.java"
-java -cp "$APKSIG" ApkTool sign "$B/unsigned.apk" "$B/EQEngine.apk" "$KEYS/eqengine.keystore" eqengine eqengine 9
-java -cp "$APKSIG" ApkTool verify "$B/EQEngine.apk" 19
+java -cp "$APKSIG" ApkTool sign "$B/unsigned.apk" "$B/NeevSoundstage.apk" "$KEYS/neevsoundstage.keystore" neevsoundstage neevsoundstage 9
+java -cp "$APKSIG" ApkTool verify "$B/NeevSoundstage.apk" 19
 
 echo "== package"
 P=$B/pkg
@@ -77,9 +77,9 @@ cp "$HERE/pkg/NEMESIS.data" "$P/"
 python3 "$HERE/tests/meta/check_meta.py" "$P/NEMESIS.data"
 # every language has every text (app/res/values*), and no text is left in the code
 python3 "$HERE/tests/lang/check_lang.py" "$HERE"
-python3 "$HERE/tools/loudness/iso226_presets.py" --check "$HERE/app/src/com/eqengine/app/Loudness.java"
-cp "$B/EQEngine.apk" "$P/app/"
-cp "$HERE/native/out/libeqengine.so" "$HERE/native/out/libaudio-resampler.so" "$HERE/native/out/eqe_drvwatch.so" \
+python3 "$HERE/tools/loudness/iso226_presets.py" --check "$HERE/app/src/kr/neev/soundstage/Loudness.java"
+cp "$B/NeevSoundstage.apk" "$P/app/"
+cp "$HERE/native/out/libneevsoundstage.so" "$HERE/native/out/libaudio-resampler.so" "$HERE/native/out/eqe_drvwatch.so" \
     "$HERE/native/out/eqe_cpwatch.so" "$P/lib/"
 set -- $(md5sum "$HERE/native/out/libaudio-resampler.so")
 echo "$1" > "$P/lib/libaudio-resampler.md5"
@@ -103,25 +103,25 @@ stamp "$P"
 S=$B/stick
 mkdir -p "$S/packages"
 # in a sorted order (zip -r takes the filesystem's), NEMESIS.data first
-(cd "$P" && { echo NEMESIS.data; find favicon.png app lib conf bin scripts -type f | LC_ALL=C sort; } | zip -q -X -D -@ "$S/packages/eqengine.zip")
-printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/eqengine.zip\n' > "$S/NEMESIS.data"
-cp "$HERE/stick/README-EQENGINE.txt" "$S/"
-mkdir -p "$S/EQENGINE-source"
-cp -r "$HERE/native" "$S/EQENGINE-source/"
-rm -rf "$S/EQENGINE-source/native/out"
+(cd "$P" && { echo NEMESIS.data; find favicon.png app lib conf bin scripts -type f | LC_ALL=C sort; } | zip -q -X -D -@ "$S/packages/neevsoundstage.zip")
+printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/neevsoundstage.zip\n' > "$S/NEMESIS.data"
+cp "$HERE/stick/README-NEEV_SOUNDSTAGE.txt" "$S/"
+mkdir -p "$S/NEEV_SOUNDSTAGE-source"
+cp -r "$HERE/native" "$S/NEEV_SOUNDSTAGE-source/"
+rm -rf "$S/NEEV_SOUNDSTAGE-source/native/out"
 cp -r "$HERE/app" "$HERE/pkg" "$HERE/rescue" "$HERE/tests" "$HERE/vhq" "$HERE/third_party" "$HERE/tools" \
-    "$HERE/build.sh" "$S/EQENGINE-source/"
-rm -f "$S/EQENGINE-source/tests/host_test" "$S/EQENGINE-source/tests/conf/parse"
-rm -f "$S/EQENGINE-source/vhq/neon/"*.o "$S/EQENGINE-source/vhq/neon/"*.elf "$S/EQENGINE-source/vhq/neon/"*.bin
-rm -f "$HERE"/eqengine-stick*.zip "$HERE"/eqengine-rescue-stick*.zip "$HERE"/eqengine-[0-9]*.zip
+    "$HERE/build.sh" "$S/NEEV_SOUNDSTAGE-source/"
+rm -f "$S/NEEV_SOUNDSTAGE-source/tests/host_test" "$S/NEEV_SOUNDSTAGE-source/tests/conf/parse"
+rm -f "$S/NEEV_SOUNDSTAGE-source/vhq/neon/"*.o "$S/NEEV_SOUNDSTAGE-source/vhq/neon/"*.elf "$S/NEEV_SOUNDSTAGE-source/vhq/neon/"*.bin
+rm -f "$HERE"/neevsoundstage-stick*.zip "$HERE"/neevsoundstage-rescue-stick*.zip "$HERE"/neevsoundstage-[0-9]*.zip
 # the package on its own, for the NEMESIS Package Store (the portal takes the zip with NEMESIS.data
 # at its root; it names downloads <id>-<version>.zip)
-cp "$S/packages/eqengine.zip" "$HERE/eqengine-$VER.zip"
+cp "$S/packages/neevsoundstage.zip" "$HERE/neevsoundstage-$VER.zip"
 stamp "$S"
-(cd "$S" && { echo NEMESIS.data; find README-EQENGINE.txt packages EQENGINE-source -type f | LC_ALL=C sort; } | zip -q -X -D -@ "$HERE/eqengine-stick-$VER.zip")
+(cd "$S" && { echo NEMESIS.data; find README-NEEV_SOUNDSTAGE.txt packages NEEV_SOUNDSTAGE-source -type f | LC_ALL=C sort; } | zip -q -X -D -@ "$HERE/neevsoundstage-stick-$VER.zip")
 rm -rf "$B/rescue"; mkdir -p "$B/rescue"
-cp "$HERE/rescue/NEMESIS.data" "$HERE/rescue/NEMESIS.emergency" "$HERE/rescue/eqengine-off.sh" "$HERE/rescue/README-RESCUE.txt" "$B/rescue/"
+cp "$HERE/rescue/NEMESIS.data" "$HERE/rescue/NEMESIS.emergency" "$HERE/rescue/neevsoundstage-off.sh" "$HERE/rescue/README-RESCUE.txt" "$B/rescue/"
 chmod 644 "$B/rescue/"*
 stamp "$B/rescue"
-(cd "$B/rescue" && zip -q -X -D -r "$HERE/eqengine-rescue-stick-$VER.zip" NEMESIS.data NEMESIS.emergency eqengine-off.sh README-RESCUE.txt)
-echo "built $HERE/eqengine-stick-$VER.zip, $HERE/eqengine-$VER.zip (the package, for the store) and $HERE/eqengine-rescue-stick-$VER.zip"
+(cd "$B/rescue" && zip -q -X -D -r "$HERE/neevsoundstage-rescue-stick-$VER.zip" NEMESIS.data NEMESIS.emergency neevsoundstage-off.sh README-RESCUE.txt)
+echo "built $HERE/neevsoundstage-stick-$VER.zip, $HERE/neevsoundstage-$VER.zip (the package, for the store) and $HERE/neevsoundstage-rescue-stick-$VER.zip"

@@ -579,7 +579,7 @@ int cpa_eq(void) {
               what);
     }
 
-    /* 14. (after 0.7.6) an update of EQ Engine deletes /data/eqengine while the CarPlay app runs the
+    /* 14. (after 0.7.6) an update of EQ Engine deletes /data/neev-soundstage while the CarPlay app runs the
        watch: the live file the app reads is made again within about a second, and the notes go on in
        a new file (the old one is renamed here, so run.sh still reads all of them) */
     {

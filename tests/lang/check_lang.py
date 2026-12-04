@@ -19,7 +19,7 @@ ARGS = [a for a in sys.argv[1:] if a != "--accept"]
 ROOT = ARGS[0] if ARGS else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 LOCK = os.path.join(ROOT, "tests", "lang", "english.txt")
 RES = os.path.join(ROOT, "app", "res")
-SRC = os.path.join(ROOT, "app", "src", "com", "eqengine", "app")
+SRC = os.path.join(ROOT, "app", "src", "kr", "neev", "soundstage")
 LANGS = ["ko", "fr", "es"]
 bad = []
 
@@ -185,7 +185,7 @@ for n in en:
 SHOWN = r"(?:Ui\.(?:text|button|chip|card|switchRow|actionRow)|\bsetText|overlay\.(?:show|confirm|prompt|choose|progress|finish)|\btell|\bbegin" \
         r"|headerLine|\bheader|headerButton|headerSwitch|drawText|rootAsync)\("
 # what is the same in every language: units, names of files and folders, symbols
-SAME = re.compile(r"^[^A-Za-z]*$|^(\W|\d|Hz|kHz|dB|ms|us|s|Q|EQ|x)+$|^ ?(curves|conv|open|restart|save|report|trace|on|off|shot) ?'?$|EQENGINE|^eqengine-")
+SAME = re.compile(r"^[^A-Za-z]*$|^(\W|\d|Hz|kHz|dB|ms|us|s|Q|EQ|x)+$|^ ?(curves|conv|open|restart|save|report|trace|on|off|shot) ?'?$|NEEV_SOUNDSTAGE|^neevsoundstage-")
 for f, t in plain.items():
     for m in re.finditer(SHOWN, t):
         if t[m.start() - 5:m.start()].endswith("void "):

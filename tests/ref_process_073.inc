@@ -1,6 +1,6 @@
 /* process_frames as it was in 0.7.3 (one sample at a time through every band), kept as the
  * reference the block version is checked against bit for bit (host_test.c, "bands a block at a
- * time"). Included after eqengine.c. The seat delay's changes are 0x329's here too (they glide; 0.7.3
+ * time"). Included after neevsoundstage.c. The seat delay's changes are 0x329's here too (they glide; 0.7.3
  * crossfaded them), and since 0x32A there are two sets of filters and a crossfade between them, each
  * run here as 0.7.3 ran its one. */
 static inline double biquad(band_t *b, int ch, double x) {

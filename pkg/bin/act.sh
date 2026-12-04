@@ -1,14 +1,14 @@
 #!/system/bin/sh
-# EQ Engine app actions (run as root through NEMESIS's root channel, which limits a command to
+# NEEV Soundstage app actions (run as root through NEMESIS's root channel, which limits a command to
 # 767 bytes; that is why these live here instead of in the app).
 #
 #   act.sh save <usb root> <app files dir> <1 = with Android dumps | 0>
 #   act.sh crashsave <app files dir> <usb root>...
 #                          (the app's crash handler) save ... 0 to the first of the sticks that is
-#                          already EQ Engine's (an EQENGINE folder or README-EQENGINE.txt); none:
+#                          already NEEV Soundstage's (an NEEV_SOUNDSTAGE folder or README-NEEV_SOUNDSTAGE.txt); none:
 #                          nothing is written
 #   act.sh restart [4|3|0] restart Android's audio server (optionally setting the converter first:
-#                          4 very high quality with EQ Engine's tables, 3 high, 0 Android default);
+#                          4 very high quality with NEEV Soundstage's tables, 3 high, 0 Android default);
 #                          one at a time, COOLDOWN seconds apart at least, and it returns only after
 #                          Android reports its audio reconnected (or RECONNECT_MAX seconds)
 #   act.sh conv 4|3|0      converter choice without a restart: the next audio server start (an
@@ -26,12 +26,12 @@
 #                          step (see "48 kHz output" below)
 #   act.sh report <usb root> <app files dir> <seconds>
 #                          the car report: one text file on the stick, for sharing (no personal data)
-#   act.sh off             turn EQ Engine off (later starts are stock)
-#   act.sh on              turn EQ Engine back on and start the boot step
+#   act.sh off             turn NEEV Soundstage off (later starts are stock)
+#   act.sh on              turn NEEV Soundstage back on and start the boot step
 #   act.sh open <pkg/cls>  open one of Hyundai's Sound Settings screens (Lab page)
 #   act.sh trace <seconds> record the system log and before/after audio snapshots (Lab page)
 #   act.sh curves save|load <usb root>
-#                          the four user slots to or from the stick's EQENGINE_CURVES folder
+#                          the four user slots to or from the stick's NEEV_SOUNDSTAGE_CURVES folder
 #   act.sh factory <usb root>
 #                          copy the factory CarPlay app, the apps it works with, the libraries they
 #                          load and Android's framework to the stick, for study on a PC (private;
@@ -39,8 +39,8 @@
 # Prints EQE_OK at the end when the action completed, or EQE_WAIT (then the reason) when a restart
 # was refused because another one is running or the last one was too recent.
 
-VER=0.8.5
-D=/data/eqengine
+VER=1.0.3
+D=/data/neev-soundstage
 S=$D/state
 TARGET=/system/etc/audio_effects.conf
 NEM=/system/xbin/nemesis
@@ -52,7 +52,7 @@ SETTLE=3
 PROC=/proc
 # Tests (tests/act/run.sh) point these at a simulated unit.
 if [ -n "$EQE_TEST_ROOT" ]; then
-    D=$EQE_TEST_ROOT/data/eqengine
+    D=$EQE_TEST_ROOT/data/neev-soundstage
     S=$D/state
     LAB=$D/lab
     PROC=$EQE_TEST_ROOT/proc
@@ -221,7 +221,7 @@ ns_id() {
     done
 }
 
-# 0 = the file at $1 is now EQ Engine's own $2, byte for byte (0.7.6: EQ Engine unmounts only its
+# 0 = the file at $1 is now NEEV Soundstage's own $2, byte for byte (0.7.6: NEEV Soundstage unmounts only its
 # own mounts, never another package's at the same path)
 ours() {
     [ -f "$2" ] || return 1
@@ -436,7 +436,7 @@ md5of() {
 }
 
 vhq_ok() {
-    # EQ Engine's converter tables are there and are the ones installed (md5 recorded at install)
+    # NEEV Soundstage's converter tables are there and are the ones installed (md5 recorded at install)
     [ -f $VHQLIB ] && [ -f $VHQSUM ] || return 1
     _want=""
     read _want < $VHQSUM
@@ -507,7 +507,7 @@ unmount_at() {
     ! mounted_at $1
 }
 
-# the Lab driver watch is laid over the audio driver now, and the file there is EQ Engine's own
+# the Lab driver watch is laid over the audio driver now, and the file there is NEEV Soundstage's own
 # (after 0.7.6: another package's mount on that path is never taken for it nor removed)
 lab_watch_on() {
     mounted_at $HAL_T && ours $HAL_T $WATCH
@@ -595,7 +595,7 @@ watch_on() {
 #      accepts only if Android's output, the link's setting and the frames per second the link
 #      really takes (eqe_lab rate) all say 48000. Anything else is put back to 44100 and held
 #      there for the rest of this audio server's life.
-#    - 48 kHz not wanted (or EQ Engine off) and both at 48000: puts 44100 back the same way.
+#    - 48 kHz not wanted (or NEEV Soundstage off) and both at 48000: puts 44100 back the same way.
 #    - Android and the link disagree (music would play at the wrong speed): sets both to the rate
 #      wanted, or else to 44100.
 #  - Every rate change is made with the main output's tracks held (hold_begin, below), and the
@@ -761,7 +761,7 @@ keep_other() {
     if [ "$LO_NAME" = "$CP_APP" ]; then
         keep_note other "the main speaker link is in use by the factory CarPlay app, which plays to it directly at its own rate, not through Android's audio server; 48 kHz output waits until it lets go (EQ on CarPlay processes its music, when it is on)"
     else
-        keep_note other "the main speaker link is in use by $LO_NAME, which plays to it directly, not through Android's audio server; EQ Engine cannot process that sound"
+        keep_note other "the main speaker link is in use by $LO_NAME, which plays to it directly, not through Android's audio server; NEEV Soundstage cannot process that sound"
     fi
 }
 
@@ -1020,7 +1020,7 @@ keep_hold() {
 # the old address. 0.6.2 hit it on the car (the first start after the install: the tracks at
 # B801AAE0, the mix buffer at 0xb8034c88, Android Auto's music silent until an audio restart).
 # So each change is made with every session that has a track on the main output "held":
-# Hold.java (in the app's package, run as root with app_process) puts a disabled EQ Engine filter
+# Hold.java (in the app's package, run as root with app_process) puts a disabled NEEV Soundstage filter
 # on each, which gives the session a chain of its own; releasing the filters afterwards points the
 # session's tracks at the output's buffer as it is then. A disabled filter passes the sound
 # through unchanged. Without the hold there is no rate change.
@@ -1087,7 +1087,7 @@ af_scan() {
 # the installed app's package (Hold.java is in it)
 hold_apk() {
     _apk=""
-    for _f in $SYS/data/app/com.eqengine.app-*.apk; do
+    for _f in $SYS/data/app/kr.neev.soundstage-*.apk; do
         [ -f "$_f" ] && _apk=$_f
     done
     echo "$_apk"
@@ -1108,10 +1108,10 @@ hold_is_ours() {
 hold_start() {
     HOLD_WHY=""; HOLD_STATE=""
     _apk=$(hold_apk)
-    [ -n "$_apk" ] || { HOLD_WHY="EQ Engine's app package was not found"; return 1; }
+    [ -n "$_apk" ] || { HOLD_WHY="NEEV Soundstage's app package was not found"; return 1; }
     rm -rf $HOLD_D
     mkdir -p $HOLD_D
-    CLASSPATH=$_apk $APP_PROCESS /system/bin com.eqengine.app.Hold $HOLD_D $HOLD_MAX "$@" < /dev/null > $HOLD_D/out.txt 2>&1 &
+    CLASSPATH=$_apk $APP_PROCESS /system/bin kr.neev.soundstage.Hold $HOLD_D $HOLD_MAX "$@" < /dev/null > $HOLD_D/out.txt 2>&1 &
     echo $! > $HOLD_D/pid
     _i=0
     while [ $_i -lt 15 ]; do
@@ -1161,17 +1161,17 @@ hold_end() {
 # buffer any more. A track that appeared in between (a new session) spoils that: the hold is made
 # again, 3 times at most. With "wake", Hold.java also plays silence, and the main link must be
 # running before this returns. 0 = ready for a rate change (HOLD_N sessions held, HOLD_SILENT the
-# silent track's session); 1 = not (HOLD_WHY; HOLD_NOFX when EQ Engine's filter is not in this
+# silent track's session); 1 = not (HOLD_WHY; HOLD_NOFX when NEEV Soundstage's filter is not in this
 # audio server, so trying again cannot help; HOLD_OTHER when another process took the main link
 # while the silent track was starting)
 hold_begin() {
     _wake=$1
     HOLD_N=0; HOLD_SESS=""; HOLD_SILENT=""; HOLD_WHY=""; HOLD_NOFX=""; HOLD_OTHER=""
     hold_end
-    # the hold is made of EQ Engine filters: none if the audio server read its effects list
+    # the hold is made of NEEV Soundstage filters: none if the audio server read its effects list
     # before the boot step's overlay
-    if [ -n "$K_PID" ] && [ -f $PROC/$K_PID/maps ] && ! maps_has $K_PID libeqengine.so; then
-        HOLD_WHY="EQ Engine's filter is not loaded in this audio server"
+    if [ -n "$K_PID" ] && [ -f $PROC/$K_PID/maps ] && ! maps_has $K_PID libneevsoundstage.so; then
+        HOLD_WHY="NEEV Soundstage's filter is not loaded in this audio server"
         HOLD_NOFX=1
         return 1
     fi
@@ -1334,7 +1334,7 @@ keep_change() {
         _again=""
         [ -z "$HOLD_NOFX" ] && { [ -n "$_kw" ] || [ $K_TRIES -lt $KEEP_TRIES ]; } && _again=1
         if [ -n "$HOLD_NOFX" ]; then
-            K_HELD="48 kHz not used: EQ Engine's filter is not loaded in this audio server. Restart Android audio once (parked)"
+            K_HELD="48 kHz not used: NEEV Soundstage's filter is not loaded in this audio server. Restart Android audio once (parked)"
         elif [ -z "$_again" ]; then
             K_HELD="48 kHz not used: the tracks could not be held for the switch (see the logs)"
         fi
@@ -1551,7 +1551,7 @@ keep_loop() {
         [ -f $KEEP_PID ] && read _kp < $KEEP_PID
         [ "$_kp" = $$ ] || exit 0
         [ $((_round % 3)) = 0 ] && cpw_guard > /dev/null 2>&1
-        # 48 kHz wanted (the default) unless the setting is 0 or EQ Engine is off; read with no
+        # 48 kHz wanted (the default) unless the setting is 0 or NEEV Soundstage is off; read with no
         # subshell (every second for the whole drive; after 0.7.6)
         _w=1
         [ -f $D/settings/rate48 ] && read _w < $D/settings/rate48
@@ -1591,9 +1591,9 @@ keep_loop() {
             K_IO=$1; K_TID=$2; K_OUT=$3; K_LAST=""
         fi
         if [ -f $S/disabled ] && [ "$K_OUT" != 48000 ]; then
-            # EQ Engine is off and the main output is not left at 48 kHz: nothing more to do
-            out_log "EQ Engine is off; the keeper stops"
-            keep_note off "EQ Engine is off"
+            # NEEV Soundstage is off and the main output is not left at 48 kHz: nothing more to do
+            out_log "NEEV Soundstage is off; the keeper stops"
+            keep_note off "NEEV Soundstage is off"
             rm -f $KEEP_PID
             exit 0
         fi
@@ -1631,7 +1631,7 @@ keep_loop() {
 
 # ------------------------------------------------------------------ car report
 #
-# One text file for sharing: what this car is, what EQ Engine finds on it and a short audio log.
+# One text file for sharing: what this car is, what NEEV Soundstage finds on it and a short audio log.
 # It is meant to hold nothing personal: lines that could carry Bluetooth addresses or device
 # names, song details, a location, serial numbers or a VIN are dropped, and the kernel command
 # line is never read. Hyundai's files are not copied: only their checksums, the sample rates
@@ -1776,18 +1776,18 @@ cp_process_probe() {
     _ppn=""
     [ -n "$_ppp" ] && [ "$_ppp" = "$_pz" ] && _ppn=" (the zygote)"
     echo "  its parent: pid ${_ppp:-?}$_ppn; groups: ${_pgr:-none}; effective capabilities: ${_pce:-?}; personality: ${_pper:-?}"
-    maps_has $_pp ${CPW_COPY##*/} && echo "  EQ Engine's CarPlay watch is loaded in it (in place of libCarPlayAndroid.so; started from the zygote as usual)"
+    maps_has $_pp ${CPW_COPY##*/} && echo "  NEEV Soundstage's CarPlay watch is loaded in it (in place of libCarPlayAndroid.so; started from the zygote as usual)"
     # (after 0.7.8) its JNI library seen through a symlink: a NEMESIS LivePatch farm over its folder
     real_path $CPW_T
     [ "$RP" != "$CPW_T" ] && echo "  its JNI library is reached through a symlink (a NEMESIS LivePatch farm over its folder): $RP"
-    # (0.8.0) the mount namespaces of this script (EQ Engine's boot step's), init, the zygote and the
+    # (0.8.0) the mount namespaces of this script (NEEV Soundstage's boot step's), init, the zygote and the
     # app, and the mounts the zygote and the app have on that library
     ns_id self; _nsa=$NSI
     ns_id 1; _ns1=$NSI
     _nsz=""
     [ -n "$_pz" ] && { ns_id $_pz; _nsz=$NSI; }
     ns_id $_pp; _nsp=$NSI
-    echo "  mount namespaces: EQ Engine's scripts ${_nsa:-?}, init ${_ns1:-?}, the zygote ${_nsz:-?}, the CarPlay app ${_nsp:-?}"
+    echo "  mount namespaces: NEEV Soundstage's scripts ${_nsa:-?}, init ${_ns1:-?}, the zygote ${_nsz:-?}, the CarPlay app ${_nsp:-?}"
     for _np in $_pz $_pp; do
         [ -f $PROC/$_np/mounts ] || continue
         while read _mt_d _mt_m _mt_r; do
@@ -1985,7 +1985,7 @@ carplay_probe() {
 #
 # Wired CarPlay's music does not go through Android's audio server (0.6.4 on the car): the factory
 # CarPlay app writes it to the main link itself, with Telechips' libCarPlayAudio.so and TinyALSA.
-# The watch (native/cpwatch.c) runs EQ Engine's filter on that music from inside the app, and
+# The watch (native/cpwatch.c) runs NEEV Soundstage's filter on that music from inside the app, and
 # hands every other stream (Siri, calls) on untouched.
 #
 # It stands in for the app's JNI library: it is laid over /system/lib/libCarPlayAndroid.so (an
@@ -2038,7 +2038,7 @@ cpw_user_why() {
         *"twice within 2 minutes"*) echo "the CarPlay app started again twice within 2 minutes with it" ;;
         *"could not load the factory library"*) echo "it could not load the factory CarPlay library" ;;
         *"CarPlay watch failed its check"*|*"not installed or failed its check"*)
-            echo "its files failed their check (installing EQ Engine again fixes that)" ;;
+            echo "its files failed their check (installing NEEV Soundstage again fixes that)" ;;
         *"could not be laid over"*) echo "it could not be laid over the CarPlay app's library" ;;
         *) echo "$1" ;;
     esac
@@ -2342,7 +2342,7 @@ cpw_run() {
 # (after 0.7.8) at the path the app really opens (real_path: through a LivePatch farm over
 # /system/lib, the stock view's file), which is left in CPW_MP; (0.8.0) in the zygote's mount
 # namespace when it is another (cpw_tab).
-# 0 = EQ Engine's watch is the file there now (the top of anything mounted there).
+# 0 = NEEV Soundstage's watch is the file there now (the top of anything mounted there).
 cpw_mounted() {
     cpw_tab
     real_path $CPW_T $CPW_RT
@@ -2368,14 +2368,14 @@ cpw_factory() {
     [ "$DV" = "$_fsd" ]
 }
 
-# 0 = another package's file is the one the app opens there: neither EQ Engine's watch nor the
+# 0 = another package's file is the one the app opens there: neither NEEV Soundstage's watch nor the
 # factory file. (Through 0.7.8: anything mounted at the path itself, which a LivePatch farm laid
-# over /system/lib after the watch's mount made of EQ Engine's own, hidden, mount.)
+# over /system/lib after the watch's mount made of NEEV Soundstage's own, hidden, mount.)
 cpw_foreign() {
     ! cpw_mounted && ! cpw_factory
 }
 
-# Takes EQ Engine's watch off that path, and only it: one mount at a time while the file on top is
+# Takes NEEV Soundstage's watch off that path, and only it: one mount at a time while the file on top is
 # the watch, never another package's mount there. A plain umount says "busy" while a process has
 # the file mapped: then it is detached (eqe_lab umount). 0 = the watch is not mounted there now.
 # (A mount of the watch hidden under a farm cannot be reached; it is not the app's file either,
@@ -2433,7 +2433,7 @@ cpw_zygote_wait() {
 # act.sh cpwatch 1: checks the watch and the copy now, and records the choice for the next car start.
 # Nothing is restarted and nothing is laid over now.
 cpwatch_on() {
-    [ -f $S/disabled ] && { cpw_result "refused: EQ Engine is off; turn it on first"; return 1; }
+    [ -f $S/disabled ] && { cpw_result "refused: NEEV Soundstage is off; turn it on first"; return 1; }
     cpw_prop_clear
     cpe_share
     # a unit without the factory CarPlay app: nothing to do, and nothing failed
@@ -2480,7 +2480,7 @@ cpwatch_on() {
     echo "1 $_fm $_cu" > $CPW_WANT.tmp && mv $CPW_WANT.tmp $CPW_WANT
     chmod 644 $CPW_WANT
     if [ -n "$_cpp" ] && cpw_in $_cpp; then
-        # 0.7.5: turned off and on again within one car start (or EQ Engine off and on): the CarPlay
+        # 0.7.5: turned off and on again within one car start (or NEEV Soundstage off and on): the CarPlay
         # app running now still has the watch loaded, and its EQ follows the switch at once. It is
         # laid over again for that app's next start, as at the car start, and the guard watches it.
         [ -n "$_cpp" ] && echo "EQE_CPW_NOTE the CarPlay app (pid $_cpp) has $(cp_conn $_cpp) now"
@@ -2563,7 +2563,7 @@ cpw_boot() {
     esac
     # (after 0.7.8) not before the zygote runs (NEMESIS's LivePatch farms are built by then)
     cpw_zygote_wait || cpw_result "Android's zygote had not started after $CPW_ZWAIT s; laid over now (the keeper's guard lays it over again if a LivePatch farm hides it)"
-    # already laid over at this car start (the boot step runs again when EQ Engine is turned on)
+    # already laid over at this car start (the boot step runs again when NEEV Soundstage is turned on)
     cpw_mounted && return 0
     if cpw_foreign; then
         cpw_boot_fail "another package has a file laid over $CPW_T, so EQ on CarPlay stays off and does not undo that"
@@ -2714,8 +2714,8 @@ cpw_guard() {
     return 0
 }
 
-# EQ Engine off, and the start of an uninstall: the choice and the mount off; the app running then
-# keeps the watch until the car restarts (its EQ passes the music through untouched: EQ Engine is off). Nothing is restarted.
+# NEEV Soundstage off, and the start of an uninstall: the choice and the mount off; the app running then
+# keeps the watch until the car restarts (its EQ passes the music through untouched: NEEV Soundstage is off). Nothing is restarted.
 cpw_all_off() {
     cpw_prop_clear
     [ -f $CPW_WANT ] || cpw_mounted || [ "$(cpw_get state)" = on ] || return 0
@@ -2723,9 +2723,9 @@ cpw_all_off() {
     cpw_unmount
     _ap=$(cp_pid)
     if [ -n "$_ap" ] && cpw_in $_ap; then
-        cpw_state ending $_ap "off (EQ Engine turned off); the CarPlay app running now keeps it until the next car start"
+        cpw_state ending $_ap "off (NEEV Soundstage turned off); the CarPlay app running now keeps it until the next car start"
     else
-        cpw_state off "" "off (EQ Engine turned off)"
+        cpw_state off "" "off (NEEV Soundstage turned off)"
     fi
 }
 
@@ -2840,11 +2840,11 @@ check() {
 report_checks() {
     _rel=$(getprop ro.build.version.release)
     _sdk=$(getprop ro.build.version.sdk)
-    if [ "$_sdk" = 19 ]; then check ok "Android $_rel (API $_sdk)"; else check NO "Android $_rel (API $_sdk); EQ Engine is built for Android 4.4 (API 19)"; fi
+    if [ "$_sdk" = 19 ]; then check ok "Android $_rel (API $_sdk)"; else check NO "Android $_rel (API $_sdk); NEEV Soundstage is built for Android 4.4 (API 19)"; fi
     _prod=$(getprop ro.build.product)
     case "$_prod" in
-        NEEV.USA.*) check ok "head unit software $_prod (the software of the car EQ Engine was tested on)" ;;
-        *) check ? "head unit software $_prod: not the car EQ Engine was tested on (2022 Ioniq 5, USA)" ;;
+        NEEV.USA.*) check ok "head unit software $_prod (the software of the car NEEV Soundstage was tested on)" ;;
+        *) check ? "head unit software $_prod: not the car NEEV Soundstage was tested on (2022 Ioniq 5, USA)" ;;
     esac
     _st=$(state_now)
     _why=""
@@ -2860,31 +2860,31 @@ report_checks() {
         "") check NO "boot step: no status (it has not run)" ;;
         *) check NO "boot step: $_st ($_why)" ;;
     esac
-    [ -f $SYS/vendor/etc/audio_effects.conf ] && check NO "/vendor/etc/audio_effects.conf exists: Android reads it instead of the one EQ Engine lays over"
+    [ -f $SYS/vendor/etc/audio_effects.conf ] && check NO "/vendor/etc/audio_effects.conf exists: Android reads it instead of the one NEEV Soundstage lays over"
     _m=$(md5of $EFX_T)
     if [ ! -f $EFX_T ]; then
         check NO "effects list: $EFX_T is missing"
     elif efx_mounted && ours $EFX_T $D/conf/audio_effects.conf; then
-        check ok "effects list: EQ Engine's copy is laid over Android's (md5 $_m)"
+        check ok "effects list: NEEV Soundstage's copy is laid over Android's (md5 $_m)"
     elif efx_mounted; then
-        check NO "effects list: another package's file is laid over Android's (md5 $_m); EQ Engine does not start while it is there"
+        check NO "effects list: another package's file is laid over Android's (md5 $_m); NEEV Soundstage does not start while it is there"
     elif [ "$_m" = $EFX_MD5 ]; then
-        check ok "effects list: the stock one EQ Engine was built for (md5 $_m), not laid over now"
+        check ok "effects list: the stock one NEEV Soundstage was built for (md5 $_m), not laid over now"
     else
-        check NO "effects list: md5 $_m, not the one EQ Engine was built for ($EFX_MD5)"
+        check NO "effects list: md5 $_m, not the one NEEV Soundstage was built for ($EFX_MD5)"
     fi
     _p=$(ms_pid)
     if [ -z "$_p" ]; then
         check NO "Android's audio server is not running"
     else
-        if maps_has $_p libeqengine.so; then check ok "EQ Engine's filter is loaded in the audio server ($_p)"
-        else check NO "EQ Engine's filter is not loaded in the audio server ($_p)"; fi
+        if maps_has $_p libneevsoundstage.so; then check ok "NEEV Soundstage's filter is loaded in the audio server ($_p)"
+        else check NO "NEEV Soundstage's filter is not loaded in the audio server ($_p)"; fi
         # (after 0.7.6) from the report's one dump, waited for at most 15 s (report)
         _f=1
         if [ -n "$RPT_AF" ]; then
             while read -r _l; do
                 case "$_l" in
-                    *"name: EQ Engine"*) _f=0 ;;
+                    *"name: NEEV Soundstage"*) _f=0 ;;
                 esac
             done < $S/report_af.txt
         fi
@@ -2893,8 +2893,8 @@ report_checks() {
         else check NO "the EQ is not attached to any output (the app attaches it once the filter is loaded)"; fi
         _q=$(getprop af.resampler.quality)
         if [ "$_q" = 4 ]; then
-            if maps_has $_p libaudio-resampler.so; then check ok "converter: very high quality with EQ Engine's tables (loaded)"
-            else check NO "converter: very high quality asked for, but EQ Engine's tables are not loaded"; fi
+            if maps_has $_p libaudio-resampler.so; then check ok "converter: very high quality with NEEV Soundstage's tables (loaded)"
+            else check NO "converter: very high quality asked for, but NEEV Soundstage's tables are not loaded"; fi
         else
             check ok "converter: af.resampler.quality=${_q:-unset}"
         fi
@@ -2980,8 +2980,8 @@ report() {
     case "$_prod" in
         ''|*[!A-Za-z0-9._-]*) _prod=unknown ;;
     esac
-    mkdir -p "$U/EQENGINE" || { echo "cannot write to the stick"; return 1; }
-    F="$U/EQENGINE/report_${_prod}_$(date +%Y%m%d_%H%M%S).txt"
+    mkdir -p "$U/NEEV_SOUNDSTAGE" || { echo "cannot write to the stick"; return 1; }
+    F="$U/NEEV_SOUNDSTAGE/report_${_prod}_$(date +%Y%m%d_%H%M%S).txt"
     TMPL=$S/report_log.txt
     rm -f $TMPL
     # the audio log while the report runs (plus whatever the log still holds from before)
@@ -2995,9 +2995,9 @@ report() {
     RPT_AF=1
     dump_to media.audio_flinger $S/report_af.txt 15 || RPT_AF=""
     {
-        echo "EQ Engine car report"
+        echo "NEEV Soundstage car report"
         echo
-        echo "Made by EQ Engine $VER on $(date)."
+        echo "Made by NEEV Soundstage $VER on $(date)."
         echo "It is meant to hold nothing personal: lines that could carry Bluetooth addresses or device"
         echo "names, song details, a location, serial numbers or a VIN are left out, and the car maker's"
         echo "files are not copied (only their checksums, declared sample rates and the names in their"
@@ -3023,7 +3023,7 @@ report() {
         done
         lab_watch_on && echo "  (the driver watch is laid over the driver; the factory driver's copy: $(md5of $HAL_COPY))"
         if efx_mounted && ours $EFX_T $D/conf/audio_effects.conf; then
-            echo "  (EQ Engine's effects list is laid over Android's)"
+            echo "  (NEEV Soundstage's effects list is laid over Android's)"
         elif efx_mounted; then
             echo "  (another package's file is laid over Android's effects list)"
         fi
@@ -3045,16 +3045,16 @@ report() {
         ( umask 077; dump_to media.audio_policy $S/report_dump.txt 15 )
         safe < $S/report_dump.txt
         rm -f $S/report_dump.txt
-        report_section "EQ Engine: boot step"
+        report_section "NEEV Soundstage: boot step"
         [ -f $S/status ] && cat $S/status
         echo "-- events"
         [ -f $S/events.log ] && safe < $S/events.log
-        report_section "EQ Engine: 48 kHz output"
+        report_section "NEEV Soundstage: 48 kHz output"
         [ -f $OUTST ] && cat $OUTST
         echo "-- what the keeper did"
         [ -f $S/output.prev.log ] && { echo "(the previous car start)"; safe < $S/output.prev.log; echo "(this car start)"; }
         [ -f $OUTLOG ] && safe < $OUTLOG
-        report_section "EQ Engine: Lab"
+        report_section "NEEV Soundstage: Lab"
         cat $S/lab_active $S/lab_result 2>/dev/null
         if [ -f $DRV/status ]; then
             echo "-- driver watch"
@@ -3072,8 +3072,8 @@ report() {
                 [ -f $_f ] && { echo "== ${_f##*/}"; safe < $_f; }
             done
         fi
-        report_section "EQ Engine: app log"
-        [ -f "$A/eqengine.log" ] && safe < "$A/eqengine.log"
+        report_section "NEEV Soundstage: app log"
+        [ -f "$A/neevsoundstage.log" ] && safe < "$A/neevsoundstage.log"
         report_section "Kernel log: audio lines"
         dmesg_audio
     } > "$F.part" 2>&1
@@ -3135,7 +3135,7 @@ lab_action() {
         0|1) ;;
         *) echo "usage: act.sh lab <watch 0|1>"; return 2 ;;
     esac
-    [ -f $S/disabled ] && { echo "EQ Engine is off; turn it on first"; return 1; }
+    [ -f $S/disabled ] && { echo "NEEV Soundstage is off; turn it on first"; return 1; }
     WANT_W=$1
     HAD_W=0
     lab_watch_on && HAD_W=1
@@ -3345,14 +3345,14 @@ state_now() {
 # ------------------------------------------------------------------ curves on USB
 #
 # act.sh curves save|load <usb root> (the EQ page's Curves on USB, 0.6.11): the four user slots
-# (settings/preset1..4.txt, which Easy and Expert share) to or from <usb>/EQENGINE_CURVES as
+# (settings/preset1..4.txt, which Easy and Expert share) to or from <usb>/NEEV_SOUNDSTAGE_CURVES as
 # user1..user4.txt, to keep them or to share them with other owners. A slot file is one line:
 # "preamp,10 slider values" (Easy) or "x;preamp;type:frequency:gain:width;..." (Expert), in
 # 0.01 dB and 0.01 Hz. Load takes a file only when it looks like that (one short line of digits,
 # signs, commas, colons, semicolons and the x; a PC's line ending is allowed), and leaves alone a
 # slot the stick has no file for. The files written as root get the app's owner, as the
 # installer gives the settings folder's.
-CURVES_DIR=EQENGINE_CURVES
+CURVES_DIR=NEEV_SOUNDSTAGE_CURVES
 # a carriage return, for a PC's line endings: the car's mksh has print but no printf (and the car
 # has no printf program; 0.6.11 on the car: "printf: not found"); dash and bash have printf
 CR=$(print -n '\r' 2>/dev/null)
@@ -3474,7 +3474,7 @@ curves_action() {
             _cnum=$((_cnum + 1))
         done
         {
-            echo "EQ Engine curves: User 1 to 4 as user1.txt .. user4.txt, saved $(date +%Y-%m-%d) by EQ Engine $VER."
+            echo "NEEV Soundstage curves: User 1 to 4 as user1.txt .. user4.txt, saved $(date +%Y-%m-%d) by NEEV Soundstage $VER."
             echo "To use them: EQ page, Curves on USB, Load from stick (it replaces User 1 to 4)."
             echo "Each file is one line: the preamp and the ten sliders, in 0.01 dB (Easy), or"
             echo "x;preamp;type:frequency:gain:width;... (Expert: type 1 peak, 2 low shelf, 3 high shelf, 4 low cut;"
@@ -3519,7 +3519,7 @@ curves_action() {
     return 0
 }
 
-# (after 0.7.6) The app's crash handler: All logs to the first stick already used for EQ Engine,
+# (after 0.7.6) The app's crash handler: All logs to the first stick already used for NEEV Soundstage,
 # never to any stick that happens to be plugged in (a music stick: the logs are private). Looked
 # at here, as root and within the app's time limit for the call: the app itself cannot see the raw
 # USB mounts (/mnt/media_rw is media_rw's), and a stuck stick must not hold up the crashing app.
@@ -3528,12 +3528,12 @@ if [ "$1" = crashsave ]; then
     shift 2
     _cu=""
     for _u in "$@"; do
-        if [ -d "$_u/EQENGINE" ] || [ -f "$_u/README-EQENGINE.txt" ]; then
+        if [ -d "$_u/NEEV_SOUNDSTAGE" ] || [ -f "$_u/README-NEEV_SOUNDSTAGE.txt" ]; then
             _cu=$_u
             break
         fi
     done
-    [ -n "$_cu" ] || { echo "no stick of EQ Engine's plugged in: nothing copied"; exit 0; }
+    [ -n "$_cu" ] || { echo "no stick of NEEV Soundstage's plugged in: nothing copied"; exit 0; }
     set -- save "$_cu" "$_ca" 0
 fi
 
@@ -3543,10 +3543,10 @@ save)
     A=$3
     SAVE_FAIL=""
     [ -d "$U" ] || { echo "no USB stick at $U"; exit 1; }
-    O="$U/EQENGINE/$(date +%Y%m%d_%H%M%S)"
+    O="$U/NEEV_SOUNDSTAGE/$(date +%Y%m%d_%H%M%S)"
     mkdir -p "$O" && cd "$O" || { echo "cannot write to $O"; exit 1; }
-    [ -f "$A/eqengine.log" ] && save_cp "$A/eqengine.log" app.log
-    [ -f "$A/eqengine.old.log" ] && save_cp "$A/eqengine.old.log" app.old.log
+    [ -f "$A/neevsoundstage.log" ] && save_cp "$A/neevsoundstage.log" app.log
+    [ -f "$A/neevsoundstage.old.log" ] && save_cp "$A/neevsoundstage.old.log" app.old.log
     for f in $S/*; do
         [ -f "$f" ] && save_cp "$f" "state_${f##*/}.txt"
     done
@@ -3564,7 +3564,7 @@ save)
             *) save_cp "$f" "cpw_${f##*/}.txt" ;;
         esac
     done
-    cat /data/nemesis/logs/eqengine/boot.log > boot_step.log 2>&1
+    cat /data/nemesis/logs/neev-soundstage/boot.log > boot_step.log 2>&1
     for f in /data/nemesis/logs/*.log; do
         [ -f "$f" ] && save_cp "$f" "nemesis_${f##*/}"
     done
@@ -3574,9 +3574,9 @@ save)
     P=$(ms_pid)
     if [ -n "$P" ]; then
         if maps_has $P libaudio-resampler.so; then
-            echo "EQ Engine's converter tables are loaded in the audio server ($P)"
+            echo "NEEV Soundstage's converter tables are loaded in the audio server ($P)"
         else
-            echo "EQ Engine's converter tables are not loaded in the audio server ($P)"
+            echo "NEEV Soundstage's converter tables are not loaded in the audio server ($P)"
         fi
     fi > converter_tables.txt
     ps > ps.txt 2>&1
@@ -3601,7 +3601,7 @@ save)
             save_cp "$f" "${f##*/}.txt"
             TN="$TN ${f##*/}"
         done
-        echo "copied here (written since this install of EQ Engine):${TN:- none}" >> tombstones_list.txt
+        echo "copied here (written since this install of NEEV Soundstage):${TN:- none}" >> tombstones_list.txt
         # the factory CarPlay app's libraries and their TinyALSA and mixer imports
         carplay_probe list > carplay_probe.txt 2>&1
         # the CarPlay app's process as it runs (to compare a start with the CarPlay watch, through
@@ -3625,7 +3625,7 @@ save)
     fi
     # (after 0.7.6) a copy that could not be written (save_cp), or a last small file that cannot be,
     # means the stick did not take it all
-    if [ -n "$SAVE_FAIL" ] || ! echo "EQ Engine $VER: All logs saved $(date)" > saved_ok.txt 2>/dev/null; then
+    if [ -n "$SAVE_FAIL" ] || ! echo "NEEV Soundstage $VER: All logs saved $(date)" > saved_ok.txt 2>/dev/null; then
         sync
         echo "could not save everything to the stick (it may be full): $O"
         exit 1
@@ -3642,7 +3642,7 @@ restart)
     P=$(ms_pid)
     [ -n "$P" ] || { echo "Android's audio server was not found"; exit 1; }
     if [ "$2" = 4 ] && ! vhq_ok; then
-        echo "EQ Engine's converter tables failed their check; not switching to very high quality"
+        echo "NEEV Soundstage's converter tables failed their check; not switching to very high quality"
         exit 1
     fi
     restart_now "$2" || exit 1
@@ -3663,7 +3663,7 @@ cpwguard)
     cpw_guard
     ;;
 keep)
-    # the 48 kHz output keeper (started by the boot step); runs until EQ Engine is turned off
+    # the 48 kHz output keeper (started by the boot step); runs until NEEV Soundstage is turned off
     keep_loop
     exit 0
     ;;
@@ -3691,8 +3691,8 @@ off)
 on)
     rm -f $S/disabled $S/strikes $S/lastboot $S/expected_restart
     # stop first: a leftover instance would make "start" do nothing
-    $NEM service stop eqengine/boot > /dev/null 2>&1
-    $NEM service start eqengine/boot
+    $NEM service stop neev-soundstage/boot > /dev/null 2>&1
+    $NEM service start neev-soundstage/boot
     i=0
     while [ $i -lt 10 ]; do
         sleep 1
@@ -3760,7 +3760,7 @@ conv)
     # uses this.
     case "$2" in
         4)
-            vhq_ok || { echo "EQ Engine's converter tables failed their check; not switching to very high quality"; exit 1; }
+            vhq_ok || { echo "NEEV Soundstage's converter tables failed their check; not switching to very high quality"; exit 1; }
             echo 1 > $S/vhq_load
             chmod 644 $S/vhq_load
             ;;
@@ -3785,16 +3785,16 @@ shot)
     [ -x $SYS/system/bin/screencap ] || { echo "this head unit has no screencap tool"; exit 1; }
     sleep $N
     [ -d "$U" ] || { echo "the USB stick was removed"; exit 1; }
-    mkdir -p "$U/EQENGINE" || { echo "cannot write to $U/EQENGINE"; exit 1; }
+    mkdir -p "$U/NEEV_SOUNDSTAGE" || { echo "cannot write to $U/NEEV_SOUNDSTAGE"; exit 1; }
     F=screen_$(date +%Y%m%d_%H%M%S).png
-    $SYS/system/bin/screencap -p "$U/EQENGINE/$F" 2>&1
-    if [ ! -s "$U/EQENGINE/$F" ]; then
-        rm -f "$U/EQENGINE/$F"
+    $SYS/system/bin/screencap -p "$U/NEEV_SOUNDSTAGE/$F" 2>&1
+    if [ ! -s "$U/NEEV_SOUNDSTAGE/$F" ]; then
+        rm -f "$U/NEEV_SOUNDSTAGE/$F"
         echo "the screenshot failed"
         exit 1
     fi
     sync
-    echo "EQE_SHOT EQENGINE/$F"
+    echo "EQE_SHOT NEEV_SOUNDSTAGE/$F"
     ;;
 curves)
     # act.sh curves save|load <usb root>: the user slots to or from the stick (see "curves on USB")

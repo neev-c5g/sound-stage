@@ -17,8 +17,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef EQENGINE_FX44_H
-#define EQENGINE_FX44_H
+#ifndef NEEV_SOUNDSTAGE_FX44_H
+#define NEEV_SOUNDSTAGE_FX44_H
 
 #include <stdbool.h>
 #include <stddef.h>

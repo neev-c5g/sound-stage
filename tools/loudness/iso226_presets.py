@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Where the Loudness presets' numbers come from (app/src/com/eqengine/app/Loudness.java).
+Where the Loudness presets' numbers come from (app/src/kr/neev/soundstage/Loudness.java).
 
 They are calculated, not measured in any car: ISO 226 (normal
 equal-loudness-level contours) says how loud each frequency must be to sound as loud as a 1 kHz
@@ -18,7 +18,7 @@ presets' two volumes, LOW and NORMAL below, only place them on the volume scale:
 suited one car, the same for the three presets.
 
     python3 tools/loudness/iso226_presets.py            # the calculation
-    python3 tools/loudness/iso226_presets.py --check app/src/com/eqengine/app/Loudness.java
+    python3 tools/loudness/iso226_presets.py --check app/src/kr/neev/soundstage/Loudness.java
 
 Constants: the parameter tables of ISO 226:2003 and ISO 226:2023 as published; the calculation
 uses 2023 and prints what 2003 gives.
@@ -67,7 +67,7 @@ def missing(level, drop, ref=REF):
 
 
 def shelf_db(high, f0, gain, f):
-    """The filter's own shelf (native/eqengine.c shelf(): slope S = 1) at f, dB."""
+    """The filter's own shelf (native/neevsoundstage.c shelf(): slope S = 1) at f, dB."""
     a = 10 ** (gain / 40)
     w0 = 2 * math.pi * f0 / RATE
     cw, sa = math.cos(w0), 2 * math.sqrt(a) * math.sin(w0) / 2 * math.sqrt(2)

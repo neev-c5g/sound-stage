@@ -2,7 +2,7 @@
 # through Docker. The Android NDK r25c is not in the image: keep it in a volume (see README.md,
 # "Building from source").
 #
-#   docker build -t eqengine-build tools/build-env
+#   docker build -t neevsoundstage-build tools/build-env
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_natural">Natural</string>
+    <string name="stage_concert">Concert</string>
+    <string name="stage_wide">Wide</string>
+    <string name="stage_brand" translatable="false">SOUND STAGE</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_voice">Voice</string>
+    <string name="preset_rhythm">Rhythm</string>
+    <string name="preset_rich">Rich</string>
+    <string name="preset_kicx_balance">KICX Balance</string>
+    <string name="preset_kicx_voice">KICX Voice</string>
+    <string name="preset_kicx_bass">KICX Bass</string>
+    <string name="preset_kicx_soft">KICX Soft</string>
+</resources>

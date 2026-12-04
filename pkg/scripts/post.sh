@@ -1,21 +1,21 @@
 #!/system/bin/sh
-# EQ Engine postinstall (root, cwd = /data/nemesis/apps/eqengine). Always exits 0.
-# Copies the filter and EQ Engine's effects list to /data/eqengine, where Android's audio server
+# NEEV Soundstage postinstall (root, cwd = /data/nemesis/apps/neev-soundstage). Always exits 0.
+# Copies the filter and NEEV Soundstage's effects list to /data/neev-soundstage, where Android's audio server
 # (user "media") can read them: /data/nemesis/apps is root-only on this unit. Each file is copied
 # to a new name and then moved into place, so an audio server that already has an older copy
 # loaded keeps using it safely until it restarts. A new install starts with a clean failsafe
 # state (no strikes, not turned off). NEMESIS starts the boot step right after this.
 #
-# /data/eqengine/settings belongs to the EQ Engine app (its EQ settings and presets live there,
+# /data/neev-soundstage/settings belongs to the NEEV Soundstage app (its EQ settings and presets live there,
 # and the boot step reads the converter choice from it). Settings saved by the previous version's
 # uninstall step (on flash during an update, else in RAM under /dev; see postun.sh) are put back.
 
 umask 022
 # Tests (tests/install/run.sh) point the paths at a simulated unit; on the car R is empty.
 R=${EQE_TEST_ROOT:-}
-D=$R/data/eqengine
+D=$R/data/neev-soundstage
 SET=$D/settings
-KEEP=$R/dev/eqengine-keep
+KEEP=$R/dev/neev-soundstage-keep
 mkdir -p $D/lib $D/conf $D/state $D/bin $SET
 cp bin/act.sh $D/bin/act.sh.new && mv $D/bin/act.sh.new $D/bin/act.sh
 cp bin/alsactl_dump $D/bin/alsactl_dump.new && mv $D/bin/alsactl_dump.new $D/bin/alsactl_dump
@@ -24,7 +24,7 @@ cp bin/eqe_lab $D/bin/eqe_lab.new && mv $D/bin/eqe_lab.new $D/bin/eqe_lab
 rm -f $D/bin/eqe_patch $D/conf/audio_policy_48k.conf
 chown root:root $D/bin $D/bin/act.sh $D/bin/alsactl_dump $D/bin/eqe_lab
 chmod 755 $D/bin $D/bin/act.sh $D/bin/alsactl_dump $D/bin/eqe_lab
-cp lib/libeqengine.so $D/lib/libeqengine.so.new && mv $D/lib/libeqengine.so.new $D/lib/libeqengine.so
+cp lib/libneevsoundstage.so $D/lib/libneevsoundstage.so.new && mv $D/lib/libneevsoundstage.so.new $D/lib/libneevsoundstage.so
 cp conf/audio_effects.conf $D/conf/audio_effects.conf.new && mv $D/conf/audio_effects.conf.new $D/conf/audio_effects.conf
 # Very high quality converter tables (Lab test) and their md5 from the build: the boot step only
 # uses them when the Lab switch is on and the file still matches.
@@ -37,11 +37,11 @@ cp lib/eqe_drvwatch.md5 $D/conf/eqe_drvwatch.md5.new && mv $D/conf/eqe_drvwatch.
 # factory CarPlay app reads it as its own user, so it is readable by all.
 cp lib/eqe_cpwatch.so $D/lib/eqe_cpwatch.so.new && mv $D/lib/eqe_cpwatch.so.new $D/lib/eqe_cpwatch.so
 cp lib/eqe_cpwatch.md5 $D/conf/eqe_cpwatch.md5.new && mv $D/conf/eqe_cpwatch.md5.new $D/conf/eqe_cpwatch.md5
-chown root:root $D $D/lib $D/conf $D/state $D/lib/libeqengine.so $D/conf/audio_effects.conf \
+chown root:root $D $D/lib $D/conf $D/state $D/lib/libneevsoundstage.so $D/conf/audio_effects.conf \
     $D/lib/libaudio-resampler.so $D/conf/libaudio-resampler.md5 $D/lib/eqe_drvwatch.so $D/conf/eqe_drvwatch.md5 \
     $D/lib/eqe_cpwatch.so $D/conf/eqe_cpwatch.md5
 chmod 755 $D $D/lib $D/conf $D/state
-chmod 644 $D/lib/libeqengine.so $D/conf/audio_effects.conf $D/lib/libaudio-resampler.so $D/conf/libaudio-resampler.md5 \
+chmod 644 $D/lib/libneevsoundstage.so $D/conf/audio_effects.conf $D/lib/libaudio-resampler.so $D/conf/libaudio-resampler.md5 \
     $D/lib/eqe_drvwatch.so $D/conf/eqe_drvwatch.md5 $D/lib/eqe_cpwatch.so $D/conf/eqe_cpwatch.md5
 rm -f $D/state/disabled $D/state/strikes $D/state/lastboot $D/state/expected_restart $D/state/vhq_load $D/state/vhq_cut \
     $D/state/conv_cut $D/state/conv_fallback $D/state/lab_active $D/state/rate48_cut $D/state/idle48_bad
@@ -58,17 +58,17 @@ done
 
 RESTORED=no
 # the copy an update made on flash (after 0.7.6), else the one in RAM
-[ -d $R/data/eqengine-keep ] && KEEP=$R/data/eqengine-keep
+[ -d $R/data/neev-soundstage-keep ] && KEEP=$R/data/neev-soundstage-keep
 if [ -d $KEEP ]; then
     for f in $KEEP/*; do
         [ -f "$f" ] && cat "$f" > "$SET/${f##*/}" && RESTORED=yes
     done
 fi
-rm -rf $R/data/eqengine-keep $R/dev/eqengine-keep
+rm -rf $R/data/neev-soundstage-keep $R/dev/neev-soundstage-keep
 # Owner of the app's data folder (toolbox ls -ld: owner is the 2nd field).
 OWNER=""
-if [ -d $R/data/data/com.eqengine.app ]; then
-    set -- $(ls -ld $R/data/data/com.eqengine.app)
+if [ -d $R/data/data/kr.neev.soundstage ]; then
+    set -- $(ls -ld $R/data/data/kr.neev.soundstage)
     OWNER=$2
 fi
 if [ -n "$OWNER" ]; then
@@ -84,7 +84,7 @@ mkdir -p $D/share
 [ -n "$OWNER" ] && chown $OWNER:$OWNER $D/share
 chmod 755 $D/share
 read up rest < /proc/uptime
-echo "${up%%.*} installed EQ Engine 0.8.5 (settings folder owner ${OWNER:-unknown}, kept settings restored: $RESTORED)" >> $D/state/events.log
+echo "${up%%.*} installed NEEV Soundstage 1.0.3 (settings folder owner ${OWNER:-unknown}, kept settings restored: $RESTORED)" >> $D/state/events.log
 chmod 644 $D/state/events.log
 # EQ on CarPlay (0.7.4) is on by default: unless the app's settings have it off, it is checked and
 # prepared now for the next car start (nothing is laid over or restarted now). If that fails, the
@@ -110,25 +110,25 @@ echo "${up%%.*} EQ on CarPlay: ${CPEQ_RES:-no answer}" >> $D/state/events.log
 # Note the result on the install stick, if it is still plugged in.
 for d in $R/mnt/media_rw/usb0 $R/mnt/media_rw/usb1 $R/mnt/media_rw/usb2 $R/mnt/media_rw/usb3 \
          $R/storage/usb0 $R/storage/usb1 $R/storage/usb2 $R/storage/usb3; do
-    if [ -f "$d/README-EQENGINE.txt" ]; then
-        mkdir -p "$d/EQENGINE" && {
-            echo "EQ Engine 0.8.5 installed"
+    if [ -f "$d/README-NEEV_SOUNDSTAGE.txt" ]; then
+        mkdir -p "$d/NEEV_SOUNDSTAGE" && {
+            echo "NEEV Soundstage 1.0.3 installed"
             echo "EQ on CarPlay: ${CPEQ_RES:-no answer}"
             date
-            pm path com.eqengine.app
+            pm path kr.neev.soundstage
             echo "settings folder owner: ${OWNER:-unknown}; kept settings restored: $RESTORED"
             ls -l $D $D/lib $D/conf
             ls -ld $SET
-        } > "$d/EQENGINE/install_ok_${up%%.*}.txt" 2>&1 < /dev/null
+        } > "$d/NEEV_SOUNDSTAGE/install_ok_${up%%.*}.txt" 2>&1 < /dev/null
         break
     fi
 done
 # The install worked, so preinstall's system log (kept only for pm's reason on a failure; it holds
 # personal data) is stopped and deleted from the stick (after 0.7.6). Only that logcat is stopped:
 # its pid is checked against its command line first.
-if [ -f $R/dev/eqengine-install-log ]; then
-    read -r LP LF < $R/dev/eqengine-install-log
-    rm -f $R/dev/eqengine-install-log
+if [ -f $R/dev/neevsoundstage-install-log ]; then
+    read -r LP LF < $R/dev/neevsoundstage-install-log
+    rm -f $R/dev/neevsoundstage-install-log
     case "$LP" in
         ''|*[!0-9]*) LP="" ;;
     esac
@@ -141,7 +141,7 @@ if [ -f $R/dev/eqengine-install-log ]; then
         esac
     fi
     case "$LF" in
-        */EQENGINE/logcat_install_*.txt) rm -f "$LF" ;;
+        */NEEV_SOUNDSTAGE/logcat_install_*.txt) rm -f "$LF" ;;
     esac
 fi
 sync

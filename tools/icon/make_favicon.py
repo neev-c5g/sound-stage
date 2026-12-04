@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """EQ Engine's package icon (NEMESIS descriptor 1.2 `favicon`), in the app's own colours
-(app/src/com/eqengine/app/Ui.java). Variants:
+(app/src/kr/neev/soundstage/Ui.java). Variants:
   faders  five mixer-style faders, each track filled in blue below its flat cap (no curve);
   plain   a small copy of the EQ page (EqPanel): thin tracks filled in blue from the 0 dB line to
           their knobs, white pill knobs with a dash, the thin amber response curve through them;

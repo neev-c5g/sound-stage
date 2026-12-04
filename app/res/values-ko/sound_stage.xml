@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_natural">자연스러운 무대</string>
+    <string name="stage_concert">공연장</string>
+    <string name="stage_wide">넓은 입체감</string>
+    <string name="preset_balanced">균형</string>
+    <string name="preset_voice">보컬</string>
+    <string name="preset_rhythm">리듬</string>
+    <string name="preset_rich">풍부한 사운드</string>
+    <string name="preset_kicx_balance">킥스 균형</string>
+    <string name="preset_kicx_voice">킥스 보컬</string>
+    <string name="preset_kicx_bass">킥스 저음</string>
+    <string name="preset_kicx_soft">킥스 부드럽게</string>
+</resources>

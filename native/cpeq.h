@@ -1,6 +1,6 @@
 /*
  * EQ on CarPlay's music (0.7.3): the two files between the EQ Engine app and the CarPlay watch,
- * which runs EQ Engine's filter (eqengine.c's core) inside the factory CarPlay app.
+ * which runs EQ Engine's filter (neevsoundstage.c's core) inside the factory CarPlay app.
  *
  * All values are int32, little-endian (as the head unit is). The app's side is CarPlayEq.java.
  *
@@ -9,7 +9,7 @@
  *   [3] on: 1 = EQ on CarPlay's music, 0 = CarPlay plays untouched (Diagnostics' switch)
  *   [4] live_until: CLOCK_MONOTONIC ms (Android's uptimeMillis) until which the live view is wanted
  *   [5] 0
- *   [6 ..] the EQ settings, exactly what the app sends Android's filter (eqengine.c eqe_settings:
+ *   [6 ..] the EQ settings, exactly what the app sends Android's filter (neevsoundstage.c eqe_settings:
  *          layout 5, CPE_NSET values, for a watch from 0.8.2 on (with the loudness lift); layout 4,
  *          CPE_NSET4 values, for a watch from 0.7.8 on; layout 3, CPE_NSET3 values, which every watch
  *          takes; the app writes layout 5 only to a watch whose cpl_live.lib is 0x327 or later and
@@ -70,7 +70,7 @@ typedef struct {
     int32_t lib;                /* the filter core's version (EQE_LIB_VERSION) */
     uint32_t spec_seq;          /* live view analyses so far (0: none) */
     int32_t spec_ms;            /* CLOCK_MONOTONIC ms (low 32 bits) of the newest */
-    int32_t spec[CPL_NSPEC];    /* its band levels, 0.01 dBFS, as eqengine.c's spec_read */
+    int32_t spec[CPL_NSPEC];    /* its band levels, 0.01 dBFS, as neevsoundstage.c's spec_read */
     /* (after 0.7.6; a watch before that leaves them 0) for the settings in use, what Android's filter
        answers to EQE_PARAM_PEAK and EQE_PARAM_GAINS, so the app's Auto and Copy Easy EQ also work
        while only CarPlay's EQ can be reached (Android's filter not loaded in this start) */
@@ -79,7 +79,7 @@ typedef struct {
     int32_t ans_rate;           /* the rate ans_gains are worked out for */
     int32_t ans_gains[10];      /* Easy settings: the solved filter gains, 0.01 dB (EQE_PARAM_GAINS); else 0 */
     /* (0x327; 0 in an older watch) where the newest analysis's windows are centred: frames from the
-       first sample of the write it was made in (negative: in an earlier write), as eqengine.c's lead */
+       first sample of the write it was made in (negative: in an earlier write), as neevsoundstage.c's lead */
     int32_t spec_lead;
 } cpl_live;
 

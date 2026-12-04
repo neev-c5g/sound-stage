@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The English texts. What the scripts and the engine say is in said.xml. Run tests/lang/check_lang.py after a change. -->
 <resources>
-    <!-- ==== Names and words used in several places. Not translated anywhere: EQ Engine, CarPlay, Android Auto, Bluetooth,
-         NEMESIS, HMG-API, USB, Siri, Wi-Fi, EQENGINE, EQENGINE_CURVES, and the units dB, dBFS, Hz,
+    <!-- ==== Names and words used in several places. Not translated anywhere: NEEV Soundstage, CarPlay, Android Auto, Bluetooth,
+         NEMESIS, HMG-API, USB, Siri, Wi-Fi, NEEV_SOUNDSTAGE, NEEV_SOUNDSTAGE_CURVES, and the units dB, dBFS, Hz,
          kHz, ms, cm, Q. %1$s, %2$s ... are filled in (numbers, names); they may change places. A % that is shown is
          written %% in a text that has %1$s, and % in a text that has none. The screen is 1280 x 480 dp; the room given
          with a text is counted in English letters (a Korean letter takes about the room of two). Other texts are in
          strings_ui.xml (what the views draw, the rail) and said.xml (what the scripts say): the same thing has the same
          word there. -->
-    <string name="app_name" translatable="false">EQ Engine</string>
+    <string name="app_name" translatable="false">사운드 스테이지</string>
     <string name="common_carplay" translatable="false">CarPlay</string>
     <string name="common_android_auto" translatable="false">Android Auto</string>
     <!-- a program we have no name for; filled into eq_src_no_eq, set_rate48_other and status_out_has_link (always at
@@ -160,10 +160,10 @@
     <string name="loud_head_follow">The preamp goes down by the lift playing now</string>
 
     <!-- ==== Settings page. Title (as rail_settings) and description on one line (about 85 letters together), on the right
-         the language button with its label (16 sp). Two cards: Sound on the left, EQ Engine on the right. The page is
+         the language button with its label (16 sp). Two cards: Sound on the left, NEEV Soundstage on the right. The page is
          full: a line that wraps more than in English makes it scroll. -->
     <string name="set_title">Settings</string>
-    <string name="set_sub">Sound processing and EQ Engine itself</string>
+    <string name="set_sub">Sound processing and NEEV Soundstage itself</string>
     <string name="set_language">Language</string>
     <!-- in the list of languages: the head unit's own; %1$s: a language's name in that language -->
     <string name="set_language_auto">Automatic (%1$s)</string>
@@ -182,7 +182,7 @@
     <string name="set_rate48_measured">Measured %1$s frames/s. CarPlay keeps its own rate</string>
     <string name="set_rate48_unmeasured">48 kHz; measured when music plays. CarPlay keeps its own rate</string>
     <!-- the state of the 48 kHz output; also shown on the Status page after status_out_48 -->
-    <string name="set_rate48_engine_off">EQ Engine is off: 44.1 kHz</string>
+    <string name="set_rate48_engine_off">NEEV Soundstage is off: 44.1 kHz</string>
     <!-- %1$s: the reason (said_) -->
     <string name="set_rate48_cut">Turned off: %1$s</string>
     <string name="set_rate48_switches">On: switches within a few seconds</string>
@@ -199,7 +199,7 @@
          title about 25), and a status line under them (15 sp, at most 3 lines of about 65 letters, with set_conv_carplay
          at its end after a dot). -->
     <string name="set_conv">Audio converter</string>
-    <!-- the chips: the car's own converter, Android's high quality one, the very high quality one with EQ Engine's
+    <!-- the chips: the car's own converter, Android's high quality one, the very high quality one with NEEV Soundstage's
          tables -->
     <string name="set_conv_stock">Stock</string>
     <string name="set_conv_high">High</string>
@@ -212,7 +212,7 @@
     <string name="conv_name_unset">not set</string>
     <!-- %1$s: a number -->
     <string name="conv_name_other">quality %1$s</string>
-    <!-- EQ Engine chose a lower converter by itself; %1$s: the reason (said_) -->
+    <!-- NEEV Soundstage chose a lower converter by itself; %1$s: the reason (said_) -->
     <string name="set_conv_stepped_vhq">Stepped down to very high quality: %1$s</string>
     <string name="set_conv_stepped_high">Stepped down to high quality: %1$s</string>
     <string name="set_conv_stepped_stock">Stepped down to Android default: %1$s</string>
@@ -230,11 +230,11 @@
     <string name="set_conv_using_stock_at">Using Android\'s default converter (audio server, %1$s)</string>
     <string name="set_conv_not_set">Converter not set yet</string>
     <!-- %1$s: the tables' length, a number; %2$s: the time -->
-    <string name="set_conv_in_use">In use: EQ Engine\'s tables, %1$s taps a side</string>
-    <string name="set_conv_in_use_at">In use: EQ Engine\'s tables, %1$s taps a side (audio server, %2$s)</string>
-    <string name="set_conv_missed">Android set up its converter before EQ Engine\'s tables loaded: high quality\'s tables until the next audio restart</string>
-    <string name="set_conv_load_failed">EQ Engine\'s tables did not load: high quality\'s tables</string>
-    <string name="set_conv_not_loaded">This audio server started without EQ Engine\'s tables: high quality\'s tables</string>
+    <string name="set_conv_in_use">In use: NEEV Soundstage\'s tables, %1$s taps a side</string>
+    <string name="set_conv_in_use_at">In use: NEEV Soundstage\'s tables, %1$s taps a side (audio server, %2$s)</string>
+    <string name="set_conv_missed">Android set up its converter before NEEV Soundstage\'s tables loaded: high quality\'s tables until the next audio restart</string>
+    <string name="set_conv_load_failed">NEEV Soundstage\'s tables did not load: high quality\'s tables</string>
+    <string name="set_conv_not_loaded">This audio server started without NEEV Soundstage\'s tables: high quality\'s tables</string>
     <!-- begins with a small letter in English (it is about the converter chosen above it) -->
     <string name="set_conv_waiting">starts when Android first converts audio</string>
     <string name="set_conv_waiting_loaded">Tables loaded; starts when Android first converts audio</string>
@@ -258,16 +258,16 @@
     <string name="set_master_sub">Loads at every start. Off = stock audio</string>
     <string name="set_cp">EQ on CarPlay</string>
     <!-- what EQ on CarPlay does now (the line under set_cp) -->
-    <string name="set_cp_engine_off">EQ Engine is off</string>
+    <string name="set_cp_engine_off">NEEV Soundstage is off</string>
     <!-- also on the Diagnostics page -->
     <string name="set_cp_absent">This unit has no factory CarPlay app</string>
     <string name="set_cp_turning_on">Turning on...</string>
     <string name="set_cp_turning_off">Turning off...</string>
-    <string name="set_cp_off_leaving">Off: CarPlay is flat now; EQ Engine leaves the CarPlay app at the next car start</string>
+    <string name="set_cp_off_leaving">Off: CarPlay is flat now; NEEV Soundstage leaves the CarPlay app at the next car start</string>
     <string name="set_cp_failed">Turned itself off at this start; turn it on to try again from the next car start</string>
-    <string name="set_cp_off">Off: CarPlay plays without EQ Engine</string>
+    <string name="set_cp_off">Off: CarPlay plays without NEEV Soundstage</string>
     <!-- %1$s: a sample rate, 44.1 kHz or 48 kHz -->
-    <string name="set_cp_playing">On: CarPlay\'s music goes through EQ Engine, %1$s, unconverted</string>
+    <string name="set_cp_playing">On: CarPlay\'s music goes through NEEV Soundstage, %1$s, unconverted</string>
     <!-- Siri and calls never: they are never processed -->
     <string name="set_cp_on">On: CarPlay\'s music, at its own rate, unconverted. Siri and calls never</string>
     <string name="set_cp_waiting">On: waiting for the CarPlay app to start</string>
@@ -278,7 +278,7 @@
     <string name="set_restart_button">Restart</string>
     <!-- the car maker's own sound settings (factory, never a car maker's name) -->
     <string name="set_factory">Factory sound settings</string>
-    <string name="set_factory_sub">The car\'s own tone, fader and balance. Set Bass, Midrange and Treble to Center so EQ Engine is the only tone control</string>
+    <string name="set_factory_sub">The car\'s own tone, fader and balance. Set Bass, Midrange and Treble to Center so NEEV Soundstage is the only tone control</string>
     <!-- button -->
     <string name="set_factory_open">Open</string>
 
@@ -289,7 +289,7 @@
     <string name="status_sub">What the boot step and the filter report</string>
     <!-- button, and the title of the page it opens -->
     <string name="diag_title">Diagnostics</string>
-    <!-- the six tiles' names; the boot step is EQ Engine's part that runs when the head unit starts -->
+    <!-- the six tiles' names; the boot step is NEEV Soundstage's part that runs when the head unit starts -->
     <string name="status_tile_boot">Boot Step</string>
     <string name="status_tile_filter">EQ Filter</string>
     <string name="status_tile_output">Output</string>
@@ -299,7 +299,7 @@
     <!-- Boot Step, value (other states: said_) -->
     <string name="status_boot_none">No status yet</string>
     <string name="status_boot_good">Applied, confirmed</string>
-    <!-- first details line, joined by a dot. A strike: a start that did not end well (two in a row turn EQ Engine off) -->
+    <!-- first details line, joined by a dot. A strike: a start that did not end well (two in a row turn NEEV Soundstage off) -->
     <string name="status_boot_in_place">Effects list in place</string>
     <string name="status_boot_strikes">strikes %1$s</string>
     <!-- second details line, joined by a dot -->
@@ -317,7 +317,7 @@
     <string name="status_eq_not_connected">Not connected</string>
     <!-- first details line; %1$s: a time -->
     <string name="status_eq_since">Since %1$s</string>
-    <string name="status_eq_just_installed">Just installed: Android\'s audio loads EQ Engine at the next start</string>
+    <string name="status_eq_just_installed">Just installed: Android\'s audio loads NEEV Soundstage at the next start</string>
     <!-- second details line; %1$s: the EQ's name (Flat, User 1, Custom), %2$s: dB. Then, after a dot, status_eq_previous
          when it applies -->
     <string name="status_eq_easy_line">%1$s, preamp %2$s dB</string>
@@ -337,15 +337,15 @@
     <string name="status_out_44_stock">44.1 kHz, stock</string>
     <string name="status_out_44_other">44.1 kHz, %1$s</string>
     <!-- details, two lines with the break at \n -->
-    <string name="status_out_through">Through EQ Engine in the CarPlay app,\nunconverted</string>
-    <string name="status_out_cannot">It plays to the speakers itself,\nso EQ Engine can\'t process it</string>
-    <string name="status_out_cp_off">Without EQ Engine:\nEQ on CarPlay is off (Settings)</string>
-    <string name="status_out_cp_for_now">Without EQ Engine for now</string>
-    <string name="status_out_cp_until">Without EQ Engine until\nthe next car start</string>
+    <string name="status_out_through">Through NEEV Soundstage in the CarPlay app,\nunconverted</string>
+    <string name="status_out_cannot">It plays to the speakers itself,\nso NEEV Soundstage can\'t process it</string>
+    <string name="status_out_cp_off">Without NEEV Soundstage:\nEQ on CarPlay is off (Settings)</string>
+    <string name="status_out_cp_for_now">Without NEEV Soundstage for now</string>
+    <string name="status_out_cp_until">Without NEEV Soundstage until\nthe next car start</string>
     <!-- first details line; %1$s: the link's name (pcm2p), %2$s: frames per second -->
     <string name="status_out_link_measured">Link %1$s measured %2$s frames/s</string>
     <string name="status_out_link_later">Link %1$s: speed checked when music plays</string>
-    <string name="status_out_tables">Confirmed: EQ Engine\'s tables are converting</string>
+    <string name="status_out_tables">Confirmed: NEEV Soundstage\'s tables are converting</string>
     <!-- %1$s: a time -->
     <string name="status_out_confirmed">Audio server confirmed at %1$s</string>
     <string name="status_out_not_used">Not used yet by this audio server</string>
@@ -360,7 +360,7 @@
     <string name="status_conv_stepped_high">Stepped down to high quality</string>
     <string name="status_conv_stepped_stock">Stepped down to Android default</string>
     <string name="status_conv_fallback">High quality this start</string>
-    <string name="status_conv_in_use">EQ Engine\'s tables in use</string>
+    <string name="status_conv_in_use">NEEV Soundstage\'s tables in use</string>
     <string name="status_conv_missed">Tables missed: high quality\'s in use</string>
     <string name="status_conv_load_failed">Tables did not load</string>
     <string name="status_conv_not_loaded">Tables not loaded</string>
@@ -388,7 +388,7 @@
     <!-- first details line; %1$s, %2$s: a level, or the word silent (said_) -->
     <string name="status_lev_peak_carplay">Peak out %1$s dBFS (CarPlay)</string>
     <string name="status_lev_peaks">Peaks: in %1$s, out %2$s dBFS</string>
-    <!-- second details line, joined by a dot: samples that were clipped before EQ Engine, and what the clip guard does
+    <!-- second details line, joined by a dot: samples that were clipped before NEEV Soundstage, and what the clip guard does
          now -->
     <string name="status_lev_clipped">Arrived clipped %1$s</string>
     <string name="status_lev_guard_idle">guard idle</string>
@@ -451,7 +451,7 @@
     <string name="diag_cp_never">Never processed</string>
     <!-- under the items (14 sp); EQ on CarPlay is set_cp -->
     <string name="diag_cp_note">The switch is in Settings (EQ on CarPlay).</string>
-    <!-- values of diag_cp_app: EQ Engine's part in the factory CarPlay app -->
+    <!-- values of diag_cp_app: NEEV Soundstage's part in the factory CarPlay app -->
     <string name="diag_cp_no_audio">Loaded at the car start, but it found no audio to work on (All logs say why)</string>
     <string name="diag_cp_loaded">Loaded at the car start</string>
     <string name="diag_cp_loaded_hmg">Loaded at the car start; HMG-API\'s hooks are in the app too</string>
@@ -490,7 +490,7 @@
     <string name="dlg_frequency_body">In Hz, 20 to 20000.</string>
     <string name="dlg_frequency_set">Set</string>
     <!-- the dialog's title is eq_curves; its buttons are dlg_curves_load and dlg_curves_save -->
-    <string name="dlg_curves_body">Save copies User 1 to 4 to the stick\'s EQENGINE_CURVES folder, to keep them or to share them with other owners. Load puts the stick\'s curves into User 1 to 4, replacing what is there; a slot the stick has no curve for is left as it is.</string>
+    <string name="dlg_curves_body">Save copies User 1 to 4 to the stick\'s NEEV_SOUNDSTAGE_CURVES folder, to keep them or to share them with other owners. Load puts the stick\'s curves into User 1 to 4, replacing what is there; a slot the stick has no curve for is left as it is.</string>
     <string name="dlg_curves_load">Load from stick</string>
     <string name="dlg_curves_save">Save to stick</string>
     <!-- a converter chosen in Settings -->
@@ -499,36 +499,36 @@
     <string name="dlg_conv_title_stock">Switch to Android default?</string>
     <!-- the text: one of the first three, then dlg_conv_body_all. Together they fill the dialog: not longer than in
          English -->
-    <string name="dlg_conv_body_vhq">Android\'s very high quality converter with EQ Engine\'s own filter tables: flat to about 19 kHz, where Android\'s own tables are already 6 dB down or more. Converted audio plays 1.6 dB quieter (room so the conversion cannot overflow), and it costs about 1.6% of one processor core (measured on the test car).</string>
+    <string name="dlg_conv_body_vhq">Android\'s very high quality converter with NEEV Soundstage\'s own filter tables: flat to about 19 kHz, where Android\'s own tables are already 6 dB down or more. Converted audio plays 1.6 dB quieter (room so the conversion cannot overflow), and it costs about 1.6% of one processor core (measured on the test car).</string>
     <string name="dlg_conv_body_high">Android\'s high-quality converter with its own tables: the treble is 4 dB down or more at 18 kHz and about 10 dB or more at 20 kHz.</string>
-    <string name="dlg_conv_body_stock">Android\'s default converter, the one the car uses without EQ Engine (lower quality), for comparisons.</string>
-    <string name="dlg_conv_body_all">With 48 kHz output on, Android Auto\'s music is not converted at all; this converter handles Bluetooth audio and anything else at 44.1 kHz (voice prompts always get Android\'s simple converter). The choice stays for later car starts. If Android\'s audio restarts unexpectedly, EQ Engine steps it down one level (very high, high, stock). Restarting gives a few seconds of silence: parked only.</string>
+    <string name="dlg_conv_body_stock">Android\'s default converter, the one the car uses without NEEV Soundstage (lower quality), for comparisons.</string>
+    <string name="dlg_conv_body_all">With 48 kHz output on, Android Auto\'s music is not converted at all; this converter handles Bluetooth audio and anything else at 44.1 kHz (voice prompts always get Android\'s simple converter). The choice stays for later car starts. If Android\'s audio restarts unexpectedly, NEEV Soundstage steps it down one level (very high, high, stock). Restarting gives a few seconds of silence: parked only.</string>
     <string name="dlg_conv_later">Later</string>
     <string name="dlg_conv_now">Restart audio now</string>
-    <!-- EQ Engine took itself out; the buttons are dlg_open_settings and dlg_save_logs -->
-    <string name="dlg_crash_title">EQ Engine turned itself off</string>
-    <string name="dlg_crash_body">Android\'s audio server kept restarting during this start, so EQ Engine took itself out: the sound is stock now, and it stays off until you turn it back on (Settings). Please save the logs to a USB stick (Diagnostics, All logs) and send them so this can be fixed. They hold your phone\'s name, Bluetooth addresses and song titles, so share them privately.</string>
+    <!-- NEEV Soundstage took itself out; the buttons are dlg_open_settings and dlg_save_logs -->
+    <string name="dlg_crash_title">NEEV Soundstage turned itself off</string>
+    <string name="dlg_crash_body">Android\'s audio server kept restarting during this start, so NEEV Soundstage took itself out: the sound is stock now, and it stays off until you turn it back on (Settings). Please save the logs to a USB stick (Diagnostics, All logs) and send them so this can be fixed. They hold your phone\'s name, Bluetooth addresses and song titles, so share them privately.</string>
     <string name="dlg_cpfail_title">EQ on CarPlay turned itself off</string>
     <!-- %1$s: the reason (said_, or dlg_cpfail_unknown), with the date and time in brackets after it -->
-    <string name="dlg_cpfail_body">%1$s. CarPlay plays as it does without EQ Engine; nothing else changed. You can turn it on again in Settings: it starts at the next car start. Please save the logs to a USB stick (Diagnostics, All logs) and send them so this can be fixed. They hold your phone\'s name, Bluetooth addresses and song titles, so share them privately.</string>
+    <string name="dlg_cpfail_body">%1$s. CarPlay plays as it does without NEEV Soundstage; nothing else changed. You can turn it on again in Settings: it starts at the next car start. Please save the logs to a USB stick (Diagnostics, All logs) and send them so this can be fixed. They hold your phone\'s name, Bluetooth addresses and song titles, so share them privately.</string>
     <string name="dlg_cpfail_unknown">It did not work this time</string>
     <!-- opens the Settings page (set_title) -->
     <string name="dlg_open_settings">Settings</string>
     <string name="dlg_save_logs">Save logs</string>
     <string name="dlg_restart_title">Restart Android audio?</string>
-    <string name="dlg_restart_body">A few seconds of silence. Parked only, never while reversing (the camera service restarts too). Android Auto\'s music sometimes stays silent afterwards; EQ Engine checks and tells you.</string>
-    <string name="dlg_off_title">Turn EQ Engine off?</string>
+    <string name="dlg_restart_body">A few seconds of silence. Parked only, never while reversing (the camera service restarts too). Android Auto\'s music sometimes stays silent afterwards; NEEV Soundstage checks and tells you.</string>
+    <string name="dlg_off_title">Turn NEEV Soundstage off?</string>
     <string name="dlg_off_body">The EQ (on CarPlay too), Loudness, Positional Sound and 48 kHz output stop now, the converter at the next audio restart or car start. Later starts are completely stock until you turn it back on here.</string>
     <string name="dlg_off_button">Turn off</string>
     <string name="dlg_report_title">Make a car report?</string>
     <!-- %1$s: seconds. A long one: not longer than in English -->
-    <string name="dlg_report_body">Play some music first (Android Auto, CarPlay, Bluetooth or USB). The report records %1$s s of the audio system\'s log and measures the hardware link, then writes one text file to the EQENGINE folder on the stick: what this car is, what EQ Engine finds on it, and the audio log. Lines that could hold personal data (Bluetooth names and addresses, song details, location, serial numbers, VIN) are left out, and the car maker\'s own files are not copied. Read it through before you post it anywhere public.</string>
+    <string name="dlg_report_body">Play some music first (Android Auto, CarPlay, Bluetooth or USB). The report records %1$s s of the audio system\'s log and measures the hardware link, then writes one text file to the NEEV_SOUNDSTAGE folder on the stick: what this car is, what NEEV Soundstage finds on it, and the audio log. Lines that could hold personal data (Bluetooth names and addresses, song details, location, serial numbers, VIN) are left out, and the car maker\'s own files are not copied. Read it through before you post it anywhere public.</string>
     <string name="dlg_report_button">Make report</string>
-    <!-- EQ Engine was turned back on while the running audio has not loaded it -->
-    <string name="dlg_on_title">EQ Engine is on from the next car start</string>
-    <string name="dlg_on_body">Android\'s audio was started while EQ Engine was off and has the factory effects list. EQ Engine loads at the next car start, or restart Android audio now to load it: a few seconds of silence. Parked only, never while reversing (the camera service restarts too).</string>
-    <string name="dlg_late_title">EQ Engine is not active this start</string>
-    <string name="dlg_late_body">Android\'s audio started a moment before EQ Engine and read the factory effects list, so the EQ, EQ Engine\'s converter and 48 kHz output are not in it. Restart Android audio once to load them: a few seconds of silence. Parked only, never while reversing (the camera service restarts too).</string>
+    <!-- NEEV Soundstage was turned back on while the running audio has not loaded it -->
+    <string name="dlg_on_title">NEEV Soundstage is on from the next car start</string>
+    <string name="dlg_on_body">Android\'s audio was started while NEEV Soundstage was off and has the factory effects list. NEEV Soundstage loads at the next car start, or restart Android audio now to load it: a few seconds of silence. Parked only, never while reversing (the camera service restarts too).</string>
+    <string name="dlg_late_title">NEEV Soundstage is not active this start</string>
+    <string name="dlg_late_body">Android\'s audio started a moment before NEEV Soundstage and read the factory effects list, so the EQ, NEEV Soundstage\'s converter and 48 kHz output are not in it. Restart Android audio once to load them: a few seconds of silence. Parked only, never while reversing (the camera service restarts too).</string>
     <string name="dlg_restart_audio">Restart audio</string>
 
     <!-- ==== Cards at the bottom right while something is being done (18 sp, about 60 letters a line, 4 lines at most). Each
@@ -538,8 +538,8 @@
     <string name="op_cp_on">Turning EQ on CarPlay on…</string>
     <string name="op_cp_off">Turning EQ on CarPlay off…</string>
     <string name="op_restart">Restarting Android\'s audio…</string>
-    <string name="op_on">Turning EQ Engine on…</string>
-    <string name="op_off">Turning EQ Engine off…</string>
+    <string name="op_on">Turning NEEV Soundstage on…</string>
+    <string name="op_off">Turning NEEV Soundstage off…</string>
     <!-- %1$s: seconds -->
     <string name="op_trace">Recording %1$s seconds. Change sound settings, volume or sources now.</string>
     <string name="op_report">Making the car report (about %1$s s). Keep the music playing and leave the stick in.</string>
@@ -547,12 +547,12 @@
 
     <!-- ==== Messages at the bottom right for a few seconds (18 sp, about 60 letters a line, 4 lines at most; two lines are
          best). -->
-    <string name="msg_just_installed">EQ Engine was just installed. Restart the head unit (parked: turn the car off and on again) and Android\'s audio loads it; until then the EQ is not applied.</string>
+    <string name="msg_just_installed">NEEV Soundstage was just installed. Restart the head unit (parked: turn the car off and on again) and Android\'s audio loads it; until then the EQ is not applied.</string>
     <string name="msg_connected">EQ connected to all music.</string>
     <string name="msg_busy">Still working on the last action.</string>
     <string name="msg_busy_retry">Still working on the last action. Try again when it has finished.</string>
     <string name="msg_not_saved">The setting could not be saved.</string>
-    <string name="msg_engine_off">EQ Engine is off. Turn it on first.</string>
+    <string name="msg_engine_off">NEEV Soundstage is off. Turn it on first.</string>
     <!-- %1$s: what went wrong (said_) -->
     <string name="msg_failed">That didn\'t work: %1$s</string>
     <string name="msg_open_failed">Couldn\'t open sound settings: %1$s</string>
@@ -561,12 +561,12 @@
     <string name="msg_no_stick_curves">No USB stick is mounted. Plug one in (not the rescue stick) and tap Curves on USB again.</string>
     <string name="msg_no_stick_report">No USB stick is mounted. Plug one in (not the rescue stick) and tap Report again.</string>
     <string name="msg_no_stick_save">No USB stick is mounted. Plug one in (not the rescue stick) and save the logs again.</string>
-    <!-- EQ page. %1$s: EQ Engine's version -->
-    <string name="msg_shelf_needs_filter">Peak or shelf needs EQ Engine %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
-    <string name="msg_live_needs_filter">The live view needs EQ Engine %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
-    <string name="msg_expert_needs_filter">Expert mode needs EQ Engine %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
-    <!-- %1$s: the slot's number, %2$s: EQ Engine's version -->
-    <string name="msg_user_needs_filter">User %1$s holds an Expert EQ, which needs EQ Engine %2$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
+    <!-- EQ page. %1$s: NEEV Soundstage's version -->
+    <string name="msg_shelf_needs_filter">Peak or shelf needs NEEV Soundstage %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
+    <string name="msg_live_needs_filter">The live view needs NEEV Soundstage %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
+    <string name="msg_expert_needs_filter">Expert mode needs NEEV Soundstage %1$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
+    <!-- %1$s: the slot's number, %2$s: NEEV Soundstage's version -->
+    <string name="msg_user_needs_filter">User %1$s holds an Expert EQ, which needs NEEV Soundstage %2$s\'s filter. Android\'s audio loads it at the next car start, or restart Android audio once (Settings, parked).</string>
     <string name="msg_live_needs_eq">The live view needs the EQ connected to the music (Status shows why it is not).</string>
     <!-- the end sliders changed between a shelf and a peak filter -->
     <string name="msg_31_shelf">31 Hz shelf: the slider also lifts or cuts everything below 31 Hz.</string>
@@ -603,7 +603,7 @@
     <string name="msg_stereo_later">Stereo width and mono bass play from the next car start (the filter running now is the previous version\'s).</string>
     <string name="msg_loud_later">Loudness plays from the next car start (the filter running now is the previous version\'s).</string>
     <!-- Settings page: the converter -->
-    <string name="msg_conv_engine_off">EQ Engine is off. Turn it on first; the converter is set by EQ Engine\'s boot step.</string>
+    <string name="msg_conv_engine_off">NEEV Soundstage is off. Turn it on first; the converter is set by NEEV Soundstage\'s boot step.</string>
     <string name="msg_conv_now_vhq">Now using very high quality.</string>
     <string name="msg_conv_now_high">Now using high quality.</string>
     <string name="msg_conv_now_stock">Now using Android default.</string>
@@ -620,7 +620,7 @@
     <string name="msg_cp_refused">EQ on CarPlay could not be turned on: %1$s. If it keeps happening, save All logs (Diagnostics) and send them.</string>
     <string name="msg_cp_on">EQ on CarPlay is on.</string>
     <string name="msg_cp_on_next">EQ on CarPlay is on from the next car start. Nothing restarts now.</string>
-    <string name="msg_cp_off_next">EQ on CarPlay is off: CarPlay is flat now, and EQ Engine leaves the CarPlay app at the next car start.</string>
+    <string name="msg_cp_off_next">EQ on CarPlay is off: CarPlay is flat now, and NEEV Soundstage leaves the CarPlay app at the next car start.</string>
     <string name="msg_cp_off">EQ on CarPlay is off.</string>
     <!-- 48 kHz output -->
     <string name="msg_rate48_on">48 kHz output on. The main output switches within a few seconds; while music plays that is a short gap in the sound.</string>
@@ -633,11 +633,11 @@
     <string name="msg_stuck_android_auto">Android Auto\'s audio</string>
     <string name="msg_stuck_bluetooth">Bluetooth audio</string>
     <string name="msg_stuck_navigation">Navigation voice</string>
-    <string name="msg_restart_missed">Android set up its converter before EQ Engine\'s tables loaded, so it still uses high quality\'s tables. Another audio restart (parked) may catch it.</string>
-    <string name="msg_restart_not_loaded">EQ Engine\'s tables did not load into Android\'s audio server, so it uses high quality\'s tables. Saved logs would show why.</string>
-    <!-- EQ Engine's own switch -->
-    <string name="msg_on">EQ Engine is on. It loads at every start.</string>
-    <string name="msg_off">EQ Engine is off. The next start is completely stock.</string>
+    <string name="msg_restart_missed">Android set up its converter before NEEV Soundstage\'s tables loaded, so it still uses high quality\'s tables. Another audio restart (parked) may catch it.</string>
+    <string name="msg_restart_not_loaded">NEEV Soundstage\'s tables did not load into Android\'s audio server, so it uses high quality\'s tables. Saved logs would show why.</string>
+    <!-- NEEV Soundstage's own switch -->
+    <string name="msg_on">NEEV Soundstage is on. It loads at every start.</string>
+    <string name="msg_off">NEEV Soundstage is off. The next start is completely stock.</string>
     <!-- Diagnostics page -->
     <string name="msg_trace_saved">Audio trace saved. Save to USB &gt; All logs copies it to the stick.</string>
     <!-- %1$s: what went wrong (said_) -->
@@ -645,10 +645,10 @@
     <!-- %1$s: seconds -->
     <string name="msg_shot_in">Screenshot in %1$s s: switch to the screen you want now.</string>
     <!-- a pop-up of the system, over any app. %1$s: the file's name -->
-    <string name="msg_shot_saved">EQ Engine: screenshot saved to the USB stick, %1$s</string>
+    <string name="msg_shot_saved">NEEV Soundstage: screenshot saved to the USB stick, %1$s</string>
     <!-- %1$s: what went wrong (said_) -->
-    <string name="msg_shot_failed">EQ Engine: the screenshot failed (%1$s)</string>
-    <!-- %1$s: the file's name in the folder EQENGINE -->
-    <string name="msg_report_saved">Car report saved to the stick: EQENGINE/%1$s</string>
-    <string name="msg_logs_saved">Logs saved to the USB stick, in the EQENGINE folder.</string>
+    <string name="msg_shot_failed">NEEV Soundstage: the screenshot failed (%1$s)</string>
+    <!-- %1$s: the file's name in the folder NEEV_SOUNDSTAGE -->
+    <string name="msg_report_saved">Car report saved to the stick: NEEV_SOUNDSTAGE/%1$s</string>
+    <string name="msg_logs_saved">Logs saved to the USB stick, in the NEEV_SOUNDSTAGE folder.</string>
 </resources>

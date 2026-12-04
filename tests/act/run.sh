@@ -36,7 +36,7 @@ D
 }
 
 setup() {
-    rm -rf $T; mkdir -p $T/data/eqengine/state $T/proc $T/stubs $T/props
+    rm -rf $T; mkdir -p $T/data/neev-soundstage/state $T/proc $T/stubs $T/props
     # the car has no printf: neither its mksh nor its toolbox (0.6.11's curves load failed on it).
     # dash and bash have their own, so this stands in for the car under mksh only.
     printf '#!/bin/sh\necho "printf: not found" >&2\nexit 127\n' > $T/stubs/printf
@@ -77,18 +77,18 @@ if [ "$1" = "$p" ]; then
     rm -rf /tmp/eqeact/proc/$p
     n=$((p + 100)); mkdir -p /tmp/eqeact/proc/$n; echo $n > /tmp/eqeact/mspid
     # like the EQ Engine filter: tables loaded at the new server's start only if the marker is there
-    [ -f /tmp/eqeact/maps_tables ] && [ -f /tmp/eqeact/data/eqengine/state/vhq_load ] && \
-        echo "b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/eqengine/lib/libaudio-resampler.so" > /tmp/eqeact/proc/$n/maps
+    [ -f /tmp/eqeact/maps_tables ] && [ -f /tmp/eqeact/data/neev-soundstage/state/vhq_load ] && \
+        echo "b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/neev-soundstage/lib/libaudio-resampler.so" > /tmp/eqeact/proc/$n/maps
     cp /tmp/eqeact/after /tmp/eqeact/now
     if [ "$(cat /tmp/eqeact/reconnects)" = 1 ]; then
         # the new audio server's marker, on the log's clock (marker_at: "MM-DD HH:MM:SS.mmm")
         mt=$(cat /tmp/eqeact/marker_at 2>/dev/null || echo "11-18 18:00:52.850")
         echo "$mt E/AudioService(  654): Media server started. ($n)" >> /tmp/eqeact/as.log
-        if [ -f /tmp/eqeact/data/eqengine/state/restart_as.log ]; then
-            stat -c %a /tmp/eqeact/data/eqengine/state/restart_as.log > /tmp/eqeact/rs_mode
+        if [ -f /tmp/eqeact/data/neev-soundstage/state/restart_as.log ]; then
+            stat -c %a /tmp/eqeact/data/neev-soundstage/state/restart_as.log > /tmp/eqeact/rs_mode
             i=0; while [ ! -s /tmp/eqeact/as_follow.pid ] && [ $i -lt 200 ]; do /bin/sleep 0.01; i=$((i + 1)); done
         fi
-        [ -f /tmp/eqeact/data/eqengine/state/restart_as.log ] && echo "$mt E/AudioService(  654): Media server started. ($n)" >> /tmp/eqeact/data/eqengine/state/restart_as.log
+        [ -f /tmp/eqeact/data/neev-soundstage/state/restart_as.log ] && echo "$mt E/AudioService(  654): Media server started. ($n)" >> /tmp/eqeact/data/neev-soundstage/state/restart_as.log
     fi
     /tmp/eqeact/stubs/server_start $n
 fi
@@ -100,8 +100,8 @@ S
 T=/tmp/eqeact; n=$1
 echo "44100 44100" > $T/rates
 if grep -q " $T/system/lib/hw/audio.primary.tcc803x.so " $T/proc/mounts 2>/dev/null; then
-    echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /data/eqengine/lib/hal/eqe_hal_orig.so" >> $T/proc/$n/maps
-    mkdir -p $T/data/eqengine/drv; printf 'version=1\nstate=watching\n' > $T/data/eqengine/drv/status
+    echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /data/neev-soundstage/lib/hal/eqe_hal_orig.so" >> $T/proc/$n/maps
+    mkdir -p $T/data/neev-soundstage/drv; printf 'version=1\nstate=watching\n' > $T/data/neev-soundstage/drv/status
 fi
 exit 0
 S
@@ -117,7 +117,7 @@ if [ -f $T/zygote_in ]; then
         echo "150 (zygote) S 1 150 0 0 -1 4194560 9000 0 4 0 300 120 0 0 20 0 60 0 300 893760000 18277 4294967295" > $T/proc/150/stat
     else echo $n > $T/zygote_in; fi
 fi
-[ -d $T/data/eqengine/state/hold ] && /bin/sleep 0.03
+[ -d $T/data/neev-soundstage/state/hold ] && /bin/sleep 0.03
 # music that starts a moment after a switch made while nothing played (start_after_set)
 if [ -f $T/start_in ]; then
     n=$(($(cat $T/start_in) - 1))
@@ -181,9 +181,9 @@ case "$*" in
                 exec /bin/sleep 60 ;;
         esac ;;
     *audio_hw_primary*)
-        [ -d /tmp/eqeact/data/eqengine/state/hold ] && echo "read while the tracks are held" >> /tmp/eqeact/hal_held.log
+        [ -d /tmp/eqeact/data/neev-soundstage/state/hold ] && echo "read while the tracks are held" >> /tmp/eqeact/hal_held.log
         # the Lab's log file's mode while it is written (after 0.7.6)
-        case "$*" in *EQEDrv*) stat -c %a /tmp/eqeact/data/eqengine/state/lab_now.log > /tmp/eqeact/labnow_mode 2>/dev/null ;; esac
+        case "$*" in *EQEDrv*) stat -c %a /tmp/eqeact/data/neev-soundstage/state/lab_now.log > /tmp/eqeact/labnow_mode 2>/dev/null ;; esac
         cat /tmp/eqeact/hal.log 2>/dev/null ;;
     *AudioResampler*)
         case "$*" in
@@ -198,10 +198,10 @@ S
     rm -f $T/setprop.log $T/kill.log $T/sinc_missed $T/maps_tables
 }
 vhqsetup() {  # $1 = good | bad tables checksum; $2 = map (the new audio server maps the tables) | nomap
-    mkdir -p $T/data/eqengine/lib $T/data/eqengine/conf
-    echo tables > $T/data/eqengine/lib/libaudio-resampler.so
-    md5sum < $T/data/eqengine/lib/libaudio-resampler.so | cut -c1-32 > $T/data/eqengine/conf/libaudio-resampler.md5
-    [ "$1" = bad ] && echo changed >> $T/data/eqengine/lib/libaudio-resampler.so
+    mkdir -p $T/data/neev-soundstage/lib $T/data/neev-soundstage/conf
+    echo tables > $T/data/neev-soundstage/lib/libaudio-resampler.so
+    md5sum < $T/data/neev-soundstage/lib/libaudio-resampler.so | cut -c1-32 > $T/data/neev-soundstage/conf/libaudio-resampler.md5
+    [ "$1" = bad ] && echo changed >> $T/data/neev-soundstage/lib/libaudio-resampler.so
     [ "$2" = map ] && touch $T/maps_tables
     return 0
 }
@@ -233,20 +233,20 @@ echo "== act.sh restart under $SH"
 
 setup; mkdumps; rm -f $T/as_dumps.log $T/as_follow.pid; run restart 3
 ok "normal restart succeeds" "[ $(rc) = 0 ] && grep -q EQE_OK $T/out.txt"
-ok "the wait follows AudioService with one logcat, stopped afterwards; one log read before the restart only (after 0.7.6)" "[ \$(wc -l < $T/as_dumps.log) = 1 ] && [ -s $T/as_follow.pid ] && ! grep -q sleep /proc/\$(cat $T/as_follow.pid)/cmdline 2>/dev/null && [ ! -f $T/data/eqengine/state/restart_as.log ] && [ \"\$(cat $T/rs_mode)\" = 600 ]"
+ok "the wait follows AudioService with one logcat, stopped afterwards; one log read before the restart only (after 0.7.6)" "[ \$(wc -l < $T/as_dumps.log) = 1 ] && [ -s $T/as_follow.pid ] && ! grep -q sleep /proc/\$(cat $T/as_follow.pid)/cmdline 2>/dev/null && [ ! -f $T/data/neev-soundstage/state/restart_as.log ] && [ \"\$(cat $T/rs_mode)\" = 600 ]"
 ok "it reports Android reconnecting" "grep -q 'Android reconnected' $T/out.txt"
 ok "the converter is set before the audio server is stopped" "[ \"\$(cat $T/setprop.log)\" = 'af.resampler.quality=3' ]"
 ok "nothing is reported stuck when the stream plays again" "! grep -q EQE_STUCK $T/out.txt"
-ok "the lock is released" "[ ! -d $T/data/eqengine/state/restart.lock ]"
-ok "the restart time is recorded" "[ -f $T/data/eqengine/state/last_restart ] && [ -f $T/data/eqengine/state/expected_restart ]"
-ok "the converter lines are written for the app" "grep -q 'quality to 3' $T/data/eqengine/state/resampler_now.log"
+ok "the lock is released" "[ ! -d $T/data/neev-soundstage/state/restart.lock ]"
+ok "the restart time is recorded" "[ -f $T/data/neev-soundstage/state/last_restart ] && [ -f $T/data/neev-soundstage/state/expected_restart ]"
+ok "the converter lines are written for the app" "grep -q 'quality to 3' $T/data/neev-soundstage/state/resampler_now.log"
 
 # a second restart right away is refused, and changes nothing
 rm -f $T/setprop.log $T/kill.log
 run restart 0
 ok "a restart within 10 s is refused" "[ $(rc) = 3 ] && grep -q EQE_WAIT $T/out.txt && grep -q 'Wait [0-9]* s' $T/out.txt"
 ok "the refused restart sets nothing and stops nothing" "[ ! -f $T/setprop.log ] && [ ! -f $T/kill.log ]"
-ok "the refused restart leaves no lock behind" "[ ! -d $T/data/eqengine/state/restart.lock ]"
+ok "the refused restart leaves no lock behind" "[ ! -d $T/data/neev-soundstage/state/restart.lock ]"
 echo "$(( $(cut -d. -f1 $T/proc/uptime) + 9 )).00 50.00" > $T/proc/uptime
 run restart 0
 ok "still refused after 9 s" "[ $(rc) = 3 ] && grep -q 'Wait 1 s' $T/out.txt"
@@ -255,14 +255,14 @@ run restart 0
 ok "after 10 s it is allowed again" "[ $(rc) = 0 ] && grep -q EQE_OK $T/out.txt && grep -q 'quality=0' $T/setprop.log"
 
 setup; mkdumps
-mkdir -p $T/data/eqengine/state/restart.lock $T/proc/4242
-echo "4242 690" > $T/data/eqengine/state/restart.lock/info
+mkdir -p $T/data/neev-soundstage/state/restart.lock $T/proc/4242
+echo "4242 690" > $T/data/neev-soundstage/state/restart.lock/info
 run restart 3
 ok "a restart already running (live lock) is refused" "[ $(rc) = 3 ] && grep -q 'already restarting' $T/out.txt && [ ! -f $T/setprop.log ]"
-ok "the other restart's lock is left alone" "[ -d $T/data/eqengine/state/restart.lock ]"
+ok "the other restart's lock is left alone" "[ -d $T/data/neev-soundstage/state/restart.lock ]"
 rm -rf $T/proc/4242
 run restart 3
-ok "a lock left by an interrupted restart is cleared" "[ $(rc) = 0 ] && grep -q EQE_OK $T/out.txt && [ ! -d $T/data/eqengine/state/restart.lock ]"
+ok "a lock left by an interrupted restart is cleared" "[ $(rc) = 0 ] && grep -q EQE_OK $T/out.txt && [ ! -d $T/data/neev-soundstage/state/restart.lock ]"
 
 setup; mkdumps; touch $T/dump_hang
 run restart 3
@@ -301,10 +301,10 @@ ok "an unknown converter value is rejected" "[ $(rc) = 2 ] && [ ! -f $T/setprop.
 
 setup; mkdumps; rm -rf $T/proc/5056
 run restart 3
-ok "no audio server found: nothing set, lock released" "[ $(rc) = 1 ] && [ ! -f $T/setprop.log ] && [ ! -d $T/data/eqengine/state/restart.lock ]"
+ok "no audio server found: nothing set, lock released" "[ $(rc) = 1 ] && [ ! -f $T/setprop.log ] && [ ! -d $T/data/neev-soundstage/state/restart.lock ]"
 
 echo "== very high quality (restart 4) under $SH"
-VS=$T/data/eqengine/state
+VS=$T/data/neev-soundstage/state
 setup; mkdumps; vhqsetup good map
 run restart 4
 ok "restart 4: succeeds, sets 4, leaves the marker" "[ $(rc) = 0 ] && grep -q EQE_OK $T/out.txt && [ \"\$(cat $T/setprop.log)\" = af.resampler.quality=4 ] && [ -f $VS/vhq_load ]"
@@ -338,15 +338,15 @@ echo "== Lab driver watch, the 48 kHz keeper and the car report under $SH"
 CAR=${EQE_CAR:-$R/car-files}
 labsetup() {  # a unit with Hyundai's driver, EQ Engine's watch layer and Lab helper, Android Auto playing
     setup; mkdumps
-    mkdir -p $T/system/lib/hw $T/system/etc $T/data/eqengine/lib $T/data/eqengine/conf $T/data/eqengine/bin $T/data/eqengine/settings
+    mkdir -p $T/system/lib/hw $T/system/etc $T/data/neev-soundstage/lib $T/data/neev-soundstage/conf $T/data/neev-soundstage/bin $T/data/neev-soundstage/settings
     cp $CAR/audio.primary.tcc803x.so $T/system/lib/hw/
-    echo "watch layer" > $T/data/eqengine/lib/eqe_drvwatch.so
-    md5sum < $T/data/eqengine/lib/eqe_drvwatch.so | cut -c1-32 > $T/data/eqengine/conf/eqe_drvwatch.md5
+    echo "watch layer" > $T/data/neev-soundstage/lib/eqe_drvwatch.so
+    md5sum < $T/data/neev-soundstage/lib/eqe_drvwatch.so | cut -c1-32 > $T/data/neev-soundstage/conf/eqe_drvwatch.md5
     echo "/dev/block/system /system ext4 ro 0 0" > $T/proc/mounts
     rm -f $T/crash_at $T/crash.log $T/lab_calls.log $T/hal.log $T/hold.log $T/set_times.log $T/umount.log
     mkdir -p $T/proc/5056/task/4258 $T/proc/4258 $T/data/app
     printf 'Name:\tmediaserver\nTgid:\t5056\n' > $T/proc/4258/status
-    echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/eqengine/lib/libeqengine.so" > $T/proc/5056/maps
+    echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/neev-soundstage/lib/libneevsoundstage.so" > $T/proc/5056/maps
     rm -f $T/waking $T/wake_fail $T/newtrack $T/hold_fail_once $T/hold_fail_after $T/start_in $T/rate_none
     rm -f $T/other $T/other_at $T/other_stops_music $T/other_then_play $T/other_on_wake $T/imports.log
     # the factory CarPlay app (pid 2290; thread 2291 plays to the main link when "other" is set),
@@ -377,7 +377,7 @@ case "$1" in
     *) exec /bin/date "$@" ;;
 esac
 S
-    echo "EQ Engine's package" > $T/data/app/com.eqengine.app-1.apk
+    echo "EQ Engine's package" > $T/data/app/kr.neev.soundstage-1.apk
     echo "44100 44100" > $T/rates
     echo 44100 > $T/link_rate; echo 44100 > $T/link_fps; touch $T/playing
     echo accept > $T/driver48   # how the simulated driver takes sampling_rate=48000: accept | keep | convert | mismatch | crash | sticky
@@ -425,7 +425,7 @@ cp "$p.under" "$p" && rm -f "$p.under"
 grep -v " $l " $TAB > $TAB.n; mv $TAB.n $TAB
 S
     # eqe_lab: link rates from the simulated kernel, sampling_rate through the simulated mixer and driver
-    cat > $T/data/eqengine/bin/eqe_lab <<'S'
+    cat > $T/data/neev-soundstage/bin/eqe_lab <<'S'
 #!/bin/sh
 T=/tmp/eqeact
 hal() { echo "11-19 18:00:45.210 D/audio_hw_primary( $(cat $T/mspid)): $1" >> $T/hal.log; }
@@ -518,13 +518,13 @@ S
 #!/bin/sh
 T=/tmp/eqeact; n=$1
 mkdir -p $T/proc/$n/task/4258
-echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/eqengine/lib/libeqengine.so" >> $T/proc/$n/maps
+echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/neev-soundstage/lib/libneevsoundstage.so" >> $T/proc/$n/maps
 echo "44100 44100" > $T/rates; echo 44100 > $T/link_rate; echo 44100 > $T/link_fps
 $T/stubs/afsim reset
 $T/stubs/asound
 if grep -q " $T/system/lib/hw/audio.primary.tcc803x.so " $T/proc/mounts 2>/dev/null; then
-    echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /data/eqengine/lib/hal/eqe_hal_orig.so" >> $T/proc/$n/maps
-    mkdir -p $T/data/eqengine/drv; printf 'version=3\nstate=watching\n' > $T/data/eqengine/drv/status
+    echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /data/neev-soundstage/lib/hal/eqe_hal_orig.so" >> $T/proc/$n/maps
+    mkdir -p $T/data/neev-soundstage/drv; printf 'version=3\nstate=watching\n' > $T/data/neev-soundstage/drv/status
 fi
 exit 0
 S
@@ -613,9 +613,9 @@ S
     # a silent track of its own (session 990) that runs the main link (unless wake_fail)
     cat > $T/stubs/app_process <<'S'
 #!/bin/sh
-# CLASSPATH=<apk> app_process /system/bin com.eqengine.app.Hold <dir> <seconds> [wake] <session>...
+# CLASSPATH=<apk> app_process /system/bin kr.neev.soundstage.Hold <dir> <seconds> [wake] <session>...
 T=/tmp/eqeact; A=$T/af
-[ -f "$CLASSPATH" ] && [ "$2" = com.eqengine.app.Hold ] || exit 1
+[ -f "$CLASSPATH" ] && [ "$2" = kr.neev.soundstage.Hold ] || exit 1
 d=$3; shift 4
 w=""; [ "$1" = wake ] && { w=1; shift; }
 echo "${w:+wake }$*" >> $T/hold.log
@@ -655,11 +655,11 @@ echo "released $n" > $d/state.tmp; mv $d/state.tmp $d/state
 rm -rf $T/proc/$$
 exit 0
 S
-    chmod +x $T/stubs/* $T/data/eqengine/bin/eqe_lab
+    chmod +x $T/stubs/* $T/data/neev-soundstage/bin/eqe_lab
     $T/stubs/afsim reset
     $T/stubs/asound
 }
-LS=$T/data/eqengine/state
+LS=$T/data/neev-soundstage/state
 HALT=$T/system/lib/hw/audio.primary.tcc803x.so
 nkills() { [ -f $T/kill.log ] && wc -l < $T/kill.log || echo 0; }
 later() { echo "$(( $(cut -d. -f1 $T/proc/uptime) + ${1:-11} )).00 50.00" > $T/proc/uptime; }
@@ -672,7 +672,7 @@ ost() { sed -n "s/^$1=//p" $LS/output; }
 labsetup
 echo "an earlier Lab action's lines" > $LS/lab_now.log; chmod 644 $LS/lab_now.log
 run lab 1
-ok "watch: mounted over Hyundai's driver, with an exact copy of the driver kept" "[ $(rc) = 0 ] && grep -q \" $HALT \" $T/proc/mounts && [ \"\$(md5sum < $T/data/eqengine/lib/hal/eqe_hal_orig.so | cut -c1-32)\" = 4e23b3753aecde59b180b374745653a7 ]"
+ok "watch: mounted over Hyundai's driver, with an exact copy of the driver kept" "[ $(rc) = 0 ] && grep -q \" $HALT \" $T/proc/mounts && [ \"\$(md5sum < $T/data/neev-soundstage/lib/hal/eqe_hal_orig.so | cut -c1-32)\" = 4e23b3753aecde59b180b374745653a7 ]"
 ok "watch: the Lab's log lines are root only already while written, also over an older 644 file (after 0.7.6)" "[ \"\$(cat $T/labnow_mode)\" = 600 ] && [ \"\$(stat -c %a $LS/lab_now.log)\" = 600 ] && ! grep -q 'an earlier Lab action' $LS/lab_now.log"
 ok "watch: one audio restart, the new server runs Hyundai's driver behind the layer" "[ $(nkills) = 1 ] && grep -q 'EQE_LAB watch watching' $T/out.txt && grep -q ' watch' $LS/lab_active"
 run lab 1
@@ -683,7 +683,7 @@ ok "off (0.6.1's two arguments still work): unmounted, Hyundai's driver file bac
 labsetup; echo "changed" >> $HALT
 run lab 1
 ok "a different Hyundai driver: the watch is refused, nothing mounted, no restart" "[ $(rc) = 1 ] && grep -q 'not the one this was built for' $T/out.txt && ! grep -q ' none ' $T/proc/mounts && [ $(nkills) = 0 ]"
-labsetup; echo "changed" >> $T/data/eqengine/lib/eqe_drvwatch.so
+labsetup; echo "changed" >> $T/data/neev-soundstage/lib/eqe_drvwatch.so
 run lab 1
 ok "a damaged watch layer: refused" "[ $(rc) = 1 ] && grep -q 'failed its check' $T/out.txt && [ $(nkills) = 0 ]"
 labsetup; mkdir -p $T/vendor/lib/hw; touch $T/vendor/lib/hw/audio.primary.tcc803x.so
@@ -721,11 +721,11 @@ ok "keeper: the mix buffer moved at the switch, and every track plays into the n
 rm -f $T/playing; $T/stubs/asound; keep 2
 touch $T/playing; $T/stubs/asound; keep 3
 ok "keeper: the music pauses and plays again at 48 kHz: checked, nothing sent" "[ $(nsets) = 1 ] && [ \"\$(ost state)\" = 48k ]"
-echo 0 > $T/data/eqengine/settings/rate48
+echo 0 > $T/data/neev-soundstage/settings/rate48
 keep 3
 ok "keeper: 48 kHz turned off in the settings: 44100 sent back, both at 44.1 kHz" "[ \"\$(tail -n1 $T/lab_calls.log)\" = 'set 101 sampling_rate=44100' ] && [ \"\$(cat $T/rates)\" = '44100 44100' ] && [ \"\$(ost state)\" = 44k ] && [ ! -f $LS/rate48 ] && [ $(nkills) = 0 ]"
 
-labsetup; echo 0 > $T/data/eqengine/settings/rate48
+labsetup; echo 0 > $T/data/neev-soundstage/settings/rate48
 keep 3
 ok "keeper: 48 kHz off from the start: nothing sent, 44.1 kHz noted" "[ $(nsets) = 0 ] && [ \"\$(ost state)\" = 44k ] && grep -q 'note=44.1 kHz (48 kHz output is off)' $LS/output"
 labsetup; rm -f $T/playing; $T/stubs/asound
@@ -768,7 +768,7 @@ keep 4
 ok "keeper: the link switched but Android did not: put back and held" "grep -q \"the link went to 48 kHz but Android's mixer stayed at 44.1 kHz\" $LS/output && [ \"\$(cat $T/link_rate)\" = 44100 ] && [ \"\$(ost state)\" = held ]"
 labsetup; echo sticky > $T/driver48
 keep 3
-echo 0 > $T/data/eqengine/settings/rate48
+echo 0 > $T/data/neev-soundstage/settings/rate48
 keep 4
 ok "keeper: 44.1 kHz does not come back: says it stays at 48 kHz, never restarts audio" "[ $(nkills) = 0 ] && [ \"\$(ost state)\" = held ] && grep -q 'stays at 48000 Hz until the next audio restart or car start' $LS/output"
 labsetup; echo crash > $T/driver48
@@ -781,10 +781,10 @@ ok "keeper: Android at 48 kHz and the link at 44.1 kHz from the start (wrong spe
 labsetup; echo convert > $T/driver48
 keep 3
 ok "keeper: a switch the link does not follow (wrong speed) is put back within 4 s" "[ \"\$(cut -d' ' -f2 $T/set_times.log | tr '\n' ' ')\" = 'sampling_rate=48000 sampling_rate=44100 ' ] && [ \$((\$(sed -n 2p $T/set_times.log | cut -d' ' -f1) - \$(sed -n 1p $T/set_times.log | cut -d' ' -f1))) -le 4 ] && tracks_on_mix"
-labsetup; $T/data/eqengine/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null
+labsetup; $T/data/neev-soundstage/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null
 keep 3
 ok "keeper: tracks left on the freed buffer (a switch without the hold, like 0.6.2's) are found and moved back" "grep -q 'tracks of session(s) 13 107 21 111 play into a buffer the main output no longer uses' $LS/output.log && grep -q 'moved back: all 4 tracks' $LS/output.log && tracks_on_mix && [ \"\$(ost state)\" = 48k ]"
-labsetup; $T/data/eqengine/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null; touch $T/hold_fail
+labsetup; $T/data/neev-soundstage/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null; touch $T/hold_fail
 keep 3
 ok "keeper: tracks on a freed buffer that cannot be moved back: says to restart audio, changes no rate" "[ \"\$(ost state)\" = unsafe ] && grep -q 'Restart Android audio (parked)' $LS/output && [ $(nsets) = 1 ] && [ $(nkills) = 0 ]"
 labsetup; touch $T/hold_fail
@@ -799,7 +799,7 @@ ok "keeper: a track that comes up during the hold (0.6.3's first car start): hel
 labsetup; echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /system/lib/libaudioflinger.so" > $T/proc/5056/maps
 keep 4
 ok "keeper: EQ Engine's filter is not in the audio server (it read its effects list before the overlay): no hold, no switch, says to restart audio" "[ $(nsets) = 0 ] && [ ! -f $T/hold.log ] && [ \"\$(ost state)\" = held ] && grep -q 'filter is not loaded in this audio server. Restart Android audio once (parked)' $LS/output"
-labsetup; rm -f $T/data/app/com.eqengine.app-1.apk
+labsetup; rm -f $T/data/app/kr.neev.soundstage-1.apk
 keep 3
 ok "keeper: the app's package is missing: no switch" "[ $(nsets) = 0 ] && grep -q \"EQ Engine's app package was not found\" $LS/output.log"
 labsetup; touch $T/af/lucky
@@ -845,10 +845,10 @@ ok "idle: the driver keeps 44.1 kHz with the silent track running: nothing to pu
 labsetup; rm -f $T/playing; $T/stubs/asound; : > $LS/idle48_bad
 keepi 6
 ok "idle: 0.6.3's marker is removed and the switch is made with the silent track" "[ ! -f $LS/idle48_bad ] && [ $(nsets) = 1 ] && [ \"\$(ost state)\" = 48k ]"
-labsetup; rm -f $T/playing; $T/stubs/asound; $T/data/eqengine/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null; touch $T/playing; $T/stubs/asound
+labsetup; rm -f $T/playing; $T/stubs/asound; $T/data/neev-soundstage/bin/eqe_lab set 101 sampling_rate=48000 > /dev/null; touch $T/playing; $T/stubs/asound
 keep 4
 ok "the simulated driver: a rate sent to the idle stream (0.6.3) reaches Android only, the music then starts at 44.1 kHz; the keeper switches with the music playing" "grep -q 'standby sampling_rate=48000' $T/standby_sets.log && grep -q 'Android.s output runs at 48000 Hz but link pcm2p at 44100 Hz' $LS/output.log && [ \"\$(ost state)\" = 48k ] && [ \"\$(cat $T/link_rate)\" = 48000 ]"
-labsetup; echo 0 > $T/data/eqengine/settings/rate48; rm -f $T/playing; echo "48000 44100" > $T/rates; echo 48000 > $T/link_rate; $T/stubs/asound
+labsetup; echo 0 > $T/data/neev-soundstage/settings/rate48; rm -f $T/playing; echo "48000 44100" > $T/rates; echo 48000 > $T/link_rate; $T/stubs/asound
 keepi 6
 ok "idle: 48 kHz off with the output left at 48 kHz: 44.1 kHz put back with the silent track running the link" "[ \"\$(tail -n1 $T/lab_calls.log)\" = 'set 101 sampling_rate=44100' ] && [ ! -f $T/standby_sets.log ] && [ \"\$(cat $T/rates)\" = '44100 44100' ] && [ \"\$(cat $T/link_rate)\" = 44100 ]"
 labsetup; mkdir -p $LS/restart.lock
@@ -869,8 +869,8 @@ ok "keeper: it records its own pid and says so" "grep -q \"keeper started (pid \
 # --- the car report
 labsetup
 mkdir -p $T/usb $T/app
-echo "2026-11-19 18:00:00.000 I EQ Engine 0.6.2 screen opened" > $T/app/eqengine.log
-echo "2026-11-19 18:00:01.000 I bt_headset_name=Someones Phone" >> $T/app/eqengine.log
+echo "2026-11-19 18:00:00.000 I EQ Engine 0.6.2 screen opened" > $T/app/neevsoundstage.log
+echo "2026-11-19 18:00:01.000 I bt_headset_name=Someones Phone" >> $T/app/neevsoundstage.log
 cat > $T/stubs/getprop <<'S'
 #!/bin/sh
 if [ -z "$1" ]; then
@@ -918,15 +918,15 @@ if [ -n "$f" ]; then
     exit 0
 fi
 case "$*" in
-    *audio_hw_primary*) { [ -d /tmp/eqeact/data/eqengine/state/hold ] && echo "read while the tracks are held" >> /tmp/eqeact/hal_held.log; cat /tmp/eqeact/hal.log 2>/dev/null; } ;;
+    *audio_hw_primary*) { [ -d /tmp/eqeact/data/neev-soundstage/state/hold ] && echo "read while the tracks are held" >> /tmp/eqeact/hal_held.log; cat /tmp/eqeact/hal.log 2>/dev/null; } ;;
 esac
 exit 0
 S
 chmod +x $T/stubs/*
 echo 4 > $T/prop
-printf 'b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/eqengine/lib/libeqengine.so\nb6b00000-b6b2a000 r-xp 00000000 b3:19 4243   /data/eqengine/lib/libaudio-resampler.so\n' > $T/proc/5056/maps
+printf 'b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/neev-soundstage/lib/libneevsoundstage.so\nb6b00000-b6b2a000 r-xp 00000000 b3:19 4243   /data/neev-soundstage/lib/libaudio-resampler.so\n' > $T/proc/5056/maps
 run report $T/usb $T/app 1
-RF=$(ls $T/usb/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RF=$(ls $T/usb/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 ok "report: one text file on the stick, named after the car's software" "[ $(rc) = 0 ] && [ -n \"$RF\" ] && echo \"$RF\" | grep -q 'report_NEEV.USA.0000.V015.012.260507_' && grep -q 'EQE_REPORT report_NEEV' $T/out.txt"
 ok "report: the checks are there (Android, driver, 48 kHz switch, main output)" "grep -q 'ok    Android 4.4.2 (API 19)' \"$RF\" && grep -q 'audio driver: the same one as on the tested car' \"$RF\" && grep -q 'the 48 kHz switch can reach' \"$RF\" && grep -q 'main output: io 101 at 44100 Hz; link pcm2p set to 44100 Hz' \"$RF\""
 ok "report: the audio lines and the kernel's audio line are kept" "grep -q 'keyvalue sampling_rate=48000' \"$RF\" && grep -q 'samplerate(48000)' \"$RF\" && grep -q 'tcc_i2s_hw_params - sample_rate : 48000' \"$RF\" && grep -q 'tcc.audio.sampling_rate' \"$RF\""
@@ -949,7 +949,7 @@ ok "report: CarPlay probe: config files named for CarPlay by md5 only; no texts,
 ok "report: the properties section lists ro.debuggable and ro.secure (allowlist), not others" "grep -q '^\[ro.debuggable\]: \[1\]' \"$RF\" && grep -q '^\[ro.secure\]: \[1\]' \"$RF\" && ! grep -q 'ro.some.other' \"$RF\""
 rm -rf $T/proc/2290; mkdir -p $T/usb2
 run report $T/usb2 $T/app 1
-RF2=$(ls $T/usb2/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RF2=$(ls $T/usb2/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 sed -n '/^-- CarPlay app.s audio code (symbol tables only)$/,/^====/p' "$RF2" > $T/probe2.txt
 ok "report: CarPlay probe: the app not running is one line; libtinyalsa.so and the properties still there" "[ \$(grep -c 'CarPlay app' $T/probe2.txt) = 2 ] && grep -qx '  the factory CarPlay app (com.daudio.app.dipo) is not running' $T/probe2.txt && ! grep -q '^  library ' $T/probe2.txt && grep -q 'libtinyalsa.so (factory file, not copied)' $T/probe2.txt && grep -q 'ro.secure' $T/probe2.txt"
 run report $T/nousb $T/app 1
@@ -957,43 +957,43 @@ ok "report: no stick: refused" "[ $(rc) = 1 ] && grep -q 'no USB stick' $T/out.t
 # after 0.7.6: the effects list's md5 in the report (mounted_at used to overwrite it with a mount point)
 echo "an effects list" > $T/system/etc/audio_effects.conf
 EFXMD5=$(md5sum < $T/system/etc/audio_effects.conf | cut -c1-32)
-mkdir -p $T/data/eqengine/conf
-[ -f $T/data/eqengine/conf/audio_effects.conf ] && cp $T/data/eqengine/conf/audio_effects.conf $T/efx.keep
-cp $T/system/etc/audio_effects.conf $T/data/eqengine/conf/audio_effects.conf
+mkdir -p $T/data/neev-soundstage/conf
+[ -f $T/data/neev-soundstage/conf/audio_effects.conf ] && cp $T/data/neev-soundstage/conf/audio_effects.conf $T/efx.keep
+cp $T/system/etc/audio_effects.conf $T/data/neev-soundstage/conf/audio_effects.conf
 cp $T/proc/mounts $T/proc/mounts.keep
 echo "none $T/system/etc/audio_effects.conf none rw 0 0" >> $T/proc/mounts
 echo "/dev/block/data /data ext4 rw 0 0" >> $T/proc/mounts
 mkdir -p $T/usbfx1; run report $T/usbfx1 $T/app 1
-RFX1=$(ls $T/usbfx1/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RFX1=$(ls $T/usbfx1/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 ok "report: the effects list laid over: its md5, not its mount point" "grep -q \"ok    effects list: EQ Engine's copy is laid over Android's (md5 $EFXMD5)\" \"$RFX1\" && grep -q \"(EQ Engine's effects list is laid over Android's)\" \"$RFX1\""
 echo "another package's list" > $T/system/etc/audio_effects.conf
 mkdir -p $T/usbfx3; run report $T/usbfx3 $T/app 1
-RFX3=$(ls $T/usbfx3/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RFX3=$(ls $T/usbfx3/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 ok "report: another package's file laid over the effects list is named as such (after 0.7.6)" "grep -q \"NO    effects list: another package's file is laid over Android's\" \"$RFX3\" && grep -q \"(another package's file is laid over Android's effects list)\" \"$RFX3\""
 echo "an effects list" > $T/system/etc/audio_effects.conf
-rm -f $T/data/eqengine/conf/audio_effects.conf; [ -f $T/efx.keep ] && mv $T/efx.keep $T/data/eqengine/conf/audio_effects.conf
+rm -f $T/data/neev-soundstage/conf/audio_effects.conf; [ -f $T/efx.keep ] && mv $T/efx.keep $T/data/neev-soundstage/conf/audio_effects.conf
 cp $T/proc/mounts.keep $T/proc/mounts
 mkdir -p $T/usbfx2; run report $T/usbfx2 $T/app 1
-RFX2=$(ls $T/usbfx2/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RFX2=$(ls $T/usbfx2/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 ok "report: a list not laid over and not the stock one: its own md5, not the last mount point" "grep -q \"NO    effects list: md5 $EFXMD5, not the one EQ Engine was built for (4d98c1b38bd1d9eaf929d9b616c0d118)\" \"$RFX2\""
 rm -f $T/system/etc/audio_effects.conf $T/proc/mounts.keep
 echo "   after 0.7.6: the report scans into a file of its own, keeps why EQ on CarPlay turned itself off, and says when the stick is full"
-echo "mix 0xKEEPER" > $T/data/eqengine/state/af.txt
-printf 'id=a-1\nwhen=12:00\nwhy=it could not load the factory CarPlay library\n' > $T/data/eqengine/state/cpw_failed
-echo "taken off: the watch could not load the factory library (pid 2300)" > $T/data/eqengine/state/cpw_result.prev
+echo "mix 0xKEEPER" > $T/data/neev-soundstage/state/af.txt
+printf 'id=a-1\nwhen=12:00\nwhy=it could not load the factory CarPlay library\n' > $T/data/neev-soundstage/state/cpw_failed
+echo "taken off: the watch could not load the factory library (pid 2300)" > $T/data/neev-soundstage/state/cpw_result.prev
 mkdir -p $T/usbfx4; run report $T/usbfx4 $T/app 1
-RFX4=$(ls $T/usbfx4/EQENGINE/report_*.txt 2>/dev/null | head -n1)
-ok "report: the keeper's scan file is left as it was, and the report's own is removed" "[ \"\$(cat $T/data/eqengine/state/af.txt)\" = 'mix 0xKEEPER' ] && [ ! -f $T/data/eqengine/state/af_report.txt ]"
+RFX4=$(ls $T/usbfx4/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
+ok "report: the keeper's scan file is left as it was, and the report's own is removed" "[ \"\$(cat $T/data/neev-soundstage/state/af.txt)\" = 'mix 0xKEEPER' ] && [ ! -f $T/data/neev-soundstage/state/af_report.txt ]"
 ok "report: why EQ on CarPlay turned itself off, and the previous car start's result" "grep -q 'why=it could not load the factory CarPlay library' \"$RFX4\" && grep -q 'taken off: the watch could not load the factory library (pid 2300)' \"$RFX4\" && tail -n1 \"$RFX4\" | grep -qx -- '-- end of the report'"
-rm -f $T/data/eqengine/state/af.txt $T/data/eqengine/state/cpw_failed $T/data/eqengine/state/cpw_result.prev
+rm -f $T/data/neev-soundstage/state/af.txt $T/data/neev-soundstage/state/cpw_failed $T/data/neev-soundstage/state/cpw_result.prev
 touch $T/dump_hang; mkdir -p $T/usbfx5; run report $T/usbfx5 $T/app 1
-RFX5=$(ls $T/usbfx5/EQENGINE/report_*.txt 2>/dev/null | head -n1)
-ok "report: an audio server whose dump does not answer: the report still finishes, and says so (after 0.7.6)" "[ $(rc) = 0 ] && grep -q 'did not answer its dump within 15 s' \"$RFX5\" && grep -q '(the audio server did not answer its dump)' \"$RFX5\" && [ ! -f $T/dump_hang ] && [ ! -f $T/data/eqengine/state/report_af.txt ]"
+RFX5=$(ls $T/usbfx5/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
+ok "report: an audio server whose dump does not answer: the report still finishes, and says so (after 0.7.6)" "[ $(rc) = 0 ] && grep -q 'did not answer its dump within 15 s' \"$RFX5\" && grep -q '(the audio server did not answer its dump)' \"$RFX5\" && [ ! -f $T/dump_hang ] && [ ! -f $T/data/neev-soundstage/state/report_af.txt ]"
 mkdir -p $T/usbfull
 ( cd /; trap '' XFSZ; ulimit -f 4; EQE_TEST_ROOT=$T EQE_APP_PROCESS=$T/stubs/app_process PATH=$T/stubs:/usr/bin:/bin timeout 30 $SH $ACT report $T/usbfull $T/app 1 > $T/out.txt 2>&1; echo $? > $T/rc )
-ok "report: a stick that cannot take it all (writes past 4 KB fail): said so, exit 1, no half report left" "[ $(rc) = 1 ] && grep -q 'could not be written to the stick (it may be full)' $T/out.txt && ! grep -q EQE_REPORT $T/out.txt && [ -z \"\$(ls $T/usbfull/EQENGINE 2>/dev/null)\" ]"
+ok "report: a stick that cannot take it all (writes past 4 KB fail): said so, exit 1, no half report left" "[ $(rc) = 1 ] && grep -q 'could not be written to the stick (it may be full)' $T/out.txt && ! grep -q EQE_REPORT $T/out.txt && [ -z \"\$(ls $T/usbfull/NEEV_SOUNDSTAGE 2>/dev/null)\" ]"
 mkdir -p $T/usbfull2
-i=0; while [ $i -lt 300 ]; do echo "$i an event line long enough to take some room"; i=$((i + 1)); done >> $T/data/eqengine/state/events.log
+i=0; while [ $i -lt 300 ]; do echo "$i an event line long enough to take some room"; i=$((i + 1)); done >> $T/data/neev-soundstage/state/events.log
 ( cd /; trap '' XFSZ; ulimit -f 4; EQE_TEST_ROOT=$T EQE_APP_PROCESS=$T/stubs/app_process PATH=$T/stubs:/usr/bin:/bin timeout 60 $SH $ACT save $T/usbfull2 $T/app 0 > $T/out.txt 2>&1; echo $? > $T/rc )
 ok "save: a stick that cannot take it all: said so, exit 1" "[ $(rc) = 1 ] && grep -q 'could not save everything to the stick (it may be full)' $T/out.txt && ! grep -q EQE_OK $T/out.txt"
 
@@ -1011,10 +1011,10 @@ chmod +x $T/stubs/getprop
 mkdir -p $T/usb3 $T/app $T/data/tombstones
 for n in 00 01 02 03; do echo "tombstone $n" > $T/data/tombstones/tombstone_$n; done
 touch -d '2026-11-01 10:00' $T/data/tombstones/tombstone_00 $T/data/tombstones/tombstone_01
-echo "act.sh as installed" > $T/data/eqengine/bin/act.sh; touch -d '2026-11-10 10:00' $T/data/eqengine/bin/act.sh
+echo "act.sh as installed" > $T/data/neev-soundstage/bin/act.sh; touch -d '2026-11-10 10:00' $T/data/neev-soundstage/bin/act.sh
 touch -d '2026-11-15 10:00' $T/data/tombstones/tombstone_02; touch -d '2026-11-16 10:00' $T/data/tombstones/tombstone_03
 run save $T/usb3 $T/app 1
-SD=$(ls -d $T/usb3/EQENGINE/*/ 2>/dev/null | head -n1)
+SD=$(ls -d $T/usb3/NEEV_SOUNDSTAGE/*/ 2>/dev/null | head -n1)
 ok "save: only the tombstones written since the install are copied" "[ $(rc) = 0 ] && [ -f ${SD}tombstone_02.txt ] && [ -f ${SD}tombstone_03.txt ] && [ ! -f ${SD}tombstone_00.txt ] && [ ! -f ${SD}tombstone_01.txt ]"
 ok "save: tombstones_list.txt lists all of them, and which were copied" "[ \$(grep -c '^-.* tombstone_0[0-3]\$' ${SD}tombstones_list.txt) = 4 ] && grep -qx 'copied here (written since this install of EQ Engine): tombstone_02 tombstone_03' ${SD}tombstones_list.txt"
 ok "save: carplay_probe.txt reads no text out of the CarPlay code and no factory config file's content (0.7.4)" "! grep -q '^    libCarPlay[A-Za-z]*.so: \|^    DiPO.odex: \|^    | \|texts in the CarPlay code\|audio_out=tinyalsa' ${SD}carplay_probe.txt && [ ! -s $T/strings.log ] && grep -q 'config file /system/etc/dipo_audio.conf (factory file): md5' ${SD}carplay_probe.txt"
@@ -1024,86 +1024,86 @@ ok "save: the CarPlay app's process as it runs (maps, command line)" "cmp -s ${S
 labsetup
 mkdir -p $T/usb4 $T/data/tombstones; echo t > $T/data/tombstones/tombstone_05
 run save $T/usb4 $T/app 0
-SD=$(ls -d $T/usb4/EQENGINE/*/ 2>/dev/null | head -n1)
+SD=$(ls -d $T/usb4/NEEV_SOUNDSTAGE/*/ 2>/dev/null | head -n1)
 ok "save without the Android dumps (the app's crash handler): no tombstones, no probe" "[ $(rc) = 0 ] && [ -n \"$SD\" ] && [ ! -f ${SD}tombstone_05.txt ] && [ ! -f ${SD}carplay_probe.txt ] && grep -q tombstone_05 ${SD}tombstones_list.txt"
-mkdir -p $T/usbmusic $T/usbinst $T/usbused/EQENGINE; echo readme > $T/usbinst/README-EQENGINE.txt
+mkdir -p $T/usbmusic $T/usbinst $T/usbused/NEEV_SOUNDSTAGE; echo readme > $T/usbinst/README-NEEV_SOUNDSTAGE.txt
 run crashsave $T/app $T/usbmusic $T/usbinst $T/usbused
-SD=$(ls -d $T/usbinst/EQENGINE/*/ 2>/dev/null | head -n1)
-ok "crashsave (after 0.7.6): to the first stick that is EQ Engine's (here its install stick), as save ... 0; never to a music stick" "[ $(rc) = 0 ] && [ -n \"$SD\" ] && [ -f ${SD}saved_ok.txt ] && [ ! -f ${SD}carplay_probe.txt ] && [ -z \"\$(ls -A $T/usbmusic)\" ] && [ -z \"\$(ls -A $T/usbused/EQENGINE)\" ]"
-rm -rf $T/usbinst/EQENGINE
+SD=$(ls -d $T/usbinst/NEEV_SOUNDSTAGE/*/ 2>/dev/null | head -n1)
+ok "crashsave (after 0.7.6): to the first stick that is EQ Engine's (here its install stick), as save ... 0; never to a music stick" "[ $(rc) = 0 ] && [ -n \"$SD\" ] && [ -f ${SD}saved_ok.txt ] && [ ! -f ${SD}carplay_probe.txt ] && [ -z \"\$(ls -A $T/usbmusic)\" ] && [ -z \"\$(ls -A $T/usbused/NEEV_SOUNDSTAGE)\" ]"
+rm -rf $T/usbinst/NEEV_SOUNDSTAGE
 run crashsave $T/app $T/usbmusic
 ok "crashsave with no stick of EQ Engine's: nothing written anywhere" "[ $(rc) = 0 ] && grep -q 'nothing copied' $T/out.txt && [ -z \"\$(ls -A $T/usbmusic)\" ]"
 labsetup
-mkdir -p $T/data/eqengine/lab/trace_20260101_000000 $T/data/eqengine/lab/trace_20260102_000000 $T/data/eqengine/lab/trace_20260103_000000
+mkdir -p $T/data/neev-soundstage/lab/trace_20260101_000000 $T/data/neev-soundstage/lab/trace_20260102_000000 $T/data/neev-soundstage/lab/trace_20260103_000000
 run trace 1
-ok "trace: the newest 2 traces are kept" "[ $(rc) = 0 ] && [ \$(ls -d $T/data/eqengine/lab/trace_* | wc -l) = 2 ] && [ -d $T/data/eqengine/lab/trace_20260103_000000 ] && grep -q 'trace saved to' $T/out.txt"
-ok "trace: the traces (whole system logs) are root only, the folder list and the ALSA line readable by the app (after 0.7.6)" "[ -z \"\$(find $T/data/eqengine/lab -path '*trace_*' -type f ! -perm 600)\" ] && [ -z \"\$(find $T/data/eqengine/lab -name 'trace_*' -type d ! -perm 700)\" ] && [ \"\$(stat -c %a $T/data/eqengine/lab)\" = 755 ] && [ \"\$(stat -c %a $T/data/eqengine/lab/alsa_summary.txt)\" = 644 ]"
+ok "trace: the newest 2 traces are kept" "[ $(rc) = 0 ] && [ \$(ls -d $T/data/neev-soundstage/lab/trace_* | wc -l) = 2 ] && [ -d $T/data/neev-soundstage/lab/trace_20260103_000000 ] && grep -q 'trace saved to' $T/out.txt"
+ok "trace: the traces (whole system logs) are root only, the folder list and the ALSA line readable by the app (after 0.7.6)" "[ -z \"\$(find $T/data/neev-soundstage/lab -path '*trace_*' -type f ! -perm 600)\" ] && [ -z \"\$(find $T/data/neev-soundstage/lab -name 'trace_*' -type d ! -perm 700)\" ] && [ \"\$(stat -c %a $T/data/neev-soundstage/lab)\" = 755 ] && [ \"\$(stat -c %a $T/data/neev-soundstage/lab/alsa_summary.txt)\" = 644 ]"
 
 echo "== screenshot to USB (shot) under $SH"
 labsetup
 mkdir -p $T/usb5 $T/system/bin
 printf '#!/bin/sh\n[ "$1" = -p ] && printf "PNGDATA" > "$2"\n' > $T/system/bin/screencap; chmod 755 $T/system/bin/screencap
 run shot $T/usb5 0
-SF=$(ls $T/usb5/EQENGINE/screen_*.png 2>/dev/null | head -n1)
-ok "shot: written straight to the stick, and the app is told its name" "[ $(rc) = 0 ] && [ -s \"$SF\" ] && grep -q '^EQE_SHOT EQENGINE/screen_[0-9_]*\.png\$' $T/out.txt && grep -q EQE_OK $T/out.txt"
+SF=$(ls $T/usb5/NEEV_SOUNDSTAGE/screen_*.png 2>/dev/null | head -n1)
+ok "shot: written straight to the stick, and the app is told its name" "[ $(rc) = 0 ] && [ -s \"$SF\" ] && grep -q '^EQE_SHOT NEEV_SOUNDSTAGE/screen_[0-9_]*\.png\$' $T/out.txt && grep -q EQE_OK $T/out.txt"
 ok "shot: nothing is kept on the head unit" "[ -z \"\$(find $T/data -name '*.png' 2>/dev/null)\" ]"
 run shot $T/nousb 0
 ok "shot: no stick: refused before waiting" "[ $(rc) = 1 ] && grep -q 'no USB stick' $T/out.txt"
 printf '#!/bin/sh\nexit 1\n' > $T/system/bin/screencap
-rm -rf $T/usb5/EQENGINE
+rm -rf $T/usb5/NEEV_SOUNDSTAGE
 run shot $T/usb5 0
-ok "shot: screencap failing leaves no empty file and says so" "[ $(rc) = 1 ] && grep -q 'screenshot failed' $T/out.txt && [ -z \"\$(ls $T/usb5/EQENGINE 2>/dev/null)\" ]"
+ok "shot: screencap failing leaves no empty file and says so" "[ $(rc) = 1 ] && grep -q 'screenshot failed' $T/out.txt && [ -z \"\$(ls $T/usb5/NEEV_SOUNDSTAGE 2>/dev/null)\" ]"
 rm -f $T/system/bin/screencap
 run shot $T/usb5 0
 ok "shot: no screencap on the unit: says so" "[ $(rc) = 1 ] && grep -q 'no screencap' $T/out.txt"
 
 echo "== curves on USB (curves) under $SH"
 labsetup
-CS2=$T/data/eqengine/settings
+CS2=$T/data/neev-soundstage/settings
 mkdir -p $T/usb6 $CS2
 rm -f $CS2/preset*.txt
 printf '%s\n' '-500,500,400,200,-100,-200,-100,100,300,400,400' > $CS2/preset1.txt
 printf '%s\n' 'x;-600;2:6000:-500:0;1:63000:-700:333;4:3000:0:707' > $CS2/preset3.txt
 run curves save $T/usb6
-ok "curves save: the saved slots go to EQENGINE_CURVES as user1..4.txt, with a README, and the app is told" "[ $(rc) = 0 ] && cmp -s $CS2/preset1.txt $T/usb6/EQENGINE_CURVES/user1.txt && cmp -s $CS2/preset3.txt $T/usb6/EQENGINE_CURVES/user3.txt && [ ! -f $T/usb6/EQENGINE_CURVES/user2.txt ] && [ -s $T/usb6/EQENGINE_CURVES/README.txt ] && grep -q '^EQE_CURVES Saved 2 of the 4 user slots' $T/out.txt && grep -q EQE_OK $T/out.txt"
+ok "curves save: the saved slots go to NEEV_SOUNDSTAGE_CURVES as user1..4.txt, with a README, and the app is told" "[ $(rc) = 0 ] && cmp -s $CS2/preset1.txt $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt && cmp -s $CS2/preset3.txt $T/usb6/NEEV_SOUNDSTAGE_CURVES/user3.txt && [ ! -f $T/usb6/NEEV_SOUNDSTAGE_CURVES/user2.txt ] && [ -s $T/usb6/NEEV_SOUNDSTAGE_CURVES/README.txt ] && grep -q '^EQE_CURVES Saved 2 of the 4 user slots' $T/out.txt && grep -q EQE_OK $T/out.txt"
 rm -f $CS2/preset*.txt
 printf '%s\n' '0,0,0,0,0,0,0,0,0,0,0' > $CS2/preset2.txt
-printf 'x;-300;1:100000:250:1000\r\n' > $T/usb6/EQENGINE_CURVES/user2.txt
-printf 'rm -rf /;echo pwned\n' > $T/usb6/EQENGINE_CURVES/user4.txt
+printf 'x;-300;1:100000:250:1000\r\n' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user2.txt
+printf 'rm -rf /;echo pwned\n' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user4.txt
 run curves load $T/usb6
-ok "curves load: the stick's curves into the slots (a PC's line ending taken), a slot without a file kept" "[ $(rc) = 0 ] && cmp -s $T/usb6/EQENGINE_CURVES/user1.txt $CS2/preset1.txt && [ \"\$(cat $CS2/preset2.txt)\" = 'x;-300;1:100000:250:1000' ] && cmp -s $T/usb6/EQENGINE_CURVES/user3.txt $CS2/preset3.txt"
+ok "curves load: the stick's curves into the slots (a PC's line ending taken), a slot without a file kept" "[ $(rc) = 0 ] && cmp -s $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt $CS2/preset1.txt && [ \"\$(cat $CS2/preset2.txt)\" = 'x;-300;1:100000:250:1000' ] && cmp -s $T/usb6/NEEV_SOUNDSTAGE_CURVES/user3.txt $CS2/preset3.txt"
 ok "curves load: a file that is not a curve is left out and named" "[ ! -f $CS2/preset4.txt ] && grep -q '^EQE_CURVES Loaded 3 curve(s) from the stick into the user slots. Left alone, not a curve file: User 4.' $T/out.txt"
 ok "curves load: the slot files are the app's own, read-write for it only" "[ -z \"\$(find $CS2 -name 'preset*.txt' ! -perm 600)\" ] && [ ! -f $CS2/preset1.txt.tmp ]"
 ok "curves: nothing the car lacks is called (0.6.11: printf, in mksh)" "! grep -q 'not found' $T/out.txt"
-printf 'x;0;1:100000:0:1000\nsecond line\n' > $T/usb6/EQENGINE_CURVES/user4.txt
-printf '1,2,x,4\n' > $T/usb6/EQENGINE_CURVES/user1.txt
+printf 'x;0;1:100000:0:1000\nsecond line\n' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user4.txt
+printf '1,2,x,4\n' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt
 run curves load $T/usb6
 ok "curves load: two lines, or an x out of place: not a curve" "[ $(rc) = 0 ] && grep -q 'Left alone, not a curve file: User 1, User 4.' $T/out.txt && [ ! -f $CS2/preset4.txt ]"
 echo "   after 0.7.6: only lines the app can read replace a slot"
-rm -f $T/usb6/EQENGINE_CURVES/user*.txt
+rm -f $T/usb6/NEEV_SOUNDSTAGE_CURVES/user*.txt
 printf '%s\n' '0,0,0,0,0,0,0,0,0,0,0' > $CS2/preset1.txt
 cp $CS2/preset1.txt $CS2/preset2.txt; cp $CS2/preset1.txt $CS2/preset3.txt; cp $CS2/preset1.txt $CS2/preset4.txt
-printf '%s\n' '-500,500,400,200,-100,-200,-100,100,300,400' > $T/usb6/EQENGINE_CURVES/user1.txt
-printf '%s\n' '-500,500,,200,-100,-200,-100,100,300,400,400' > $T/usb6/EQENGINE_CURVES/user2.txt
-printf '%s\n' 'x;' > $T/usb6/EQENGINE_CURVES/user3.txt
-printf '%s\n' 'x;-300;1:100000:250' > $T/usb6/EQENGINE_CURVES/user4.txt
+printf '%s\n' '-500,500,400,200,-100,-200,-100,100,300,400' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt
+printf '%s\n' '-500,500,,200,-100,-200,-100,100,300,400,400' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user2.txt
+printf '%s\n' 'x;' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user3.txt
+printf '%s\n' 'x;-300;1:100000:250' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user4.txt
 run curves load $T/usb6
 ok "10 numbers, an empty field, 'x;' with no preamp, a band of 3 numbers: all left alone, the slots kept" "[ $(rc) = 0 ] && grep -q 'Left alone, not a curve file: User 1, User 2, User 3, User 4.' $T/out.txt && [ \"\$(cat $CS2/preset1.txt $CS2/preset2.txt $CS2/preset3.txt $CS2/preset4.txt | sort -u)\" = '0,0,0,0,0,0,0,0,0,0,0' ]"
-printf '%s\n' '-5,-1-2,0,0,0,0,0,0,0,0,0' > $T/usb6/EQENGINE_CURVES/user1.txt
-printf '%s\n' 'x;-300' > $T/usb6/EQENGINE_CURVES/user2.txt
-printf '%s\n' 'x;-300;1:100000:250:1000;3:800000:-600:0' > $T/usb6/EQENGINE_CURVES/user3.txt
-printf '%s\n' 'x;0;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1' > $T/usb6/EQENGINE_CURVES/user4.txt
+printf '%s\n' '-5,-1-2,0,0,0,0,0,0,0,0,0' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt
+printf '%s\n' 'x;-300' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user2.txt
+printf '%s\n' 'x;-300;1:100000:250:1000;3:800000:-600:0' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user3.txt
+printf '%s\n' 'x;0;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1;1:1:1:1' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user4.txt
 run curves load $T/usb6
 ok "a '-' inside a number and 21 bands are left alone; Expert with no bands and with two are loaded" "[ $(rc) = 0 ] && grep -q 'Loaded 2 curve(s)' $T/out.txt && grep -q 'Left alone, not a curve file: User 1, User 4.' $T/out.txt && [ \"\$(cat $CS2/preset2.txt)\" = 'x;-300' ] && [ \"\$(cat $CS2/preset3.txt)\" = 'x;-300;1:100000:250:1000;3:800000:-600:0' ]"
 # 0.7.8: a band's channel as a fifth value (mid 1, side 2); six values are still not a band
-rm -f $T/usb6/EQENGINE_CURVES/user*.txt
-printf '%s\n' 'x;-300;1:100000:600:1000:1;3:800000:-600:0' > $T/usb6/EQENGINE_CURVES/user1.txt
-printf '%s\n' 'x;-300;1:100000:600:1000:2:9' > $T/usb6/EQENGINE_CURVES/user2.txt
+rm -f $T/usb6/NEEV_SOUNDSTAGE_CURVES/user*.txt
+printf '%s\n' 'x;-300;1:100000:600:1000:1;3:800000:-600:0' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user1.txt
+printf '%s\n' 'x;-300;1:100000:600:1000:2:9' > $T/usb6/NEEV_SOUNDSTAGE_CURVES/user2.txt
 run curves load $T/usb6
 ok "0.7.8: a band with its channel (five values) is loaded; six values are left alone" "[ $(rc) = 0 ] && grep -q 'Loaded 1 curve(s)' $T/out.txt && grep -q 'Left alone, not a curve file: User 2.' $T/out.txt && [ \"\$(cat $CS2/preset1.txt)\" = 'x;-300;1:100000:600:1000:1;3:800000:-600:0' ]"
-rm -rf $T/usb6/EQENGINE_CURVES
+rm -rf $T/usb6/NEEV_SOUNDSTAGE_CURVES
 run curves load $T/usb6
-ok "curves load: no folder on the stick: refused, says how to make one" "[ $(rc) = 1 ] && grep -q 'has no EQENGINE_CURVES folder' $T/out.txt"
+ok "curves load: no folder on the stick: refused, says how to make one" "[ $(rc) = 1 ] && grep -q 'has no NEEV_SOUNDSTAGE_CURVES folder' $T/out.txt"
 run curves save $T/nousb
 ok "curves: no stick: refused" "[ $(rc) = 1 ] && grep -q 'no USB stick' $T/out.txt"
 run curves send $T/usb6
@@ -1137,14 +1137,14 @@ run conv 7
 ok "conv with a wrong value is rejected" "[ $(rc) = 2 ]"
 
 echo "== CarPlay watch 2 (cpwatch, cpwboot, cpwguard) and the CarPlay probe's process lines under $SH"
-CS=$T/data/eqengine/state
-CW=$T/data/eqengine/cpw
+CS=$T/data/neev-soundstage/state
+CW=$T/data/neev-soundstage/cpw
 JNI=$T/system/lib/libCarPlayAndroid.so
-COPY=$T/data/eqengine/lib/libCarPlayAndroid.car.so
+COPY=$T/data/neev-soundstage/lib/libCarPlayAndroid.car.so
 cpwsetup() {  # labsetup, plus the CarPlay watch installed and the factory CarPlay app as Android runs it
     labsetup
-    echo "the CarPlay watch" > $T/data/eqengine/lib/eqe_cpwatch.so
-    md5sum < $T/data/eqengine/lib/eqe_cpwatch.so | cut -c1-32 > $T/data/eqengine/conf/eqe_cpwatch.md5
+    echo "the CarPlay watch" > $T/data/neev-soundstage/lib/eqe_cpwatch.so
+    md5sum < $T/data/neev-soundstage/lib/eqe_cpwatch.so | cut -c1-32 > $T/data/neev-soundstage/conf/eqe_cpwatch.md5
     # the factory CarPlay app's JNI library, which the watch is laid over
     echo "the factory CarPlay JNI library" > $JNI
     rm -f $COPY $CS/cpw_want $CS/cpwatch $CS/cpw_result $CS/cpw_restarts $CS/cpw_failed
@@ -1240,14 +1240,14 @@ V=""; [ -e $T/proc/150/root ] && V=$T/proc/150/root
 f=$T/system/lib/libCarPlayAndroid.so
 # (its absolute symlink is followed inside that view, as the kernel does in the zygote's)
 [ -n "$V" ] && [ -L "$V$f" ] && f=$(readlink "$V$f")
-cmp -s "$V$f" $T/data/eqengine/lib/eqe_cpwatch.so && m=1
+cmp -s "$V$f" $T/data/neev-soundstage/lib/eqe_cpwatch.so && m=1
 if [ $m = 1 ] && [ ! -f $T/cps_noload ]; then
-    [ -f $T/cps_nocopy ] || echo "b2700000-b2710000 r-xp 00000000 b3:19 89   /data/eqengine/lib/libCarPlayAndroid.car.so" >> $T/proc/$n/maps
+    [ -f $T/cps_nocopy ] || echo "b2700000-b2710000 r-xp 00000000 b3:19 89   /data/neev-soundstage/lib/libCarPlayAndroid.car.so" >> $T/proc/$n/maps
     st=watching
     [ -f $T/cps_nocopy ] && st=failed
     [ -f $T/cps_fail ] && st=failed
     [ -f $T/cps_nowatch ] && st="not watching"
-    [ -f $T/cps_nostatus ] || printf 'version=2\npid=%s\nstate=%s\nimports=4 of 4\nhmgapi=yes\n' $n "$st" > $T/data/eqengine/cpw/status.$n
+    [ -f $T/cps_nostatus ] || printf 'version=2\npid=%s\nstate=%s\nimports=4 of 4\nhmgapi=yes\n' $n "$st" > $T/data/neev-soundstage/cpw/status.$n
 fi
 echo "start $n mounted=$m" >> $T/dipo_starts.log
 S
@@ -1283,8 +1283,8 @@ case "$*" in
 esac
 S
     # eqe_lab's check before use
-    mv $T/data/eqengine/bin/eqe_lab $T/data/eqengine/bin/eqe_lab.base
-    cat > $T/data/eqengine/bin/eqe_lab <<'S'
+    mv $T/data/neev-soundstage/bin/eqe_lab $T/data/neev-soundstage/bin/eqe_lab.base
+    cat > $T/data/neev-soundstage/bin/eqe_lab <<'S'
 #!/bin/sh
 T=/tmp/eqeact
 if [ "$1" = cpcheck ]; then
@@ -1293,9 +1293,9 @@ if [ "$1" = cpcheck ]; then
     echo "cpcheck ok the factory library exports JNI_OnLoad and needs libCarPlayAudio.so; TinyALSA: 7 of 7 functions"
     exit 0
 fi
-exec $T/data/eqengine/bin/eqe_lab.base "$@"
+exec $T/data/neev-soundstage/bin/eqe_lab.base "$@"
 S
-    chmod +x $T/stubs/* $T/data/eqengine/bin/eqe_lab
+    chmod +x $T/stubs/* $T/data/neev-soundstage/bin/eqe_lab
     rm -f $T/setprop.log $T/dipo_kill.log
 }
 cst() { sed -n "s/^$1=//p" $CS/cpwatch; }
@@ -1313,7 +1313,7 @@ carstart() {
     cp $T/out.txt $T/boot_out.txt
     $T/stubs/dipo_start
 }
-CPWF=$T/data/eqengine/lib/eqe_cpwatch.so
+CPWF=$T/data/neev-soundstage/lib/eqe_cpwatch.so
 FMD5=$(echo "the factory CarPlay JNI library" | md5sum | cut -c1-32)
 
 echo "-- on (from the next car start)"
@@ -1325,7 +1325,7 @@ ok "cpwatch on: the state for the app (on from the next car start), and the app'
 carstart
 ok "car start: the boot step lays the watch over the JNI library before the app starts; the last notes kept once" "[ $(rc) = 0 ] && grep -q 'EQE_CPW laid over the CarPlay app.s JNI library at the car start' $T/boot_out.txt && jmounted && cmp -s $JNI $CPWF && [ -d $CW ] && [ -f $CW.prev/cpw_1.log ] && [ \"\$(cst state)\" = waiting ]"
 ok "car start: the app starts with the watch (from the zygote, nothing restarted by EQ Engine)" "grep -qx 'start 2300 mounted=1' $T/dipo_starts.log && [ -f $CW/status.2300 ] && [ $(nkill) = 0 ]"
-ok "car start: the folder for the CarPlay EQ's settings is there, the app's, readable by the CarPlay app (0.7.3)" "[ -d $T/data/eqengine/share ] && [ \"\$(stat -c %a $T/data/eqengine/share)\" = 755 ] && [ \"\$(stat -c %U $T/data/eqengine/share)\" = \"\$(stat -c %U $T/data/eqengine/settings)\" ]"
+ok "car start: the folder for the CarPlay EQ's settings is there, the app's, readable by the CarPlay app (0.7.3)" "[ -d $T/data/neev-soundstage/share ] && [ \"\$(stat -c %a $T/data/neev-soundstage/share)\" = 755 ] && [ \"\$(stat -c %U $T/data/neev-soundstage/share)\" = \"\$(stat -c %U $T/data/neev-soundstage/settings)\" ]"
 run cpwguard
 ok "guard: the app's first start with the watch is noted: on" "[ $(rc) = 0 ] && [ \"\$(cst state)\" = on ] && [ \"\$(cst pid)\" = 2300 ] && grep -q 'loaded in the factory CarPlay app (pid 2300), started from the zygote as usual' $CS/cpw_result && [ ! -f $CS/cpw_restarts ]"
 run cpwatch 1
@@ -1335,11 +1335,11 @@ printf 'version=2\npid=2300\nname=com.daudio.app.dipo\nstate=watching\nimports=4
 echo "12:00:00.000 up 300.0 open s1: card 0 device 2 out, 44100 Hz 2 ch s16, period 1024 x 4, start 4096 stop 4096 -> ok" > $CW/cpw_2300.log
 mkdir -p $T/usb6 $T/app
 run save $T/usb6 $T/app 0
-SD=$(ls -d $T/usb6/EQENGINE/*/ 2>/dev/null | head -n1)
+SD=$(ls -d $T/usb6/NEEV_SOUNDSTAGE/*/ 2>/dev/null | head -n1)
 ok "save: the watch's notes, and the last watch's" "[ $(rc) = 0 ] && [ -f ${SD}cpw_status.2300.txt ] && [ -f ${SD}cpw_cpw_2300.log.txt ] && [ -f ${SD}cpw_prev_cpw_1.log.txt ] && [ -f ${SD}state_cpwatch.txt ]"
 touch $T/cp_connected; $T/stubs/nettcp
 run report $T/usb6 $T/app 1
-RF=$(ls $T/usb6/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RF=$(ls $T/usb6/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 sed -n '/^-- CarPlay app.s audio code (symbol tables only)$/,/^====/p' "$RF" > $T/probe3.txt
 ok "report: the watch's state and notes, filtered (no name line)" "grep -q '^-- CarPlay watch' \"$RF\" && grep -q '^== cpw_2300.log' \"$RF\" && grep -q 'open s1: card 0 device 2 out' \"$RF\" && grep -q '^main=s1 card=0 device=2' \"$RF\" && ! grep -q '^name=com.daudio' \"$RF\""
 ok "probe: the app's user and start time, and that the watch is in it" "grep -qx '  its process: uid 1000, gid 1000, started at uptime ? s' $T/probe3.txt && grep -qx \"  EQ Engine's CarPlay watch is loaded in it (in place of libCarPlayAndroid.so; started from the zygote as usual)\" $T/probe3.txt"
@@ -1599,7 +1599,7 @@ cpwsetup
 mkdir -p $T/usb7
 sed -i 's/PERS/Proc/g; s/\*Proc\*/*APP*/' $T/stubs/dumpsys
 run report $T/usb7 $T/app 1
-RF=$(ls $T/usb7/EQENGINE/report_*.txt 2>/dev/null | head -n1)
+RF=$(ls $T/usb7/NEEV_SOUNDSTAGE/report_*.txt 2>/dev/null | head -n1)
 sed -n '/^-- CarPlay app.s audio code (symbol tables only)$/,/^====/p' "$RF" > $T/probe4.txt
 ok "probe: started at uptime 23 s (its stat), no watch in it, not persistent, no connection" "grep -qx '  its process: uid 1000, gid 1000, started at uptime 23 s' $T/probe4.txt && ! grep -q 'CarPlay watch is loaded' $T/probe4.txt && grep -qx '  persistent (Android starts it again at once when it stops): no' $T/probe4.txt && grep -qx '  its established network connections (a connected CarPlay session has some): 0' $T/probe4.txt"
 ok "probe: its parent (the zygote, not the decoy), groups, capabilities and personality" "grep -qx '  its parent: pid 150 (the zygote); groups: 1015 3002 3003; effective capabilities: 0000000000000000; personality: 00200000' $T/probe4.txt"
@@ -1607,7 +1607,7 @@ ok "probe: its parent (the zygote, not the decoy), groups, capabilities and pers
 echo "== no factory files copy in the release (0.7.4) under $SH"
 mkdir -p $T/usbF
 run factory $T/usbF
-ok "factory: not an action any more: usage, nothing on the stick" "[ $(rc) != 0 ] && grep -q '^usage: act.sh' $T/out.txt && ! grep -q 'factory' $T/out.txt && [ ! -d $T/usbF/EQENGINE_FACTORY ]"
+ok "factory: not an action any more: usage, nothing on the stick" "[ $(rc) != 0 ] && grep -q '^usage: act.sh' $T/out.txt && ! grep -q 'factory' $T/out.txt && [ ! -d $T/usbF/NEEV_SOUNDSTAGE_FACTORY ]"
 
 echo "$pass passed, $fail failed"
 [ $fail = 0 ]

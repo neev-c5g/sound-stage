@@ -61,11 +61,11 @@
 #include <unistd.h>
 
 /* EQ on CarPlay's music (0.7.3): EQ Engine's own filter, the same code as in the audio server
-   (eqengine.c without the audio effect's entry points and the converter tables) */
+   (neevsoundstage.c without the audio effect's entry points and the converter tables) */
 #define EQE_CORE_ONLY 1
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
-#include "eqengine.c"
+#include "neevsoundstage.c"
 #pragma GCC diagnostic pop
 #undef LOGI
 #undef LOGW
@@ -80,7 +80,7 @@
 #endif
 
 #ifndef CPW_DIR
-#define CPW_DIR "/data/eqengine/cpw"
+#define CPW_DIR "/data/neev-soundstage/cpw"
 #endif
 #ifndef CPW_TINYALSA
 #define CPW_TINYALSA "libtinyalsa.so"
@@ -97,7 +97,7 @@
 /* the unchanged copy of the car's libCarPlayAndroid.so (act.sh copies it; another file name, so the
    linker does not take it for this library, which it knows as libCarPlayAndroid.so) */
 #ifndef CPS_COPY
-#define CPS_COPY "/data/eqengine/lib/libCarPlayAndroid.car.so"
+#define CPS_COPY "/data/neev-soundstage/lib/libCarPlayAndroid.car.so"
 #endif
 /* the library whose TinyALSA imports are watched */
 #ifndef CPS_TARGET
@@ -105,10 +105,10 @@
 #endif
 /* EQ on CarPlay's music: the app's control file (cpeq.h), EQ Engine turned off, the control tick */
 #ifndef CPE_CTL
-#define CPE_CTL "/data/eqengine/share/cp_eq.bin"
+#define CPE_CTL "/data/neev-soundstage/share/cp_eq.bin"
 #endif
 #ifndef CPE_OFF
-#define CPE_OFF "/data/eqengine/state/disabled"
+#define CPE_OFF "/data/neev-soundstage/state/disabled"
 #endif
 #ifndef CPE_TICK_MS
 #define CPE_TICK_MS 100
@@ -454,7 +454,7 @@ static void thread_name(int tid, char *b, size_t n) {
 /* ------------------------------------------------------------------ EQ on CarPlay's music (0.7.3)
  *
  * CarPlay's music stream (the main link, card 0 device 2, 44.1 or 48 kHz 16-bit stereo) goes
- * through EQ Engine's own filter (eqengine.c's process_frames: the same EQ, preamp, clip guard and
+ * through EQ Engine's own filter (neevsoundstage.c's process_frames: the same EQ, preamp, clip guard and
  * seat delay as in the audio server), with the settings the app writes to CPE_CTL. The filter
  * writes into this library's own buffer, and that buffer is what goes to TinyALSA: the app's
  * samples are never written to. Added delay: the clip guard's 63-sample look-ahead (1.4 ms at
@@ -580,7 +580,7 @@ static cpl_live *live_map(void) {
     return L;
 }
 
-/* After 0.7.6: an update of EQ Engine deletes /data/eqengine while the CarPlay app runs the layer,
+/* After 0.7.6: an update of EQ Engine deletes /data/neev-soundstage while the CarPlay app runs the layer,
    and the app then reads a live file that is not this one. About once a second the settings thread
    checks that CPW_DIR/live.bin is still the file mapped here, and maps a new one when it is gone or
    replaced (the audio thread writes it only under g_eq_lock, so the swap is made under it). */
@@ -588,7 +588,7 @@ static void live_check(void) {
     struct stat st;
     if (g_live != NULL && stat(CPW_DIR "/live.bin", &st) == 0 && st.st_dev == g_live_dev && st.st_ino == g_live_ino)
         return;
-    /* not while EQ Engine is marked off: an uninstall writes that before it deletes /data/eqengine,
+    /* not while EQ Engine is marked off: an uninstall writes that before it deletes /data/neev-soundstage,
        and a file made meanwhile would be left behind (an update's install takes the mark away) */
     if (access(CPE_OFF, F_OK) == 0) return;
     cpl_live *L = live_map();

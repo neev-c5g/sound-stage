@@ -92,7 +92,7 @@
 
     <!-- ==== Settings page -->
     <string name="set_title">Ajustes</string>
-    <string name="set_sub">Procesamiento del sonido y EQ Engine</string>
+    <string name="set_sub">Procesamiento del sonido y NEEV Soundstage</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_auto">Automático (%1$s)</string>
     <string name="set_sound">Sonido</string>
@@ -105,7 +105,7 @@
     <string name="set_rate48_for">Para Android Auto y Bluetooth. CarPlay conserva su tasa</string>
     <string name="set_rate48_measured">Medido: %1$s muestras/s. CarPlay conserva su tasa</string>
     <string name="set_rate48_unmeasured">48 kHz; se mide cuando suene música. CarPlay conserva su tasa</string>
-    <string name="set_rate48_engine_off">EQ Engine está desactivado: 44.1 kHz</string>
+    <string name="set_rate48_engine_off">NEEV Soundstage está desactivado: 44.1 kHz</string>
     <string name="set_rate48_cut">Se desactivó: %1$s</string>
     <string name="set_rate48_switches">Activa: cambia en unos segundos</string>
     <string name="set_rate48_off_conv">Inactiva: 44.1 kHz con el convertidor</string>
@@ -136,11 +136,11 @@
     <string name="set_conv_using_stock">Usa el convertidor estándar de Android</string>
     <string name="set_conv_using_stock_at">Usa el convertidor estándar de Android (servidor de audio, %1$s)</string>
     <string name="set_conv_not_set">Convertidor aún sin definir</string>
-    <string name="set_conv_in_use">En uso: tablas de EQ Engine, %1$s coeficientes por lado</string>
-    <string name="set_conv_in_use_at">En uso: tablas de EQ Engine, %1$s coeficientes por lado (servidor de audio, %2$s)</string>
-    <string name="set_conv_missed">Android preparó su convertidor antes de cargarse las tablas de EQ Engine: usa las de calidad alta hasta el próximo reinicio del audio</string>
-    <string name="set_conv_load_failed">Las tablas de EQ Engine no se cargaron: se usan las de calidad alta</string>
-    <string name="set_conv_not_loaded">Este servidor de audio se inició sin las tablas de EQ Engine: se usan las de calidad alta</string>
+    <string name="set_conv_in_use">En uso: tablas de NEEV Soundstage, %1$s coeficientes por lado</string>
+    <string name="set_conv_in_use_at">En uso: tablas de NEEV Soundstage, %1$s coeficientes por lado (servidor de audio, %2$s)</string>
+    <string name="set_conv_missed">Android preparó su convertidor antes de cargarse las tablas de NEEV Soundstage: usa las de calidad alta hasta el próximo reinicio del audio</string>
+    <string name="set_conv_load_failed">Las tablas de NEEV Soundstage no se cargaron: se usan las de calidad alta</string>
+    <string name="set_conv_not_loaded">Este servidor de audio se inició sin las tablas de NEEV Soundstage: se usan las de calidad alta</string>
     <string name="set_conv_waiting">empieza cuando Android convierta audio por primera vez</string>
     <string name="set_conv_waiting_loaded">Tablas cargadas; empiezan cuando Android convierta audio por primera vez</string>
     <string name="set_conv_ready">Tablas listas; aún no han convertido audio</string>
@@ -158,14 +158,14 @@
     <!-- ==== Settings page: the right card -->
     <string name="set_master_sub">Se carga en cada arranque. Inactivo = audio de fábrica</string>
     <string name="set_cp">EQ en CarPlay</string>
-    <string name="set_cp_engine_off">EQ Engine está desactivado</string>
+    <string name="set_cp_engine_off">NEEV Soundstage está desactivado</string>
     <string name="set_cp_absent">Esta unidad no tiene la app CarPlay de fábrica</string>
     <string name="set_cp_turning_on">Activando...</string>
     <string name="set_cp_turning_off">Desactivando...</string>
-    <string name="set_cp_off_leaving">Inactivo: CarPlay ya suena sin EQ; EQ Engine sale de la app CarPlay en el próximo arranque</string>
+    <string name="set_cp_off_leaving">Inactivo: CarPlay ya suena sin EQ; NEEV Soundstage sale de la app CarPlay en el próximo arranque</string>
     <string name="set_cp_failed">Se desactivó solo en este arranque; actívelo para reintentar desde el próximo</string>
-    <string name="set_cp_off">Inactivo: CarPlay suena sin EQ Engine</string>
-    <string name="set_cp_playing">Activo: la música de CarPlay pasa por EQ Engine, %1$s, sin conversión</string>
+    <string name="set_cp_off">Inactivo: CarPlay suena sin NEEV Soundstage</string>
+    <string name="set_cp_playing">Activo: la música de CarPlay pasa por NEEV Soundstage, %1$s, sin conversión</string>
     <string name="set_cp_on">Activo: música de CarPlay, a su tasa y sin conversión. Siri y llamadas, nunca</string>
     <string name="set_cp_waiting">Activo: espera a que se inicie la app CarPlay</string>
     <string name="set_cp_next">Activo al reiniciar el vehículo (estacionado)</string>
@@ -173,7 +173,7 @@
     <string name="set_restart_sub">Unos segundos de silencio. Solo estacionado</string>
     <string name="set_restart_button">Reiniciar</string>
     <string name="set_factory">Ajustes de sonido de fábrica</string>
-    <string name="set_factory_sub">Tono, fader y balance del vehículo. Ponga Graves, Medios y Agudos en el centro para que solo EQ Engine ajuste el tono</string>
+    <string name="set_factory_sub">Tono, fader y balance del vehículo. Ponga Graves, Medios y Agudos en el centro para que solo NEEV Soundstage ajuste el tono</string>
     <string name="set_factory_open">Abrir</string>
 
     <!-- ==== Status page -->
@@ -202,7 +202,7 @@
     <string name="status_eq_restart_car">Reinicie la unidad</string>
     <string name="status_eq_not_connected">Sin conexión</string>
     <string name="status_eq_since">Desde las %1$s</string>
-    <string name="status_eq_just_installed">Recién instalado: Android cargará EQ Engine en el próximo arranque</string>
+    <string name="status_eq_just_installed">Recién instalado: Android cargará NEEV Soundstage en el próximo arranque</string>
     <string name="status_eq_easy_line">%1$s, preamp %2$s dB</string>
     <string name="status_eq_expert_line">Experto, %1$s, preamp %2$s dB</string>
     <string name="status_eq_previous">filtro anterior hasta el próximo arranque</string>
@@ -216,14 +216,14 @@
     <string name="status_out_44_high">44.1 kHz, alta</string>
     <string name="status_out_44_stock">44.1 kHz, de fábrica</string>
     <string name="status_out_44_other">44.1 kHz, %1$s</string>
-    <string name="status_out_through">Por EQ Engine en la app CarPlay,\nsin conversión</string>
-    <string name="status_out_cannot">Suena directo en los altavoces;\nEQ Engine no puede procesarlo</string>
-    <string name="status_out_cp_off">Sin EQ Engine:\nEQ en CarPlay está inactivo (Ajustes)</string>
-    <string name="status_out_cp_for_now">Por ahora sin EQ Engine</string>
-    <string name="status_out_cp_until">Sin EQ Engine hasta\nel próximo arranque</string>
+    <string name="status_out_through">Por NEEV Soundstage en la app CarPlay,\nsin conversión</string>
+    <string name="status_out_cannot">Suena directo en los altavoces;\nNEEV Soundstage no puede procesarlo</string>
+    <string name="status_out_cp_off">Sin NEEV Soundstage:\nEQ en CarPlay está inactivo (Ajustes)</string>
+    <string name="status_out_cp_for_now">Por ahora sin NEEV Soundstage</string>
+    <string name="status_out_cp_until">Sin NEEV Soundstage hasta\nel próximo arranque</string>
     <string name="status_out_link_measured">Enlace %1$s: %2$s muestras/s medidas</string>
     <string name="status_out_link_later">Enlace %1$s: se mide cuando suene música</string>
-    <string name="status_out_tables">Confirmado: tablas de EQ Engine en uso</string>
+    <string name="status_out_tables">Confirmado: tablas de NEEV Soundstage en uso</string>
     <string name="status_out_confirmed">Confirmado por el servidor de audio: %1$s</string>
     <string name="status_out_not_used">Aún sin uso en este servidor de audio</string>
     <string name="status_out_other_rates">Otras tasas: %1$s</string>
@@ -234,7 +234,7 @@
     <string name="status_conv_stepped_high">Bajó a calidad alta</string>
     <string name="status_conv_stepped_stock">Bajó al estándar de Android</string>
     <string name="status_conv_fallback">Calidad alta en este arranque</string>
-    <string name="status_conv_in_use">Tablas de EQ Engine en uso</string>
+    <string name="status_conv_in_use">Tablas de NEEV Soundstage en uso</string>
     <string name="status_conv_missed">Tablas tardías: se usan las de calidad alta</string>
     <string name="status_conv_load_failed">Las tablas no se cargaron</string>
     <string name="status_conv_not_loaded">Tablas sin cargar</string>
@@ -322,37 +322,37 @@
     <string name="dlg_expert_copy">Copiar EQ Fácil</string>
     <string name="dlg_frequency_body">En Hz, de 20 a 20000.</string>
     <string name="dlg_frequency_set">Aplicar</string>
-    <string name="dlg_curves_body">«Guardar curvas» copia Perfil 1 a 4 en la carpeta EQENGINE_CURVES de la memoria USB, para conservarlas o compartirlas con otros propietarios. «Cargar curvas» pone las curvas de la memoria USB en Perfil 1 a 4 y reemplaza lo que haya; una ranura sin curva en la memoria USB queda como está.</string>
+    <string name="dlg_curves_body">«Guardar curvas» copia Perfil 1 a 4 en la carpeta NEEV_SOUNDSTAGE_CURVES de la memoria USB, para conservarlas o compartirlas con otros propietarios. «Cargar curvas» pone las curvas de la memoria USB en Perfil 1 a 4 y reemplaza lo que haya; una ranura sin curva en la memoria USB queda como está.</string>
     <string name="dlg_curves_load">Cargar curvas</string>
     <string name="dlg_curves_save">Guardar curvas</string>
     <string name="dlg_conv_title_vhq">¿Cambiar a calidad muy alta?</string>
     <string name="dlg_conv_title_high">¿Cambiar a calidad alta?</string>
     <string name="dlg_conv_title_stock">¿Cambiar al estándar de Android?</string>
-    <string name="dlg_conv_body_vhq">El convertidor de calidad muy alta de Android con tablas de EQ Engine: plano hasta unos 19 kHz (donde las de Android ya caen 6 dB o más). El audio convertido suena 1.6 dB más bajo (margen para que la conversión no sature) y usa cerca del 1.6% de un núcleo (medido en el vehículo de prueba).</string>
+    <string name="dlg_conv_body_vhq">El convertidor de calidad muy alta de Android con tablas de NEEV Soundstage: plano hasta unos 19 kHz (donde las de Android ya caen 6 dB o más). El audio convertido suena 1.6 dB más bajo (margen para que la conversión no sature) y usa cerca del 1.6% de un núcleo (medido en el vehículo de prueba).</string>
     <string name="dlg_conv_body_high">El convertidor de calidad alta de Android con sus propias tablas: los agudos caen 4 dB o más a 18 kHz y unos 10 dB o más a 20 kHz.</string>
-    <string name="dlg_conv_body_stock">El convertidor estándar de Android, el que usa el vehículo sin EQ Engine (menor calidad), para comparar.</string>
-    <string name="dlg_conv_body_all">Con la salida a 48 kHz, la música de Android Auto no se convierte; este convertidor es para Bluetooth y lo demás a 44.1 kHz (las indicaciones de voz siempre usan el convertidor simple de Android). La elección se conserva en cada arranque. Si el audio se reinicia inesperadamente, EQ Engine baja un nivel (muy alta, alta, de fábrica). Reiniciar da unos segundos de silencio: solo con el vehículo estacionado.</string>
+    <string name="dlg_conv_body_stock">El convertidor estándar de Android, el que usa el vehículo sin NEEV Soundstage (menor calidad), para comparar.</string>
+    <string name="dlg_conv_body_all">Con la salida a 48 kHz, la música de Android Auto no se convierte; este convertidor es para Bluetooth y lo demás a 44.1 kHz (las indicaciones de voz siempre usan el convertidor simple de Android). La elección se conserva en cada arranque. Si el audio se reinicia inesperadamente, NEEV Soundstage baja un nivel (muy alta, alta, de fábrica). Reiniciar da unos segundos de silencio: solo con el vehículo estacionado.</string>
     <string name="dlg_conv_later">Más tarde</string>
     <string name="dlg_conv_now">Reiniciar audio ahora</string>
-    <string name="dlg_crash_title">EQ Engine se desactivó solo</string>
-    <string name="dlg_crash_body">El servidor de audio de Android se reinició una y otra vez en este arranque, así que EQ Engine se retiró: el sonido es ahora el de fábrica, y EQ Engine queda desactivado hasta que usted lo vuelva a activar (Ajustes). Guarde los registros en una memoria USB (Diagnóstico, Registros) y envíelos para poder corregirlo. Contienen el nombre del teléfono, direcciones Bluetooth y títulos de canciones: compártalos solo en privado.</string>
+    <string name="dlg_crash_title">NEEV Soundstage se desactivó solo</string>
+    <string name="dlg_crash_body">El servidor de audio de Android se reinició una y otra vez en este arranque, así que NEEV Soundstage se retiró: el sonido es ahora el de fábrica, y NEEV Soundstage queda desactivado hasta que usted lo vuelva a activar (Ajustes). Guarde los registros en una memoria USB (Diagnóstico, Registros) y envíelos para poder corregirlo. Contienen el nombre del teléfono, direcciones Bluetooth y títulos de canciones: compártalos solo en privado.</string>
     <string name="dlg_cpfail_title">EQ en CarPlay se desactivó solo</string>
-    <string name="dlg_cpfail_body">%1$s. CarPlay suena como sin EQ Engine; nada más cambió. Puede activar EQ en CarPlay de nuevo en Ajustes: empieza en el próximo arranque. Guarde los registros en una memoria USB (Diagnóstico, Registros) y envíelos para poder corregirlo. Contienen el nombre del teléfono, direcciones Bluetooth y títulos de canciones: compártalos solo en privado.</string>
+    <string name="dlg_cpfail_body">%1$s. CarPlay suena como sin NEEV Soundstage; nada más cambió. Puede activar EQ en CarPlay de nuevo en Ajustes: empieza en el próximo arranque. Guarde los registros en una memoria USB (Diagnóstico, Registros) y envíelos para poder corregirlo. Contienen el nombre del teléfono, direcciones Bluetooth y títulos de canciones: compártalos solo en privado.</string>
     <string name="dlg_cpfail_unknown">Esta vez no funcionó</string>
     <string name="dlg_open_settings">Ajustes</string>
     <string name="dlg_save_logs">Guardar registros</string>
     <string name="dlg_restart_title">¿Reiniciar el audio de Android?</string>
-    <string name="dlg_restart_body">Unos segundos de silencio. Hágalo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia). A veces la música de Android Auto queda en silencio después; EQ Engine lo verifica y le avisa.</string>
-    <string name="dlg_off_title">¿Desactivar EQ Engine?</string>
+    <string name="dlg_restart_body">Unos segundos de silencio. Hágalo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia). A veces la música de Android Auto queda en silencio después; NEEV Soundstage lo verifica y le avisa.</string>
+    <string name="dlg_off_title">¿Desactivar NEEV Soundstage?</string>
     <string name="dlg_off_body">El EQ (también en CarPlay), Loudness, Sonido posicional y la salida a 48 kHz se detienen ahora, y el convertidor en el próximo reinicio del audio o arranque. Después todo queda como de fábrica hasta que vuelva a activarlo aquí.</string>
     <string name="dlg_off_button">Desactivar</string>
     <string name="dlg_report_title">¿Crear un informe del vehículo?</string>
-    <string name="dlg_report_body">Ponga música primero (Android Auto, CarPlay, Bluetooth o USB). El informe graba %1$s s del registro del sistema de audio, mide el enlace de hardware y escribe un archivo de texto en la carpeta EQENGINE de la memoria USB: qué vehículo es, qué encuentra EQ Engine en él y el registro de audio. Omite las líneas que puedan tener datos personales (nombres y direcciones Bluetooth, canciones, ubicación, números de serie, VIN) y no copia archivos del fabricante. Léalo completo antes de publicarlo.</string>
+    <string name="dlg_report_body">Ponga música primero (Android Auto, CarPlay, Bluetooth o USB). El informe graba %1$s s del registro del sistema de audio, mide el enlace de hardware y escribe un archivo de texto en la carpeta NEEV_SOUNDSTAGE de la memoria USB: qué vehículo es, qué encuentra NEEV Soundstage en él y el registro de audio. Omite las líneas que puedan tener datos personales (nombres y direcciones Bluetooth, canciones, ubicación, números de serie, VIN) y no copia archivos del fabricante. Léalo completo antes de publicarlo.</string>
     <string name="dlg_report_button">Crear informe</string>
-    <string name="dlg_on_title">EQ Engine activo desde el próximo arranque</string>
-    <string name="dlg_on_body">El audio de Android se inició con EQ Engine desactivado y tiene la lista de efectos de fábrica. EQ Engine se carga en el próximo arranque del vehículo; para cargarlo ya, reinicie el audio de Android: unos segundos de silencio. Solo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia).</string>
-    <string name="dlg_late_title">EQ Engine no está activo en este arranque</string>
-    <string name="dlg_late_body">El audio de Android se inició un momento antes que EQ Engine y leyó la lista de efectos de fábrica, por lo que no tiene el EQ, el convertidor de EQ Engine ni la salida a 48 kHz. Reinicie el audio de Android una vez para cargarlos: unos segundos de silencio. Solo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia).</string>
+    <string name="dlg_on_title">NEEV Soundstage activo desde el próximo arranque</string>
+    <string name="dlg_on_body">El audio de Android se inició con NEEV Soundstage desactivado y tiene la lista de efectos de fábrica. NEEV Soundstage se carga en el próximo arranque del vehículo; para cargarlo ya, reinicie el audio de Android: unos segundos de silencio. Solo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia).</string>
+    <string name="dlg_late_title">NEEV Soundstage no está activo en este arranque</string>
+    <string name="dlg_late_body">El audio de Android se inició un momento antes que NEEV Soundstage y leyó la lista de efectos de fábrica, por lo que no tiene el EQ, el convertidor de NEEV Soundstage ni la salida a 48 kHz. Reinicie el audio de Android una vez para cargarlos: unos segundos de silencio. Solo con el vehículo estacionado, nunca en reversa (el servicio de la cámara de reversa también se reinicia).</string>
     <string name="dlg_restart_audio">Reiniciar audio</string>
 
     <!-- ==== Cards while something is being done -->
@@ -361,29 +361,29 @@
     <string name="op_cp_on">Activando EQ en CarPlay…</string>
     <string name="op_cp_off">Desactivando EQ en CarPlay…</string>
     <string name="op_restart">Reiniciando el audio de Android…</string>
-    <string name="op_on">Activando EQ Engine…</string>
-    <string name="op_off">Desactivando EQ Engine…</string>
+    <string name="op_on">Activando NEEV Soundstage…</string>
+    <string name="op_off">Desactivando NEEV Soundstage…</string>
     <string name="op_trace">Grabando %1$s segundos. Cambie ahora ajustes de sonido, volumen o fuentes.</string>
     <string name="op_report">Creando el informe del vehículo (unos %1$s s). Deje sonar la música y no retire la memoria USB.</string>
     <string name="op_logs">Guardando los registros en USB (unos 15 segundos). No retire la memoria USB.</string>
 
     <!-- ==== Messages -->
-    <string name="msg_just_installed">EQ Engine se acaba de instalar. Reinicie la unidad principal (estacionado: apague y vuelva a encender el vehículo) para que el audio de Android lo cargue; hasta entonces el EQ no se aplica.</string>
+    <string name="msg_just_installed">NEEV Soundstage se acaba de instalar. Reinicie la unidad principal (estacionado: apague y vuelva a encender el vehículo) para que el audio de Android lo cargue; hasta entonces el EQ no se aplica.</string>
     <string name="msg_connected">EQ conectado a toda la música.</string>
     <string name="msg_busy">La acción anterior aún no termina.</string>
     <string name="msg_busy_retry">La acción anterior aún no termina. Vuelva a intentarlo después.</string>
     <string name="msg_not_saved">No se pudo guardar el ajuste.</string>
-    <string name="msg_engine_off">EQ Engine está desactivado. Actívelo primero.</string>
+    <string name="msg_engine_off">NEEV Soundstage está desactivado. Actívelo primero.</string>
     <string name="msg_failed">No funcionó: %1$s</string>
     <string name="msg_open_failed">No se pudieron abrir los ajustes de sonido: %1$s</string>
     <string name="msg_no_stick">No se detecta ninguna memoria USB. Conecte una (no la de rescate) y toque de nuevo.</string>
     <string name="msg_no_stick_curves">No se detecta ninguna memoria USB. Conecte una (no la de rescate) y toque de nuevo Curvas en USB.</string>
     <string name="msg_no_stick_report">No se detecta ninguna memoria USB. Conecte una (no la de rescate) y toque de nuevo Informe.</string>
     <string name="msg_no_stick_save">No se detecta ninguna memoria USB. Conecte una (no la de rescate) y guarde de nuevo los registros.</string>
-    <string name="msg_shelf_needs_filter">Para elegir pico o shelf hace falta el filtro de EQ Engine %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
-    <string name="msg_live_needs_filter">El espectro necesita el filtro de EQ Engine %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
-    <string name="msg_expert_needs_filter">El modo Experto necesita el filtro de EQ Engine %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
-    <string name="msg_user_needs_filter">Perfil %1$s tiene un EQ Experto, que necesita el filtro de EQ Engine %2$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
+    <string name="msg_shelf_needs_filter">Para elegir pico o shelf hace falta el filtro de NEEV Soundstage %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
+    <string name="msg_live_needs_filter">El espectro necesita el filtro de NEEV Soundstage %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
+    <string name="msg_expert_needs_filter">El modo Experto necesita el filtro de NEEV Soundstage %1$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
+    <string name="msg_user_needs_filter">Perfil %1$s tiene un EQ Experto, que necesita el filtro de NEEV Soundstage %2$s. El audio de Android lo carga en el próximo arranque, o reinicie el audio de Android una vez (Ajustes, vehículo estacionado).</string>
     <string name="msg_live_needs_eq">El espectro necesita el EQ conectado a la música (Estado muestra por qué no lo está).</string>
     <string name="msg_31_shelf">31 Hz en shelf: el deslizador también sube o baja todo lo que está por debajo de 31 Hz.</string>
     <string name="msg_31_peak">31 Hz en pico: el deslizador ajusta la octava alrededor de 31 Hz.</string>
@@ -411,7 +411,7 @@
     <string name="msg_curves_loaded">Curvas cargadas de la memoria USB.</string>
     <string name="msg_stereo_later">El ancho estéreo y los graves en mono funcionan desde el próximo arranque (el filtro en uso es el de la versión anterior).</string>
     <string name="msg_loud_later">Loudness funciona desde el próximo arranque (el filtro en uso es el de la versión anterior).</string>
-    <string name="msg_conv_engine_off">EQ Engine está desactivado. Actívelo primero; el convertidor lo fija la rutina de arranque de EQ Engine.</string>
+    <string name="msg_conv_engine_off">NEEV Soundstage está desactivado. Actívelo primero; el convertidor lo fija la rutina de arranque de NEEV Soundstage.</string>
     <string name="msg_conv_now_vhq">Ahora usa calidad muy alta.</string>
     <string name="msg_conv_now_high">Ahora usa calidad alta.</string>
     <string name="msg_conv_now_stock">Ahora usa el estándar de Android.</string>
@@ -425,7 +425,7 @@
     <string name="msg_cp_refused">No se pudo activar EQ en CarPlay: %1$s. Si sigue ocurriendo, guarde los registros (Diagnóstico) y envíelos.</string>
     <string name="msg_cp_on">EQ en CarPlay está activo.</string>
     <string name="msg_cp_on_next">EQ en CarPlay estará activo desde el próximo arranque. Nada se reinicia ahora.</string>
-    <string name="msg_cp_off_next">EQ en CarPlay está inactivo: CarPlay ya suena sin EQ, y EQ Engine sale de la app CarPlay en el próximo arranque.</string>
+    <string name="msg_cp_off_next">EQ en CarPlay está inactivo: CarPlay ya suena sin EQ, y NEEV Soundstage sale de la app CarPlay en el próximo arranque.</string>
     <string name="msg_cp_off">EQ en CarPlay está inactivo.</string>
     <string name="msg_rate48_on">Salida a 48 kHz activa. La salida principal cambia en unos segundos; si suena música, hay un corte breve.</string>
     <string name="msg_rate48_off">Salida a 48 kHz inactiva. La salida principal vuelve a 44.1 kHz en unos segundos.</string>
@@ -435,15 +435,15 @@
     <string name="msg_stuck_android_auto">audio de Android Auto</string>
     <string name="msg_stuck_bluetooth">audio Bluetooth</string>
     <string name="msg_stuck_navigation">voz de navegación</string>
-    <string name="msg_restart_missed">Android preparó su convertidor antes de cargarse las tablas de EQ Engine, así que sigue usando las de calidad alta. Otro reinicio del audio (vehículo estacionado) puede resolverlo.</string>
-    <string name="msg_restart_not_loaded">Las tablas de EQ Engine no se cargaron en el servidor de audio de Android, así que usa las de calidad alta. Los registros guardados mostrarían por qué.</string>
-    <string name="msg_on">EQ Engine está activo. Se carga en cada arranque.</string>
-    <string name="msg_off">EQ Engine está desactivado. En el próximo arranque todo queda como de fábrica.</string>
+    <string name="msg_restart_missed">Android preparó su convertidor antes de cargarse las tablas de NEEV Soundstage, así que sigue usando las de calidad alta. Otro reinicio del audio (vehículo estacionado) puede resolverlo.</string>
+    <string name="msg_restart_not_loaded">Las tablas de NEEV Soundstage no se cargaron en el servidor de audio de Android, así que usa las de calidad alta. Los registros guardados mostrarían por qué.</string>
+    <string name="msg_on">NEEV Soundstage está activo. Se carga en cada arranque.</string>
+    <string name="msg_off">NEEV Soundstage está desactivado. En el próximo arranque todo queda como de fábrica.</string>
     <string name="msg_trace_saved">Traza de audio guardada. Guardar en USB &gt; Registros la copia en la memoria USB.</string>
     <string name="msg_trace_failed">La traza de audio falló: %1$s</string>
     <string name="msg_shot_in">Captura en %1$s s: pase ahora a la pantalla que desee.</string>
-    <string name="msg_shot_saved">EQ Engine: captura de pantalla guardada en la memoria USB, %1$s</string>
-    <string name="msg_shot_failed">EQ Engine: la captura de pantalla falló (%1$s)</string>
-    <string name="msg_report_saved">Informe del vehículo guardado en la memoria USB: EQENGINE/%1$s</string>
-    <string name="msg_logs_saved">Registros guardados en la memoria USB, en la carpeta EQENGINE.</string>
+    <string name="msg_shot_saved">NEEV Soundstage: captura de pantalla guardada en la memoria USB, %1$s</string>
+    <string name="msg_shot_failed">NEEV Soundstage: la captura de pantalla falló (%1$s)</string>
+    <string name="msg_report_saved">Informe del vehículo guardado en la memoria USB: NEEV_SOUNDSTAGE/%1$s</string>
+    <string name="msg_logs_saved">Registros guardados en la memoria USB, en la carpeta NEEV_SOUNDSTAGE.</string>
 </resources>

@@ -87,14 +87,14 @@ ok "the driver file, not mounted here: tried, the error comes back" "[ $rc = 1 ]
 echo "== 7. imports: a library's dynamic symbol table, read defensively (the car report's CarPlay probe)"
 # The ARM libraries of the last build are the test inputs (read only). Damaged copies are made
 # from the driver watch: each must fail with one error line, never with a sanitizer report.
-DW=$R/native/out/eqe_drvwatch.so; EL=$R/native/out/libeqengine.so
+DW=$R/native/out/eqe_drvwatch.so; EL=$R/native/out/libneevsoundstage.so
 imp() { timeout 10 $O/eqe_lab imports "$1" > $O/imp.txt 2> $O/imp.err; echo $? > $O/imp.rc; }
 irc() { cat $O/imp.rc; }
 clean() { ! grep -q -e AddressSanitizer -e LeakSanitizer -e 'runtime error' $O/imp.err; }
 wellformed() { ! grep -v -E '^(needed|import|export) [!-~]+$' $O/imp.txt | grep -q .; }
 oneerr() { [ "$(irc)" = 1 ] && [ "$(wc -l < $O/imp.txt)" = 1 ] && grep -q '^EQE_LAB_ERR imports: ' $O/imp.txt && clean; }
 if [ ! -f $DW ] || [ ! -f $EL ]; then
-    fail=$((fail+1)); echo "  FAIL native/out/eqe_drvwatch.so and libeqengine.so are needed (sh native/build.sh)"
+    fail=$((fail+1)); echo "  FAIL native/out/eqe_drvwatch.so and libneevsoundstage.so are needed (sh native/build.sh)"
 else
 imp $DW; cp $O/imp.txt $O/dw.txt
 ok "driver watch: its needed libraries, imports and exports, one per line" "[ \"\$(irc)\" = 0 ] && clean && wellformed && grep -qx 'needed libdl.so' $O/imp.txt && grep -qx 'needed libc.so' $O/imp.txt && grep -qx 'import dlopen' $O/imp.txt && grep -qx 'import dlsym' $O/imp.txt && grep -qx 'export HMI' $O/imp.txt && [ \"\$(head -n1 $O/imp.txt)\" = 'needed libdl.so' ]"

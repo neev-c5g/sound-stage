@@ -5,19 +5,19 @@
     <string name="said_engine_notstarted">시작 안 됨</string>
     <string name="said_engine_stopped">중지됨 (%1$s)</string>
     <string name="said_engine_destroyed">서비스 종료됨</string>
-    <string name="said_engine_off">EQ Engine 꺼짐 (%1$s)</string>
+    <string name="said_engine_off">사운드 스테이지 꺼짐 (%1$s)</string>
     <string name="said_engine_waiting">부팅 단계 대기 중 (%1$s)</string>
     <string name="said_engine_nostatus">상태 정보 없음</string>
     <string name="said_engine_reattach">오디오 재시작 후 다시 연결하는 중</string>
     <string name="said_engine_noapi">이 Android에는 사용할 수 있는 AudioEffect API가 없습니다</string>
-    <string name="said_engine_notlisted">Android 목록에 EQ Engine 필터 없음: Android 오디오를 한 번 재시작하세요(설정, 주차 상태에서)</string>
+    <string name="said_engine_notlisted">Android 목록에 사운드 스테이지 필터 없음: Android 오디오를 한 번 재시작하세요(설정, 주차 상태에서)</string>
     <string name="said_engine_failed">연결하지 못했습니다: %1$s</string>
-    <string name="said_engine_old">이전 EQ Engine 필터가 아직 로드됨: 시동을 껐다 켜거나, 주차 상태에서 설정의 Android 오디오 재시작을 누르세요</string>
+    <string name="said_engine_old">이전 사운드 스테이지 필터가 아직 로드됨: 시동을 껐다 켜거나, 주차 상태에서 설정의 Android 오디오 재시작을 누르세요</string>
     <string name="said_engine_version">예상과 다른 필터 버전 %1$s</string>
     <string name="said_engine_on">EQ가 모든 음악에 연결됨</string>
     <string name="said_engine_on_rc">EQ가 연결되었지만 활성화 결과 %1$s, 설정 결과 %2$s</string>
 
-    <!-- EQ Engine's start-up script's state -->
+    <!-- 사운드 스테이지's start-up script's state -->
     <string name="said_state_starting">시작 중</string>
     <string name="said_state_applied">적용됨</string>
     <string name="said_state_refused">적용 거부됨</string>
@@ -26,28 +26,28 @@
     <string name="said_state_error">오류</string>
     <string name="said_state_none">없음</string>
 
-    <!-- Why EQ Engine is not in place -->
-    <string name="said_boot_off">꺼짐 (%1$s). EQ Engine 앱에서 다시 켜세요.</string>
-    <string name="said_boot_twostarts">EQ Engine 정상 확인 전에 헤드유닛이 두 번 연속 꺼졌습니다. 앱에서 EQ Engine을 다시 켜세요.</string>
+    <!-- Why 사운드 스테이지 is not in place -->
+    <string name="said_boot_off">꺼짐 (%1$s). 사운드 스테이지 앱에서 다시 켜세요.</string>
+    <string name="said_boot_twostarts">사운드 스테이지 정상 확인 전에 헤드유닛이 두 번 연속 꺼졌습니다. 앱에서 사운드 스테이지를 다시 켜세요.</string>
     <string name="said_boot_vendor">적용 안 함: Android가 대신 읽는 파일이 이 헤드유닛에 있습니다 (%1$s)</string>
-    <string name="said_boot_foreign">다른 패키지의 파일이 Android 효과 목록 위에 덮여 있습니다. 그동안 EQ Engine은 적용되지 않으며, 그 파일을 건드리지 않습니다</string>
+    <string name="said_boot_foreign">다른 패키지의 파일이 Android 효과 목록 위에 덮여 있습니다. 그동안 사운드 스테이지는 적용되지 않으며, 그 파일을 건드리지 않습니다</string>
     <string name="said_boot_nofilter">필터 라이브러리가 없습니다 (%1$s)</string>
-    <string name="said_boot_nolist">EQ Engine의 효과 목록이 없습니다 (%1$s)</string>
+    <string name="said_boot_nolist">사운드 스테이지의 효과 목록이 없습니다 (%1$s)</string>
     <string name="said_boot_otherlist">적용 안 함: Android 효과 목록이 이 패키지가 지원하는 것과 다릅니다 (md5 %1$s)</string>
-    <string name="said_boot_damaged">적용 안 함: EQ Engine의 효과 목록 사본이 손상되었습니다 (md5 %1$s)</string>
+    <string name="said_boot_damaged">적용 안 함: 사운드 스테이지의 효과 목록 사본이 손상되었습니다 (md5 %1$s)</string>
     <string name="said_boot_nomount">메모리 오버레이를 마운트하지 못했습니다</string>
     <string name="said_boot_badmount">마운트한 오버레이가 검사를 통과하지 못해 제거했습니다</string>
     <string name="said_boot_removed">꺼짐 (%1$s). 오버레이를 제거했습니다</string>
     <string name="said_boot_left">꺼짐 (%1$s). 오버레이를 제거하지 못했으며 다음 시동 때 사라집니다</string>
-    <string name="said_boot_restarting">Android 오디오 서버가 계속 재시작되어 EQ Engine이 스스로 꺼졌습니다. 다시 켤 때까지 꺼져 있습니다</string>
+    <string name="said_boot_restarting">Android 오디오 서버가 계속 재시작되어 사운드 스테이지가 스스로 꺼졌습니다. 다시 켤 때까지 꺼져 있습니다</string>
     <string name="said_why_app">앱에서 끔</string>
     <string name="said_why_rescue">복구 USB</string>
-    <string name="said_why_twostarts">EQ Engine 정상 확인 전에 헤드유닛이 두 번 연속 꺼짐</string>
+    <string name="said_why_twostarts">사운드 스테이지 정상 확인 전에 헤드유닛이 두 번 연속 꺼짐</string>
     <string name="said_why_restarting">Android 오디오 서버가 계속 재시작됨</string>
 
     <!-- Why the converter was stepped down or 48 kHz output turned off -->
     <string name="said_cut_restart">오디오 서버가 예기치 않게 재시작됨</string>
-    <string name="said_cut_tables">EQ Engine 변환기 테이블이 검사를 통과하지 못함</string>
+    <string name="said_cut_tables">사운드 스테이지 변환기 테이블이 검사를 통과하지 못함</string>
     <string name="said_cut_rate48">48 kHz로 전환한 직후 오디오 서버가 재시작됨</string>
 
     <!-- What the 48 kHz keeper found -->
@@ -55,7 +55,7 @@
     <string name="said_out_switched">%1$s Hz로 전환됨. 음악 재생 시 확인합니다</string>
     <string name="said_out_again">전환하는 동안 트랙을 고정하지 못했습니다. 다시 시도합니다</string>
     <string name="said_out_putting">링크 %1$s: %3$s Hz에서 초당 %2$s프레임, 44.1 kHz로 되돌리는 중</string>
-    <string name="said_out_nofilter">48 kHz 사용 안 함: 이 오디오 서버에 EQ Engine 필터가 없습니다. Android 오디오를 한 번 재시작하세요(주차 상태에서)</string>
+    <string name="said_out_nofilter">48 kHz 사용 안 함: 이 오디오 서버에 사운드 스테이지 필터가 없습니다. Android 오디오를 한 번 재시작하세요(주차 상태에서)</string>
     <string name="said_out_nohold">48 kHz 사용 안 함: 전환하는 동안 트랙을 고정하지 못했습니다(로그 참고)</string>
     <string name="said_out_nohold44">44.1 kHz로 되돌리지 못함: 트랙을 고정하지 못했습니다(로그 참고). 다음 오디오 재시작까지 48 kHz</string>
     <string name="said_out_mismatch">Android %1$s Hz, 링크 %2$s Hz: 재생 속도가 맞지 않습니다. Android 오디오를 재시작하세요(주차 상태에서)</string>
@@ -80,7 +80,7 @@
     <!-- Why EQ on CarPlay is off -->
     <string name="said_cpw_twice">CarPlay EQ가 적용된 CarPlay 앱이 2분 안에 두 번 다시 시작되었습니다</string>
     <string name="said_cpw_noload">CarPlay EQ가 순정 CarPlay 라이브러리를 로드하지 못했습니다</string>
-    <string name="said_cpw_files">CarPlay EQ 파일이 검사를 통과하지 못했습니다(EQ Engine을 다시 설치하면 해결됩니다)</string>
+    <string name="said_cpw_files">CarPlay EQ 파일이 검사를 통과하지 못했습니다(사운드 스테이지를 다시 설치하면 해결됩니다)</string>
     <string name="said_cpw_nolay">CarPlay EQ를 CarPlay 앱의 라이브러리에 오버레이하지 못했습니다</string>
     <string name="said_cpw_noprep">CarPlay EQ를 준비하지 못했습니다: %1$s</string>
     <string name="said_cpw_foreign">다른 패키지의 파일이 %1$s 위에 덮여 있어 CarPlay EQ는 꺼진 상태를 유지하며 그 파일을 건드리지 않습니다</string>
@@ -109,7 +109,7 @@
     <!-- Why CarPlay's music plays without the EQ now -->
     <string name="said_cpe_switch">스위치가 꺼져 있음</string>
     <string name="said_cpe_noset">아직 설정을 받지 못함</string>
-    <string name="said_eqe_off">EQ Engine 꺼짐</string>
+    <string name="said_eqe_off">사운드 스테이지 꺼짐</string>
     <string name="said_cpe_format">음악 스트림이 아님(Siri, 통화)</string>
     <string name="said_cpe_mic">Siri나 통화 중에는 원음</string>
     <string name="said_cpe_started">다음 곡이나 다시 재생할 때부터 EQ 적용</string>
@@ -122,7 +122,7 @@
     <string name="said_vol_failed">음량을 읽는 중 오류 발생</string>
 
     <!-- NEMESIS's root access -->
-    <string name="said_root_down">EQ Engine이 NEMESIS의 루트 권한을 쓸 수 없거나, 헤드유닛에 EQ Engine 파일이 없습니다. EQ Engine을 다시 설치하거나 NEMESIS를 업데이트한 다음 헤드유닛을 다시 시작하세요.</string>
+    <string name="said_root_down">사운드 스테이지가 NEMESIS의 루트 권한을 쓸 수 없거나, 헤드유닛에 사운드 스테이지 파일이 없습니다. 사운드 스테이지를 다시 설치하거나 NEMESIS를 업데이트한 다음 헤드유닛을 다시 시작하세요.</string>
     <string name="said_root_long">내부 오류: NEMESIS에 보낼 명령이 너무 깁니다(%1$s바이트)</string>
 
     <!-- What went wrong in an action -->
@@ -135,7 +135,7 @@
     <string name="said_restart_soon">Android 오디오가 %1$s초 전에 재시작되었습니다. 차량 오디오가 다시 연결될 수 있도록 %2$s초 기다리세요.</string>
     <string name="said_restart_noserver">Android 오디오 서버를 찾지 못했습니다</string>
     <string name="said_restart_gone">오디오 서버(%1$s)를 중지했지만 %2$s초가 지나도 다시 시작되지 않았습니다</string>
-    <string name="said_conv_tables">EQ Engine 변환기 테이블이 검사를 통과하지 못해 초고품질로 전환하지 않았습니다</string>
+    <string name="said_conv_tables">사운드 스테이지 변환기 테이블이 검사를 통과하지 못해 초고품질로 전환하지 않았습니다</string>
     <string name="said_on_state">부팅 단계 상태: %1$s</string>
     <string name="said_off_left">오버레이를 제거하지 못했으며 다음 시동 때 사라집니다</string>
     <string name="said_trace_create">만들지 못했습니다: %1$s</string>

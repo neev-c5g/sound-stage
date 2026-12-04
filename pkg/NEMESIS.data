@@ -1,10 +1,10 @@
 [nemesis]
 version=1.2
-id=eqengine
-name=EQ Engine
+id=neev-soundstage
+name=사운드 스테이지
 favicon=favicon.png
 type=application,service
-package-version=0.8.5
+package-version=1.0.3
 short-desc="EQ for Android Auto and CarPlay, 48 kHz output"
 detailed-desc="10-band EQ or 20-band parametric EQ, live view, preamp, clip guard, presets, loudness and seat delay for Android Auto, CarPlay and Bluetooth audio. 48 kHz output for Android Auto. Loaded in memory at each start. Restart the head unit after installing."
 os="any"
@@ -17,9 +17,9 @@ postuninstall=scripts/postun.sh
 
 [app.0]
 kind=apk
-path=app/EQEngine.apk
-package=com.eqengine.app
-component=com.eqengine.app/com.eqengine.app.MainActivity
+path=app/NeevSoundstage.apk
+package=kr.neev.soundstage
+component=kr.neev.soundstage/kr.neev.soundstage.MainActivity
 
 [service.0]
 name=boot

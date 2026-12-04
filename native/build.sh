@@ -1,22 +1,22 @@
 #!/bin/sh
-# Builds libeqengine.so for the Gen5W head unit: 32-bit ARM, Android 4.4 (API 19), NDK r25c.
+# Builds libneevsoundstage.so for the Gen5W head unit: 32-bit ARM, Android 4.4 (API 19), NDK r25c.
 # Plain C, no C++ runtime; links only libc, libdl and liblog, which mediaserver already has.
 # Linker flags match the NDK build systems for API < 30 (--no-rosegment: NDK issues 1196, 1589).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 NDK=${NDK:-$HOME/ndk/android-ndk-r25c}
-BIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
+BIN=$NDK/toolchains/llvm/prebuilt/${EQE_NDK_HOST:-linux-x86_64}/bin
 OUT=$HERE/out
 mkdir -p "$OUT"
 "$BIN/armv7a-linux-androideabi19-clang" \
     -std=c11 -O2 -Wall -Wextra -Werror \
     -fPIC -fvisibility=hidden -fno-stack-protector -fno-exceptions \
     -march=armv7-a -mfloat-abi=softfp -mfpu=vfpv3-d16 -mthumb \
-    -shared -o "$OUT/libeqengine.so" "$HERE/eqengine.c" \
-    -Wl,-soname,libeqengine.so -Wl,--hash-style=both -Wl,-z,noexecstack -Wl,-z,relro \
+    -shared -o "$OUT/libneevsoundstage.so" "$HERE/neevsoundstage.c" \
+    -Wl,-soname,libneevsoundstage.so -Wl,--hash-style=both -Wl,-z,noexecstack -Wl,-z,relro \
     -Wl,--no-undefined -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--fatal-warnings -llog -lm
-"$BIN/llvm-strip" --strip-unneeded "$OUT/libeqengine.so"
-echo "built $OUT/libeqengine.so"
+"$BIN/llvm-strip" --strip-unneeded "$OUT/libneevsoundstage.so"
+echo "built $OUT/libneevsoundstage.so"
 # Read-only ALSA mixer lister for the Lab's audio trace (a position-independent executable).
 "$BIN/armv7a-linux-androideabi19-clang" \
     -std=c11 -O2 -Wall -Wextra -Werror -fPIE -pie \

@@ -61,10 +61,10 @@
 #include <unistd.h>
 
 #ifndef DRV_ORIG
-#define DRV_ORIG "/data/eqengine/lib/hal/eqe_hal_orig.so"
+#define DRV_ORIG "/data/neev-soundstage/lib/hal/eqe_hal_orig.so"
 #endif
 #ifndef DRV_DIR
-#define DRV_DIR "/data/eqengine/drv"
+#define DRV_DIR "/data/neev-soundstage/drv"
 #endif
 #ifndef DRV_ASOUND
 #define DRV_ASOUND "/proc/asound"

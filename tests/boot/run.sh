@@ -12,10 +12,10 @@ pass=0; fail=0
 ok() { if eval "$2"; then pass=$((pass+1)); echo "  ok   $1"; else fail=$((fail+1)); echo "  FAIL $1"; fi; }
 
 setup() {
-    rm -rf $T; mkdir -p $T/root/system/etc $T/root/vendor/etc $T/root/data/eqengine/lib $T/root/data/eqengine/conf $T/proc/sys/kernel/random $T/stubs
+    rm -rf $T; mkdir -p $T/root/system/etc $T/root/vendor/etc $T/root/data/neev-soundstage/lib $T/root/data/neev-soundstage/conf $T/proc/sys/kernel/random $T/stubs
     cp $ORIG $T/root/system/etc/audio_effects.conf
-    cp $OURS $T/root/data/eqengine/conf/audio_effects.conf
-    echo lib > $T/root/data/eqengine/lib/libeqengine.so
+    cp $OURS $T/root/data/neev-soundstage/conf/audio_effects.conf
+    echo lib > $T/root/data/neev-soundstage/lib/libneevsoundstage.so
     echo "100.25 50.00" > $T/proc/uptime
     echo "${1:-bootid-1}" > $T/proc/sys/kernel/random/boot_id
     echo "/dev/block/system /system ext4 ro 0 0" > $T/proc/mounts
@@ -30,7 +30,7 @@ S
 #!/bin/sh
 # mount -o bind SRC DST
 [ "$1" = "-o" ] && [ "$2" = "bind" ] || exit 1
-e=/tmp/eqeboot/root/data/eqengine/state/events.log; n=0; [ -f $e ] && n=$(wc -l < $e | tr -d " ")
+e=/tmp/eqeboot/root/data/neev-soundstage/state/events.log; n=0; [ -f $e ] && n=$(wc -l < $e | tr -d " ")
 echo "mount after $n event lines" >> /tmp/eqeboot/mount.log
 # (after 0.7.8) as the kernel: symlinks on the target are followed (a NEMESIS LivePatch farm's), and
 # the mount is listed at the file it landed on
@@ -49,7 +49,7 @@ S
 echo "USER     PID   PPID  VSIZE  RSS     WCHAN    PC         NAME"
 echo "root      1     0     1000   500   ffffffff 00000000 S /init"
 p=$(cat /tmp/eqeboot/mspid); [ -d /tmp/eqeboot/proc/$p ] && echo "media     $p   1     33148  9784  ffffffff b6ea0870 S /system/bin/mediaserver"
-[ -f /tmp/eqeboot/app_running ] && echo "u0_a85    2100  160   512000 40000 ffffffff b6ea0870 S com.eqengine.app"
+[ -f /tmp/eqeboot/app_running ] && echo "u0_a85    2100  160   512000 40000 ffffffff b6ea0870 S kr.neev.soundstage"
 exit 0
 S
     cat > $T/stubs/sleep <<'S'
@@ -95,7 +95,7 @@ done
 [ -n "$f" ] && [ ! -f /tmp/eqeboot/noconv ] && echo "11-18 16:00:00.000 D/AudioResampler(  $(cat /tmp/eqeboot/mspid)): forcing AudioResampler quality to 3" >> "$f"
 # a dump (-d, no file): what system_server logs when it dies
 # (after 0.7.6) the crash log's mode while the system log is written into it
-[ -z "$f" ] && [ -f /tmp/eqeboot/root/data/eqengine/state/crash.log ] && stat -c %a /tmp/eqeboot/root/data/eqengine/state/crash.log > /tmp/eqeboot/crash_mode
+[ -z "$f" ] && [ -f /tmp/eqeboot/root/data/neev-soundstage/state/crash.log ] && stat -c %a /tmp/eqeboot/root/data/neev-soundstage/state/crash.log > /tmp/eqeboot/crash_mode
 [ -z "$f" ] && case " $(cat /tmp/eqeboot/logcat.log | tail -n1) " in *" -d "*) echo "11-18 16:00:17.000  654  700 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main" ;; esac
 exit 0
 S
@@ -110,12 +110,12 @@ S
 #!/bin/sh
 mkdir -p /tmp/eqeboot/proc/$$; echo "keeper $$" >> /tmp/eqeboot/keeper.log
 # (its command line as the car's has it: sh, act.sh, keep, with NULs between)
-printf 'sh\000/data/eqengine/bin/act.sh\000keep\000' > /tmp/eqeboot/proc/$$/cmdline
+printf 'sh\000/data/neev-soundstage/bin/act.sh\000keep\000' > /tmp/eqeboot/proc/$$/cmdline
 S
     # act.sh cpwboot (the CarPlay watch at the car start): notes when it ran
     cat > $T/stubs/cpwboot <<'S'
 #!/bin/sh
-n=0; [ -f /tmp/eqeboot/root/data/eqengine/state/events.log ] && n=$(wc -l < /tmp/eqeboot/root/data/eqengine/state/events.log)
+n=0; [ -f /tmp/eqeboot/root/data/neev-soundstage/state/events.log ] && n=$(wc -l < /tmp/eqeboot/root/data/neev-soundstage/state/events.log)
 echo "cpwboot after $n event lines" >> /tmp/eqeboot/cpwboot.log
 echo "EQE_CPW_NOTE a note for the app only"
 echo "EQE_CPW laid over the CarPlay app's JNI library at the car start (uptime 3)"
@@ -130,20 +130,20 @@ runboot() {  # runs until the script exits or ~$1 simulated seconds pass
     i=0; while kill -0 $BP 2>/dev/null && [ $i -lt $(( ${1:-300} * 4 )) ]; do /bin/sleep 0.05; i=$((i+1)); done
     kill $BP 2>/dev/null; wait $BP 2>/dev/null
 }
-st() { sed -n "s/^$1=//p" $T/root/data/eqengine/state/status; }
+st() { sed -n "s/^$1=//p" $T/root/data/neev-soundstage/state/status; }
 tm() { md5sum < $T/root/system/etc/audio_effects.conf | cut -c1-32; }
-ORIGMD5=4d98c1b38bd1d9eaf929d9b616c0d118; OURSMD5=69613834029b0e891c927e5843077c0d
+ORIGMD5=4d98c1b38bd1d9eaf929d9b616c0d118; OURSMD5=57d7e2d7b44a98eb0ecf0948a0490d09
 
 echo "== 1. normal start: applies, confirms good, then turned off by the app"
 setup bootA
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
-[ $u -ge 200 ] && echo "turned off in the app" > /tmp/eqeboot/root/data/eqengine/state/disabled
+[ $u -ge 200 ] && echo "turned off in the app" > /tmp/eqeboot/root/data/neev-soundstage/state/disabled
 H
 runboot 400
 ok "overlay was applied (event)" "grep -q 'overlay applied' $T/out.txt"
 ok "confirmed good" "grep -q 'confirmed good' $T/out.txt"
-ok "lastboot ends 'off' after turn-off" "grep -q 'bootA off' $T/root/data/eqengine/state/lastboot"
+ok "lastboot ends 'off' after turn-off" "grep -q 'bootA off' $T/root/data/neev-soundstage/state/lastboot"
 ok "state off, overlay removed" "[ \"\$(st state)\" = off ] && [ \"\$(st overlay)\" = 0 ]"
 ok "stock list back" "[ \"\$(tm)\" = $ORIGMD5 ] && ! grep -q audio_effects $T/proc/mounts"
 
@@ -154,26 +154,26 @@ ok "state off, no mount" "[ \"\$(st state)\" = off ] && ! grep -q audio_effects 
 
 echo "== 3. two strikes: two starts ended before 'good'"
 setup bootC
-mkdir -p $T/root/data/eqengine/state; echo "bootOLD applied" > $T/root/data/eqengine/state/lastboot; echo 1 > $T/root/data/eqengine/state/strikes
+mkdir -p $T/root/data/neev-soundstage/state; echo "bootOLD applied" > $T/root/data/neev-soundstage/state/lastboot; echo 1 > $T/root/data/neev-soundstage/state/strikes
 runboot 50
-ok "turned itself off" "[ \"\$(st state)\" = off ] && [ -f $T/root/data/eqengine/state/disabled ]"
+ok "turned itself off" "[ \"\$(st state)\" = off ] && [ -f $T/root/data/neev-soundstage/state/disabled ]"
 ok "never mounted" "[ \"\$(tm)\" = $ORIGMD5 ] && ! grep -q audio_effects $T/proc/mounts"
 echo "   one strike only:"
 setup bootD
-mkdir -p $T/root/data/eqengine/state; echo "bootOLD applied" > $T/root/data/eqengine/state/lastboot
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 300 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+mkdir -p $T/root/data/neev-soundstage/state; echo "bootOLD applied" > $T/root/data/neev-soundstage/state/lastboot
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 300 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "one strike still applies" "grep -q 'overlay applied' $T/out.txt && grep -q 'strike 1' $T/out.txt"
-ok "good resets strikes" "[ \"\$(cat $T/root/data/eqengine/state/strikes)\" = 0 ]"
+ok "good resets strikes" "[ \"\$(cat $T/root/data/neev-soundstage/state/strikes)\" = 0 ]"
 
 echo "== 4. stock list differs (firmware changed): refused"
 setup bootE; echo "# changed" >> $T/root/system/etc/audio_effects.conf
 runboot 50
 ok "refused, nothing mounted" "[ \"\$(st state)\" = refused ] && ! grep -q audio_effects $T/proc/mounts"
-ok "not counted as a strike next time" "grep -q 'bootE refused' $T/root/data/eqengine/state/lastboot"
+ok "not counted as a strike next time" "grep -q 'bootE refused' $T/root/data/neev-soundstage/state/lastboot"
 
 echo "== 5. damaged copy: refused"
-setup bootF; echo "x" >> $T/root/data/eqengine/conf/audio_effects.conf
+setup bootF; echo "x" >> $T/root/data/neev-soundstage/conf/audio_effects.conf
 runboot 50
 ok "refused" "[ \"\$(st state)\" = refused ] && ! grep -q audio_effects $T/proc/mounts"
 
@@ -193,18 +193,18 @@ fi
 H
 runboot 400
 ok "detected crashes" "grep -q 'restarted unexpectedly (2' $T/out.txt"
-ok "state crashed, disabled, overlay removed" "[ \"\$(st state)\" = crashed ] && [ -f $T/root/data/eqengine/state/disabled ] && [ \"\$(tm)\" = $ORIGMD5 ]"
-ok "lastboot crashed" "grep -q 'bootH crashed' $T/root/data/eqengine/state/lastboot"
+ok "state crashed, disabled, overlay removed" "[ \"\$(st state)\" = crashed ] && [ -f $T/root/data/neev-soundstage/state/disabled ] && [ \"\$(tm)\" = $ORIGMD5 ]"
+ok "lastboot crashed" "grep -q 'bootH crashed' $T/root/data/neev-soundstage/state/lastboot"
 
 echo "== 8. restart requested by the app is not a crash"
 setup bootI
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 if [ $u -ge 120 ] && [ ! -f /tmp/eqeboot/done8 ]; then
-  echo $u > /tmp/eqeboot/root/data/eqengine/state/expected_restart
+  echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/expected_restart
   p=$(cat /tmp/eqeboot/mspid); rm -rf /tmp/eqeboot/proc/$p; p=$((p + 1)); mkdir -p /tmp/eqeboot/proc/$p; echo $p > /tmp/eqeboot/mspid; touch /tmp/eqeboot/done8
 fi
-[ $u -ge 300 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled
+[ $u -ge 300 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled
 H
 runboot 400
 ok "logged as requested" "grep -q 'restarted on request' $T/out.txt"
@@ -215,7 +215,7 @@ setup bootJ
 echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 130 ] && touch /tmp/eqeboot/stop' > $T/hook
 ( cd /; EQE_TEST_ROOT=$T/root EQE_PROC=$T/proc EQE_KEEP_CMD=$T/stubs/keeper PATH=$T/stubs:/usr/bin:/bin exec $SH $BOOT > $T/out1.txt 2>&1 ) & P1=$!
 while [ ! -f $T/stop ]; do /bin/sleep 0.05; done; kill $P1; wait $P1 2>/dev/null
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 200 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 200 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "second run saw the overlay already in place" "grep -q 'already in place' $T/out.txt"
 ok "exactly one mount was made, and it was removed" "[ \$(grep -c 'overlay applied' $T/out1.txt) = 1 ] && [ \"\$(tm)\" = $ORIGMD5 ] && [ ! -s $T/stack ]"
@@ -239,18 +239,18 @@ setup bootJF
 echo "another package's effects list" > $T/foreign.conf
 $T/stubs/mount -o bind $T/foreign.conf $T/root/system/etc/audio_effects.conf
 runboot 60
-ok "refused, saying so; the other file stays laid over, nothing of EQ Engine's mounted" "[ \"\$(st state)\" = refused ] && grep -q \"another package's file is laid over Android's effects list\" $T/root/data/eqengine/state/status && grep -qx \"another package's effects list\" $T/root/system/etc/audio_effects.conf && [ \$(grep -c 'mount after' $T/mount.log) = 1 ]"
+ok "refused, saying so; the other file stays laid over, nothing of EQ Engine's mounted" "[ \"\$(st state)\" = refused ] && grep -q \"another package's file is laid over Android's effects list\" $T/root/data/neev-soundstage/state/status && grep -qx \"another package's effects list\" $T/root/system/etc/audio_effects.conf && [ \$(grep -c 'mount after' $T/mount.log) = 1 ]"
 
 
 echo "== 10. converter: high quality by default, recorded; Android default when set to 0"
 setup bootK
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "set to 3 after the overlay" "grep -q 'af.resampler.quality=3' $T/setprop.log && grep -q 'high quality requested' $T/out.txt"
-ok "confirmation capture started" "grep -q 'AudioResampler:D' $T/logcat.log && grep -q 'quality to 3' $T/root/data/eqengine/state/resampler.log"
+ok "confirmation capture started" "grep -q 'AudioResampler:D' $T/logcat.log && grep -q 'quality to 3' $T/root/data/neev-soundstage/state/resampler.log"
 ok "turning off puts it back to 0" "[ \"\$(tail -n1 $T/setprop.log)\" = af.resampler.quality=0 ] && [ \"\$(st converter)\" = 0 ]"
-setup bootL; mkdir -p $T/root/data/eqengine/settings; echo 0 > $T/root/data/eqengine/settings/resampler
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+setup bootL; mkdir -p $T/root/data/neev-soundstage/settings; echo 0 > $T/root/data/neev-soundstage/settings/resampler
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "an old settings file asking for 0 is ignored: still high quality" "grep -q 'af.resampler.quality=3' $T/setprop.log && grep -q 'AudioResampler:D' $T/logcat.log"
 setup bootM; echo "# changed" >> $T/root/system/etc/audio_effects.conf
@@ -262,12 +262,12 @@ setup bootN; touch $T/app_running
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 [ $u -ge 150 ] && echo 1 > /tmp/eqeboot/props/sys.boot_completed
-[ $u -ge 260 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled
+[ $u -ge 260 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled
 H
 runboot 400
-ok "started exactly once" "[ \$(grep -c 'startservice -n com.eqengine.app/.EqService' $T/am.log) = 1 ]"
-ok "not before boot completed" "grep -q 'Android has started; starting the EQ service: Starting service' $T/out.txt && [ \$(sed -n 's/^\([0-9]*\) Android has started.*/\1/p' $T/root/data/eqengine/state/events.log) -ge 150 ]"
-setup bootO; mkdir -p $T/root/data/eqengine/state; echo x > $T/root/data/eqengine/state/disabled
+ok "started exactly once" "[ \$(grep -c 'startservice -n kr.neev.soundstage/.EqService' $T/am.log) = 1 ]"
+ok "not before boot completed" "grep -q 'Android has started; starting the EQ service: Starting service' $T/out.txt && [ \$(sed -n 's/^\([0-9]*\) Android has started.*/\1/p' $T/root/data/neev-soundstage/state/events.log) -ge 150 ]"
+setup bootO; mkdir -p $T/root/data/neev-soundstage/state; echo x > $T/root/data/neev-soundstage/state/disabled
 echo 1 > $T/props/sys.boot_completed
 runboot 50
 ok "turned off: service not started" "[ ! -f $T/am.log ]"
@@ -285,10 +285,10 @@ runboot 400
 ok "crashed and converter reset" "[ \"\$(st state)\" = crashed ] && [ \"\$(tail -n1 $T/setprop.log)\" = af.resampler.quality=0 ]"
 
 echo "== 13. state files are not writable by other users"
-setup bootQ; mkdir -p $T/root/data/eqengine/state; echo 0 > $T/root/data/eqengine/state/strikes; chmod 666 $T/root/data/eqengine/state/strikes
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 120 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+setup bootQ; mkdir -p $T/root/data/neev-soundstage/state; echo 0 > $T/root/data/neev-soundstage/state/strikes; chmod 666 $T/root/data/neev-soundstage/state/strikes
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 120 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
-ok "strikes and events.log are 644" "[ \"\$(stat -c %a $T/root/data/eqengine/state/strikes)\" = 644 ] && [ \"\$(stat -c %a $T/root/data/eqengine/state/events.log)\" = 644 ]"
+ok "strikes and events.log are 644" "[ \"\$(stat -c %a $T/root/data/neev-soundstage/state/strikes)\" = 644 ] && [ \"\$(stat -c %a $T/root/data/neev-soundstage/state/events.log)\" = 644 ]"
 
 
 echo "== 14. watchdog: the EQ service is started again if the app's process is gone"
@@ -297,16 +297,16 @@ cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 [ $u -ge 110 ] && echo 1 > /tmp/eqeboot/props/sys.boot_completed
 [ $u -ge 200 ] && rm -f /tmp/eqeboot/app_running
-[ $u -ge 420 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled
+[ $u -ge 420 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled
 H
 runboot 600
-ok "not restarted while the app ran" "[ \$(sed -n 's/^\\([0-9]*\\) the EQ service was not running.*/\\1/p' $T/root/data/eqengine/state/events.log | head -n1) -ge 200 ]"
+ok "not restarted while the app ran" "[ \$(sed -n 's/^\\([0-9]*\\) the EQ service was not running.*/\\1/p' $T/root/data/neev-soundstage/state/events.log | head -n1) -ge 200 ]"
 ok "restarted after the app's process went away" "grep -q 'the EQ service was not running; starting it again' $T/out.txt && [ \$(grep -c 'startservice' $T/am.log) -ge 2 ]"
 setup bootS; touch $T/app_running
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 [ $u -ge 110 ] && echo 1 > /tmp/eqeboot/props/sys.boot_completed
-[ $u -ge 420 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled
+[ $u -ge 420 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled
 H
 runboot 600
 ok "app running all along: started once only" "[ \$(grep -c 'startservice' $T/am.log) = 1 ]"
@@ -314,33 +314,33 @@ ok "app running all along: started once only" "[ \$(grep -c 'startservice' $T/am
 echo "== 15. a new start clears the previous start's converter lines and restart bookkeeping"
 setup bootid-7
 rm -f $T/hook
-mkdir -p $T/root/data/eqengine/state
-echo "11-18 19:28:01.120 D/AudioResampler(  167): forcing AudioResampler quality to 0" > $T/root/data/eqengine/state/resampler_now.log
-echo 700 > $T/root/data/eqengine/state/last_restart
-echo bootid-6 > $T/root/data/eqengine/state/runboot
+mkdir -p $T/root/data/neev-soundstage/state
+echo "11-18 19:28:01.120 D/AudioResampler(  167): forcing AudioResampler quality to 0" > $T/root/data/neev-soundstage/state/resampler_now.log
+echo 700 > $T/root/data/neev-soundstage/state/last_restart
+echo bootid-6 > $T/root/data/neev-soundstage/state/runboot
 runboot 40
-ok "new start: old converter lines and restart time removed" "[ ! -f $T/root/data/eqengine/state/resampler_now.log ] && [ ! -f $T/root/data/eqengine/state/last_restart ] && [ \"\$(cat $T/root/data/eqengine/state/runboot)\" = bootid-7 ]"
-echo "x" > $T/root/data/eqengine/state/resampler_now.log
-echo 120 > $T/root/data/eqengine/state/last_restart
+ok "new start: old converter lines and restart time removed" "[ ! -f $T/root/data/neev-soundstage/state/resampler_now.log ] && [ ! -f $T/root/data/neev-soundstage/state/last_restart ] && [ \"\$(cat $T/root/data/neev-soundstage/state/runboot)\" = bootid-7 ]"
+echo "x" > $T/root/data/neev-soundstage/state/resampler_now.log
+echo 120 > $T/root/data/neev-soundstage/state/last_restart
 runboot 40
-ok "a second run in the same start keeps them" "[ -f $T/root/data/eqengine/state/resampler_now.log ] && [ -f $T/root/data/eqengine/state/last_restart ]"
+ok "a second run in the same start keeps them" "[ -f $T/root/data/neev-soundstage/state/resampler_now.log ] && [ -f $T/root/data/neev-soundstage/state/last_restart ]"
 
 echo "== 16. very high quality: switched on, tables check out, loaded right away by the probe"
 vhqsetup() {  # $1 = setting (empty = no file); $2 = good | bad (tables checksum); $3 = map (the audio server has the tables mapped) | nomap
-    mkdir -p $T/root/data/eqengine/settings
-    echo tables > $T/root/data/eqengine/lib/libaudio-resampler.so
-    md5sum < $T/root/data/eqengine/lib/libaudio-resampler.so | cut -c1-32 > $T/root/data/eqengine/conf/libaudio-resampler.md5
-    [ "$2" = bad ] && echo "changed" >> $T/root/data/eqengine/lib/libaudio-resampler.so
-    [ -n "$1" ] && echo $1 > $T/root/data/eqengine/settings/vhq
+    mkdir -p $T/root/data/neev-soundstage/settings
+    echo tables > $T/root/data/neev-soundstage/lib/libaudio-resampler.so
+    md5sum < $T/root/data/neev-soundstage/lib/libaudio-resampler.so | cut -c1-32 > $T/root/data/neev-soundstage/conf/libaudio-resampler.md5
+    [ "$2" = bad ] && echo "changed" >> $T/root/data/neev-soundstage/lib/libaudio-resampler.so
+    [ -n "$1" ] && echo $1 > $T/root/data/neev-soundstage/settings/vhq
     if [ "$3" = map ]; then
-        echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/eqengine/lib/libeqengine.so" > $T/proc/$(cat $T/mspid)/maps
-        echo "b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/eqengine/lib/libaudio-resampler.so" >> $T/proc/$(cat $T/mspid)/maps
+        echo "b6c00000-b6c06000 r-xp 00000000 b3:19 4243   /data/neev-soundstage/lib/libneevsoundstage.so" > $T/proc/$(cat $T/mspid)/maps
+        echo "b6a00000-b6a2a000 r-xp 00000000 b3:19 4242   /data/neev-soundstage/lib/libaudio-resampler.so" >> $T/proc/$(cat $T/mspid)/maps
     fi
     return 0
 }
-VS=$T/root/data/eqengine/state; VSET=$T/root/data/eqengine/settings
+VS=$T/root/data/neev-soundstage/state; VSET=$T/root/data/neev-soundstage/settings
 setup bootV1; vhqsetup 1 good map
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "asks for very high quality (4)" "grep -q 'af.resampler.quality=4' $T/setprop.log && ! grep -q 'af.resampler.quality=3' $T/setprop.log && grep -q 'very high quality requested' $T/out.txt"
 ok "after 'confirmed good' it checks the tables are in the audio server" "grep -q 'tables are loaded in the audio server (167)' $T/out.txt"
@@ -358,12 +358,12 @@ echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 140 ] && touch /
 while [ ! -f $T/stop ]; do /bin/sleep 0.05; done; kill $P1; wait $P1 2>/dev/null
 ok "a marker kept from the last start is rewritten in place, never removed (same file)" "[ -f $VS/vhq_load ] && [ \$(stat -c %i $VS/vhq_load) = $ino0 ]"
 setup bootV1d; vhqsetup 1 good nomap
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "tables not in the audio server at 'confirmed good': says so" "grep -q 'tables are not loaded in the audio server (167)' $T/out.txt"
 setup bootV1e; vhqsetup 1 good nomap
 echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /system/lib/libaudioflinger.so" > $T/proc/167/maps
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && echo x > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 400
 ok "the audio server read its effects list before the overlay (0.6.3's middle car start): says EQ Engine is not active, restart audio (parked)" "grep -q 'confirmed good' $T/out.txt && grep -q \"EQ Engine's filter is not loaded in the audio server (167): it read its effects list before the overlay. Restart Android audio once (parked)\" $T/out.txt && ! grep -q 'tables are' $T/out.txt"
 
@@ -406,7 +406,7 @@ echo "== 20. very high quality chosen later in the app (marker and 4 for the nex
 setup bootV5; vhqsetup 0 good map
 crashhook 140
 cat >> $T/hook <<'H'
-[ $u -ge 120 ] && [ ! -f /tmp/eqeboot/armed ] && { echo 4 > /tmp/eqeboot/root/data/eqengine/settings/converter; echo 1 > /tmp/eqeboot/root/data/eqengine/state/vhq_load; echo 4 > /tmp/eqeboot/props/af.resampler.quality; touch /tmp/eqeboot/armed; }
+[ $u -ge 120 ] && [ ! -f /tmp/eqeboot/armed ] && { echo 4 > /tmp/eqeboot/root/data/neev-soundstage/settings/converter; echo 1 > /tmp/eqeboot/root/data/neev-soundstage/state/vhq_load; echo 4 > /tmp/eqeboot/props/af.resampler.quality; touch /tmp/eqeboot/armed; }
 H
 rununtilstop
 ok "chosen later, then a crash: converter 3, marker gone" "[ \"\$(cat $VSET/converter)\" = 3 ] && [ ! -f $VS/vhq_load ]"
@@ -426,16 +426,16 @@ setup bootCP1; vhqsetup "" good nomap
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 if [ $u -ge 150 ] && [ ! -f /tmp/eqeboot/done_r ]; then
-  [ -f /tmp/eqeboot/root/data/eqengine/state/resampler.pid ] && touch /tmp/eqeboot/cap_still_on
+  [ -f /tmp/eqeboot/root/data/neev-soundstage/state/resampler.pid ] && touch /tmp/eqeboot/cap_still_on
   # (the new capture makes a new file, root only as logcat makes it)
-  cp /tmp/eqeboot/root/data/eqengine/state/resampler.log /tmp/eqeboot/first_cap.log
-  rm -f /tmp/eqeboot/root/data/eqengine/state/resampler.log
-  echo $u > /tmp/eqeboot/root/data/eqengine/state/expected_restart
+  cp /tmp/eqeboot/root/data/neev-soundstage/state/resampler.log /tmp/eqeboot/first_cap.log
+  rm -f /tmp/eqeboot/root/data/neev-soundstage/state/resampler.log
+  echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/expected_restart
   rm -rf /tmp/eqeboot/proc/167; mkdir -p /tmp/eqeboot/proc/168; echo 168 > /tmp/eqeboot/mspid; touch /tmp/eqeboot/done_r
 fi
 # before the main loop's once-a-minute chmod (about 60 s after "confirmed good" at 145): only
 # cap_check can have made the new capture's file readable for the app by then
-[ -f /tmp/eqeboot/done_r ] && [ $u -lt 200 ] && [ "$(stat -c %a /tmp/eqeboot/root/data/eqengine/state/resampler.log 2>/dev/null)" = 644 ] && touch /tmp/eqeboot/r644_early
+[ -f /tmp/eqeboot/done_r ] && [ $u -lt 200 ] && [ "$(stat -c %a /tmp/eqeboot/root/data/neev-soundstage/state/resampler.log 2>/dev/null)" = 644 ] && touch /tmp/eqeboot/r644_early
 [ $u -ge 240 ] && touch /tmp/eqeboot/stop
 H
 rununtilstop
@@ -463,15 +463,15 @@ ok "two restarts more than 60 s apart do not turn EQ Engine off" "[ ! -f $VS/dis
 echo "== 23. a Lab test on when the audio server crashes: the test is removed, nothing else counts"
 setup bootW2; vhqsetup 1 good map
 mkdir -p $T/root/system/lib/hw; echo "hyundai driver" > $T/root/system/lib/hw/audio.primary.tcc803x.so
-mkdir -p $T/root/data/eqengine/lib
-cat > $T/root/data/eqengine/lib/eqe_drvwatch.so <<'X'
+mkdir -p $T/root/data/neev-soundstage/lib
+cat > $T/root/data/neev-soundstage/lib/eqe_drvwatch.so <<'X'
 watch layer
 X
 STOPAT=300 crashhook 150 160
 cat >> $T/hook <<'H'
 if [ $u -ge 140 ] && [ ! -f /tmp/eqeboot/labon ]; then
-  mount -o bind /tmp/eqeboot/root/data/eqengine/lib/eqe_drvwatch.so /tmp/eqeboot/root/system/lib/hw/audio.primary.tcc803x.so
-  echo " watch" > /tmp/eqeboot/root/data/eqengine/state/lab_active; touch /tmp/eqeboot/labon
+  mount -o bind /tmp/eqeboot/root/data/neev-soundstage/lib/eqe_drvwatch.so /tmp/eqeboot/root/system/lib/hw/audio.primary.tcc803x.so
+  echo " watch" > /tmp/eqeboot/root/data/neev-soundstage/state/lab_active; touch /tmp/eqeboot/labon
 fi
 H
 rununtilstop
@@ -481,12 +481,12 @@ ok "two crashes 10 s apart during the test: no step-down, EQ Engine stays on" "[
 
 echo "== 23c. (after 0.7.6) another package's file over the audio driver is never taken for the driver watch"
 setup bootW5
-mkdir -p $T/root/system/lib/hw $T/root/data/eqengine/lib
+mkdir -p $T/root/system/lib/hw $T/root/data/neev-soundstage/lib
 echo "factory driver" > $T/root/system/lib/hw/audio.primary.tcc803x.so
-echo "watch layer" > $T/root/data/eqengine/lib/eqe_drvwatch.so
+echo "watch layer" > $T/root/data/neev-soundstage/lib/eqe_drvwatch.so
 echo "another package's driver" > $T/foreign.so
 $T/stubs/mount -o bind $T/foreign.so $T/root/system/lib/hw/audio.primary.tcc803x.so
-echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 150 ] && echo "turned off in the app" > /tmp/eqeboot/root/data/eqengine/state/disabled' > $T/hook
+echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 150 ] && echo "turned off in the app" > /tmp/eqeboot/root/data/neev-soundstage/state/disabled' > $T/hook
 runboot 300
 ok "turned off: EQ Engine's overlay removed, the other package's driver file left laid over, state off (not an error)" "[ \"\$(st state)\" = off ] && [ \"\$(tm)\" = $ORIGMD5 ] && grep -qx \"another package's driver\" $T/root/system/lib/hw/audio.primary.tcc803x.so && grep -q ' $T/root/system/lib/hw/audio.primary.tcc803x.so ' $T/proc/mounts"
 
@@ -494,7 +494,7 @@ echo "== 23b. a crash just after act.sh ended a failed Lab test: put down to the
 setup bootW4; vhqsetup 1 good map
 STOPAT=260 crashhook 150
 cat >> $T/hook <<'H'
-[ $u -ge 148 ] && [ ! -f /tmp/eqeboot/ended ] && { echo $u > /tmp/eqeboot/root/data/eqengine/state/lab_ended; touch /tmp/eqeboot/ended; }
+[ $u -ge 148 ] && [ ! -f /tmp/eqeboot/ended ] && { echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/lab_ended; touch /tmp/eqeboot/ended; }
 H
 rununtilstop
 ok "no step-down, not counted" "[ ! -f $VSET/converter ] && [ -f $VS/vhq_load ] && grep -q 'during a Lab test' $T/out.txt && ! grep -q 'unexpectedly (1' $T/out.txt"
@@ -525,7 +525,7 @@ echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /system/lib/libaudioflinger.so"
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 if [ $u -ge 120 ] && [ ! -f /tmp/eqeboot/done_r ]; then
-  echo $u > /tmp/eqeboot/root/data/eqengine/state/expected_restart
+  echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/expected_restart
   rm -rf /tmp/eqeboot/proc/167; mkdir -p /tmp/eqeboot/proc/168; echo 168 > /tmp/eqeboot/mspid; touch /tmp/eqeboot/done_r
   echo "b6b00000-b6b20000 r-xp 00000000 b3:19 99   /system/lib/libaudioflinger.so" > /tmp/eqeboot/proc/168/maps
 fi
@@ -557,7 +557,7 @@ echo "== 27. an audio server crash right after a 48 kHz switch: 48 kHz output tu
 setup bootK3; vhqsetup 1 good map
 STOPAT=260 crashhook 150
 cat >> $T/hook <<'H'
-[ $u -ge 146 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/eqengine/state/rate48_sent; touch /tmp/eqeboot/sent; }
+[ $u -ge 146 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/rate48_sent; touch /tmp/eqeboot/sent; }
 H
 rununtilstop
 ok "48 kHz output turned off in the settings, with the reason for the app" "[ \"\$(cat $VSET/rate48)\" = 0 ] && grep -q 'right after a switch to 48 kHz' $VS/rate48_cut && grep -q 'right after a 48 kHz switch' $T/out.txt"
@@ -565,7 +565,7 @@ ok "no converter step-down, not counted as an unexpected restart" "[ ! -f $VSET/
 setup bootK4; vhqsetup 1 good map
 STOPAT=260 crashhook 180
 cat >> $T/hook <<'H'
-[ $u -ge 146 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/eqengine/state/rate48_sent; touch /tmp/eqeboot/sent; }
+[ $u -ge 146 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/rate48_sent; touch /tmp/eqeboot/sent; }
 H
 rununtilstop
 ok "a crash 30 s after a switch counts as usual (stepped down, 48 kHz left on)" "[ \"\$(cat $VSET/converter)\" = 3 ] && grep -q 'unexpectedly (1' $T/out.txt && [ ! -f $VSET/rate48 ]"
@@ -573,7 +573,7 @@ echo "   after 0.7.6: a crash put down to the switch gives no Lab grace, and del
 setup bootK6; vhqsetup 1 good map
 STOPAT=220 crashhook 120
 cat >> $T/hook <<'H'
-[ $u -ge 118 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/eqengine/state/rate48_sent; touch /tmp/eqeboot/sent; }
+[ $u -ge 118 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/rate48_sent; touch /tmp/eqeboot/sent; }
 H
 rununtilstop
 G=$(sed -n 's/^\([0-9]*\) confirmed good.*/\1/p' $VS/events.log | head -n1)
@@ -581,7 +581,7 @@ ok "put down to the switch, then confirmed good only 45 s after that restart (at
 setup bootK7; vhqsetup 1 good map
 STOPAT=220 crashhook 120 140
 cat >> $T/hook <<'H'
-[ $u -ge 118 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/eqengine/state/rate48_sent; touch /tmp/eqeboot/sent; }
+[ $u -ge 118 ] && [ ! -f /tmp/eqeboot/sent ] && { echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/rate48_sent; touch /tmp/eqeboot/sent; }
 H
 rununtilstop
 ok "a second crash 20 s later is counted (stepped down), not excused as a Lab test" "grep -q 'right after a 48 kHz switch' $T/out.txt && grep -q 'unexpectedly (1' $T/out.txt && ! grep -q 'during a Lab test' $T/out.txt && [ \"\$(cat $VSET/converter)\" = 3 ] && ! grep -q 'confirmed good' $T/out.txt"
@@ -618,7 +618,7 @@ setup bootT3
 printf 'b6c00000-b6c10000 r-xp 00000000 b3:19 98   /system/lib/soundfx/libbundlewrapper.so\n' > $T/proc/167/maps
 # it was loading EQ Engine's list at that moment: EQ Engine's filter is there a second later
 cat > $T/hook <<'H'
-echo "b6d00000-b6d10000 r-xp 00000000 b3:19 97   /data/eqengine/lib/libeqengine.so" >> /tmp/eqeboot/proc/167/maps
+echo "b6d00000-b6d10000 r-xp 00000000 b3:19 97   /data/neev-soundstage/lib/libneevsoundstage.so" >> /tmp/eqeboot/proc/167/maps
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 160 ] && touch /tmp/eqeboot/stop
 H
 rununtilstop
@@ -635,7 +635,7 @@ printf 'b6c00000-b6c10000 r-xp 00000000 b3:19 98   /system/lib/soundfx/libbundle
 cat > $T/hook <<'H'
 read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}
 if [ $u -ge 120 ] && [ ! -f /tmp/eqeboot/restarted ]; then
-    touch /tmp/eqeboot/restarted; echo $u > /tmp/eqeboot/root/data/eqengine/state/expected_restart
+    touch /tmp/eqeboot/restarted; echo $u > /tmp/eqeboot/root/data/neev-soundstage/state/expected_restart
     rm -rf /tmp/eqeboot/proc/167; mkdir -p /tmp/eqeboot/proc/168; echo 168 > /tmp/eqeboot/mspid
 fi
 [ $u -ge 140 ] && touch /tmp/eqeboot/stop
@@ -656,13 +656,13 @@ setup bootT8
 # the audio server loads EQ Engine's list while this step does its housekeeping (its first chmod)
 cat > $T/stubs/chmod <<'S'
 #!/bin/sh
-grep -q libeqengine /tmp/eqeboot/proc/167/maps 2>/dev/null || echo "b6d00000-b6d10000 r-xp 00000000 b3:19 97   /data/eqengine/lib/libeqengine.so" >> /tmp/eqeboot/proc/167/maps
+grep -q libneevsoundstage /tmp/eqeboot/proc/167/maps 2>/dev/null || echo "b6d00000-b6d10000 r-xp 00000000 b3:19 97   /data/neev-soundstage/lib/libneevsoundstage.so" >> /tmp/eqeboot/proc/167/maps
 exec /bin/chmod "$@"
 S
 chmod +x $T/stubs/chmod
 echo 'read u r < /tmp/eqeboot/proc/uptime; u=${u%%.*}; [ $u -ge 120 ] && touch /tmp/eqeboot/stop' > $T/hook
 rununtilstop
-ok "the audio server is looked at right after the mount, before the housekeeping (0.6.10)" "grep -qx 'loaded_at_overlay=none' $VS/boot_timing && grep -qx 'result=in_time' $VS/boot_timing && grep -q 'libeqengine' $T/proc/167/maps"
+ok "the audio server is looked at right after the mount, before the housekeeping (0.6.10)" "grep -qx 'loaded_at_overlay=none' $VS/boot_timing && grep -qx 'result=in_time' $VS/boot_timing && grep -q 'libneevsoundstage' $T/proc/167/maps"
 
 echo "== 30. the CarPlay watch at the car start (0.6.10)"
 setup bootC1; mkdir -p $VS; echo "1 0123456789abcdef0123456789abcdef 1000" > $VS/cpw_want
@@ -734,8 +734,8 @@ setup bootLP2
   # the farm built after the overlay (EQ Engine's mount stays listed, hidden), then the zygote
   echo 'if [ $u -ge 110 ] && [ ! -f $T/farmed ]; then mkdir -p '"$FSTK"'; cp '"$ORIG"' '"$FSTK"'/audio_effects.conf; rm -f $T/root/system/etc/audio_effects.conf; ln -s '"$FSTK"'/audio_effects.conf $T/root/system/etc/audio_effects.conf; echo "/dev/block/system '"$FSTK"' ext4 ro 0 0" >> $T/proc/mounts; echo "tmpfs $T/root/system/etc tmpfs ro 0 0" >> $T/proc/mounts; touch $T/farmed; fi'
   echo 'if [ $u -ge 120 ] && [ ! -d $T/proc/165 ]; then mkdir -p $T/proc/165; echo "165 (zygote) S 1 165 0 0 -1 4194560 100 0 0 0 10 5 0 0 20 0 9 0 292 30000000 2000 4294967295" > $T/proc/165/stat; fi'
-  echo 'if [ $u -ge 160 ] && [ ! -f $T/laid ]; then cp $T/root/data/eqengine/state/events.log $T/events_at60; md5sum < $T/root/system/etc/audio_effects.conf | cut -c1-32 > $T/md5_at60; cp $T/proc/mounts $T/mounts_at60; touch $T/laid; fi'
-  echo '[ $u -ge 170 ] && echo "turned off in the app" > $T/root/data/eqengine/state/disabled'; } > $T/hook
+  echo 'if [ $u -ge 160 ] && [ ! -f $T/laid ]; then cp $T/root/data/neev-soundstage/state/events.log $T/events_at60; md5sum < $T/root/system/etc/audio_effects.conf | cut -c1-32 > $T/md5_at60; cp $T/proc/mounts $T/mounts_at60; touch $T/laid; fi'
+  echo '[ $u -ge 170 ] && echo "turned off in the app" > $T/root/data/neev-soundstage/state/disabled'; } > $T/hook
 runboot 200
 ok "the farm built after the overlay: laid again where the farm shows the list once the zygote runs" "grep -q 'effects list overlay laid again at $FSTK/audio_effects.conf' $T/events_at60 && [ \"\$(cat $T/md5_at60)\" = $OURSMD5 ] && grep -q \" $FSTK/audio_effects.conf \" $T/mounts_at60 && grep -q 'confirmed good' $T/events_at60"
 ok "... turned off: the overlay taken off the file the farm shows, the factory list back there" "[ \"\$(st state)\" = off ] && [ \"\$(tm)\" = $ORIGMD5 ] && ! grep -q \" $FSTK/audio_effects.conf \" $T/proc/mounts"

@@ -23,13 +23,13 @@
          not connected; the ones marked (message) pop up too. ==== -->
     <!-- nothing tried yet -->
     <string name="said_engine_notstarted">not started</string>
-    <!-- EQ Engine's service ended; %1$s is one of the two below or "EQ Engine is off" -->
+    <!-- NEEV Soundstage's service ended; %1$s is one of the two below or "NEEV Soundstage is off" -->
     <string name="said_engine_stopped">stopped (%1$s)</string>
-    <!-- inside the one above: Android ended EQ Engine's service -->
+    <!-- inside the one above: Android ended NEEV Soundstage's service -->
     <string name="said_engine_destroyed">service destroyed</string>
-    <!-- EQ Engine is turned off (%1$s: "off", "crashed", "refused" or "error", below) -->
-    <string name="said_engine_off">EQ Engine is off (%1$s)</string>
-    <!-- EQ Engine's start-up script has not finished; %1$s is its state ("starting", "no status yet") -->
+    <!-- NEEV Soundstage is turned off (%1$s: "off", "crashed", "refused" or "error", below) -->
+    <string name="said_engine_off">NEEV Soundstage is off (%1$s)</string>
+    <!-- NEEV Soundstage's start-up script has not finished; %1$s is its state ("starting", "no status yet") -->
     <string name="said_engine_waiting">waiting for the boot step (%1$s)</string>
     <!-- inside the one above -->
     <string name="said_engine_nostatus">no status yet</string>
@@ -38,22 +38,22 @@
     <!-- AudioEffect is the name of a part of Android; keep it -->
     <string name="said_engine_noapi">this Android has no usable AudioEffect API</string>
     <!-- (message) Settings is the page's name (rail_settings) -->
-    <string name="said_engine_notlisted">Android doesn\'t list the EQ Engine filter: restart Android audio once (Settings, parked)</string>
+    <string name="said_engine_notlisted">Android doesn\'t list the NEEV Soundstage filter: restart Android audio once (Settings, parked)</string>
     <!-- (message) %1$s is Android's own English error text -->
     <string name="said_engine_failed">attaching failed: %1$s</string>
     <!-- an old version's filter; Settings is the page's name (rail_settings) -->
-    <string name="said_engine_old">an earlier EQ Engine filter is still loaded: restart the car (or Android audio in Settings, parked)</string>
+    <string name="said_engine_old">an earlier NEEV Soundstage filter is still loaded: restart the car (or Android audio in Settings, parked)</string>
     <!-- (message) %1$s is a version number -->
     <string name="said_engine_version">unexpected filter version %1$s</string>
     <string name="said_engine_on">EQ attached to all music</string>
     <!-- %1$s and %2$s are error numbers -->
     <string name="said_engine_on_rc">EQ attached, but enable returned %1$s, settings %2$s</string>
 
-    <!-- ==== EQ Engine's start-up script's state (boot.sh, act.sh "on"): one word, in the big line of the Status tile
+    <!-- ==== NEEV Soundstage's start-up script's state (boot.sh, act.sh "on"): one word, in the big line of the Status tile
          "Boot Step" (280 dp, 21 sp bold, one line, "Applied, confirmed" at the longest) and inside other texts. ==== -->
     <!-- the script still works -->
     <string name="said_state_starting">starting</string>
-    <!-- EQ Engine's list of effects is in place: all is well -->
+    <!-- NEEV Soundstage's list of effects is in place: all is well -->
     <string name="said_state_applied">applied</string>
     <!-- the script found something it does not know and changed nothing -->
     <string name="said_state_refused">refused</string>
@@ -65,35 +65,35 @@
     <!-- no state at all -->
     <string name="said_state_none">none</string>
 
-    <!-- ==== Why EQ Engine is not in place (boot.sh, "reason"): Status tile "Boot Step" (two lines, the rest is cut off:
+    <!-- ==== Why NEEV Soundstage is not in place (boot.sh, "reason"): Status tile "Boot Step" (two lines, the rest is cut off:
          the important words first). ==== -->
     <!-- %1$s: one of the reasons below -->
-    <string name="said_boot_off">turned off (%1$s). Turn it back on in the EQ Engine app.</string>
-    <string name="said_boot_twostarts">two starts in a row ended before EQ Engine was confirmed good. Turn it back on in the app.</string>
+    <string name="said_boot_off">turned off (%1$s). Turn it back on in the NEEV Soundstage app.</string>
+    <string name="said_boot_twostarts">two starts in a row ended before NEEV Soundstage was confirmed good. Turn it back on in the app.</string>
     <!-- %1$s is a path -->
     <string name="said_boot_vendor">this unit has %1$s, which Android reads instead; not applying</string>
-    <string name="said_boot_foreign">another package\'s file is laid over Android\'s effects list: EQ Engine does not apply itself while it is there, and leaves it alone</string>
+    <string name="said_boot_foreign">another package\'s file is laid over Android\'s effects list: NEEV Soundstage does not apply itself while it is there, and leaves it alone</string>
     <!-- %1$s is a path -->
     <string name="said_boot_nofilter">the filter library is missing (%1$s)</string>
     <!-- %1$s is a path -->
-    <string name="said_boot_nolist">EQ Engine\'s effects list is missing (%1$s)</string>
+    <string name="said_boot_nolist">NEEV Soundstage\'s effects list is missing (%1$s)</string>
     <!-- %1$s is a checksum -->
     <string name="said_boot_otherlist">Android\'s effects list is not the one this package was built for (md5 %1$s); not applying</string>
     <!-- %1$s is a checksum -->
-    <string name="said_boot_damaged">EQ Engine\'s copy of the effects list is damaged (md5 %1$s); not applying</string>
+    <string name="said_boot_damaged">NEEV Soundstage\'s copy of the effects list is damaged (md5 %1$s); not applying</string>
     <string name="said_boot_nomount">the in-memory overlay could not be mounted</string>
     <string name="said_boot_badmount">the overlay did not check out after mounting; removed it</string>
     <!-- %1$s: one of the reasons below -->
     <string name="said_boot_removed">turned off (%1$s); overlay removed</string>
     <!-- %1$s: one of the reasons below -->
     <string name="said_boot_left">turned off (%1$s), but the overlay could not be removed; it goes away at the next start</string>
-    <string name="said_boot_restarting">Android\'s audio server kept restarting; EQ Engine removed itself and is off until you turn it back on</string>
+    <string name="said_boot_restarting">Android\'s audio server kept restarting; NEEV Soundstage removed itself and is off until you turn it back on</string>
     <!-- inside the ones above: the user turned it off -->
     <string name="said_why_app">turned off in the app</string>
-    <!-- inside the ones above: the rescue stick (a USB stick that turns EQ Engine off) did it -->
+    <!-- inside the ones above: the rescue stick (a USB stick that turns NEEV Soundstage off) did it -->
     <string name="said_why_rescue">rescue stick</string>
     <!-- inside the ones above -->
-    <string name="said_why_twostarts">two starts in a row ended before EQ Engine was confirmed good</string>
+    <string name="said_why_twostarts">two starts in a row ended before NEEV Soundstage was confirmed good</string>
     <!-- inside the ones above -->
     <string name="said_why_restarting">Android\'s audio server kept restarting</string>
 
@@ -102,7 +102,7 @@
     <!-- "Stepped down to ...: ..." -->
     <string name="said_cut_restart">the audio server restarted unexpectedly</string>
     <!-- "Very high quality is not available this start (...)" -->
-    <string name="said_cut_tables">EQ Engine\'s converter tables failed their check</string>
+    <string name="said_cut_tables">NEEV Soundstage\'s converter tables failed their check</string>
     <!-- "Turned off: ..." -->
     <string name="said_cut_rate48">the audio server restarted right after a switch to 48 kHz</string>
 
@@ -115,7 +115,7 @@
     <string name="said_out_again">The tracks could not be held for the switch; trying again</string>
     <!-- %1$s is a link's name (pcm2p), %2$s and %3$s numbers -->
     <string name="said_out_putting">Link %1$s runs at %2$s frames/s at %3$s Hz: putting 44.1 kHz back</string>
-    <string name="said_out_nofilter">48 kHz not used: EQ Engine\'s filter is not loaded in this audio server. Restart Android audio once (parked)</string>
+    <string name="said_out_nofilter">48 kHz not used: NEEV Soundstage\'s filter is not loaded in this audio server. Restart Android audio once (parked)</string>
     <string name="said_out_nohold">48 kHz not used: the tracks could not be held for the switch (see the logs)</string>
     <string name="said_out_nohold44">44.1 kHz not put back: the tracks could not be held (see the logs); 48 kHz until the next audio restart</string>
     <!-- music plays too fast or too slow; %1$s and %2$s are numbers -->
@@ -156,10 +156,10 @@
 
     <!-- ==== Why EQ on CarPlay is off (act.sh: the refusals of cpwatch 1, state/cpw_failed): in a question ("EQ on CarPlay
          turned itself off"), in a message after "EQ on CarPlay could not be turned on: ", and in the Diagnostics line.
-         "It" is EQ on CarPlay. The "CarPlay watch" is EQ Engine's part inside the factory CarPlay app. ==== -->
+         "It" is EQ on CarPlay. The "CarPlay watch" is NEEV Soundstage's part inside the factory CarPlay app. ==== -->
     <string name="said_cpw_twice">the CarPlay app started again twice within 2 minutes with it</string>
     <string name="said_cpw_noload">it could not load the factory CarPlay library</string>
-    <string name="said_cpw_files">its files failed their check (installing EQ Engine again fixes that)</string>
+    <string name="said_cpw_files">its files failed their check (installing NEEV Soundstage again fixes that)</string>
     <string name="said_cpw_nolay">it could not be laid over the CarPlay app\'s library</string>
     <!-- %1$s: another of these texts -->
     <string name="said_cpw_noprep">it could not be prepared: %1$s</string>
@@ -175,7 +175,7 @@
     <!-- %1$s is a technical English text -->
     <string name="said_cpw_nocheck">the CarPlay watch did not pass its check before use (%1$s)</string>
     <string name="said_cpw_nofile">the CarPlay watch is not installed or failed its check</string>
-    <!-- eqe_lab is the name of a program of EQ Engine's; keep it -->
+    <!-- eqe_lab is the name of a program of NEEV Soundstage's; keep it -->
     <string name="said_cpw_nolab">eqe_lab is not installed</string>
 
     <!-- ==== The same, as the script keeps it for the Diagnostics line (act.sh: the note in state/cpwatch, shown only when
@@ -206,7 +206,7 @@
     <string name="said_cpe_switch">switched off here</string>
     <string name="said_cpe_noset">no settings sent yet</string>
     <!-- also the 48 kHz keeper's note and inside "stopped (...)" -->
-    <string name="said_eqe_off">EQ Engine is off</string>
+    <string name="said_eqe_off">NEEV Soundstage is off</string>
     <string name="said_cpe_format">not the music stream (Siri, a call)</string>
     <!-- "dry": the plain sound, without the EQ -->
     <string name="said_cpe_mic">dry during Siri or a call</string>
@@ -220,8 +220,8 @@
     <string name="said_vol_classpath">the factory audio service\'s interface is not in Android\'s class path</string>
     <string name="said_vol_failed">reading the volume failed</string>
 
-    <!-- ==== NEMESIS's root access (Root.java): messages. NEMESIS is the name of the mod EQ Engine is installed with. ==== -->
-    <string name="said_root_down">EQ Engine could not reach NEMESIS\'s root access, or its own files on the unit are missing. Install EQ Engine again (or update NEMESIS), then restart the head unit.</string>
+    <!-- ==== NEMESIS's root access (Root.java): messages. NEMESIS is the name of the mod NEEV Soundstage is installed with. ==== -->
+    <string name="said_root_down">NEEV Soundstage could not reach NEMESIS\'s root access, or its own files on the unit are missing. Install NEEV Soundstage again (or update NEMESIS), then restart the head unit.</string>
     <!-- %1$s is a number -->
     <string name="said_root_long">internal error: command too long for NEMESIS (%1$s bytes)</string>
 
@@ -244,10 +244,10 @@
     <!-- %1$s is a process number, %2$s seconds -->
     <string name="said_restart_gone">the audio server (%1$s) was stopped but has not come back after %2$s s</string>
     <!-- choosing the converter "Very high" -->
-    <string name="said_conv_tables">EQ Engine\'s converter tables failed their check; not switching to very high quality</string>
-    <!-- turning EQ Engine on; %1$s: one of the states above ("refused", "off" ...) -->
+    <string name="said_conv_tables">NEEV Soundstage\'s converter tables failed their check; not switching to very high quality</string>
+    <!-- turning NEEV Soundstage on; %1$s: one of the states above ("refused", "off" ...) -->
     <string name="said_on_state">boot step state: %1$s</string>
-    <!-- turning EQ Engine off -->
+    <!-- turning NEEV Soundstage off -->
     <string name="said_off_left">the overlay could not be removed; it goes away at the next start</string>
     <!-- Record an audio trace; %1$s is a path -->
     <string name="said_trace_create">cannot create %1$s</string>

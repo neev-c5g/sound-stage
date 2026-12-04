@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# EQ Engine preuninstall (root). Turns the boot step off, removes the in-memory overlay and puts
+# NEEV Soundstage preuninstall (root). Turns the boot step off, removes the in-memory overlay and puts
 # Android's audio converter setting back to its default now. NEMESIS then removes the app (which
-# ends its EQ service) and the boot step; postuninstall deletes /data/eqengine.
+# ends its EQ service) and the boot step; postuninstall deletes /data/neev-soundstage.
 # A restart afterwards gives a completely stock audio setup. Always exits 0.
 
 # Tests (tests/install/run.sh) point the paths at a simulated unit; on the car R is empty.
@@ -11,10 +11,10 @@ if [ -n "$R" ]; then
     PROC=$R/proc
     kill() { "$R/stubs/kill" "$@"; }
 fi
-D=$R/data/eqengine
+D=$R/data/neev-soundstage
 TARGET=$R/system/etc/audio_effects.conf
-# An update (after 0.7.6): NEMESIS has the new EQ Engine unpacked in its staging folder (its
-# NEMESIS.data says id=eqengine; pkg.c cmd_install), and the nemesis command running this is not an
+# An update (after 0.7.6): NEMESIS has the new NEEV Soundstage unpacked in its staging folder (its
+# NEMESIS.data says id=neev-soundstage; pkg.c cmd_install), and the nemesis command running this is not an
 # uninstall, so a stage left by an interrupted install cannot turn an uninstall into an update
 # (HMG-API's preuninstall tells the two apart the same way).
 is_update() {
@@ -27,11 +27,11 @@ is_update() {
     case "$_cl" in
         *uninstall*) return 1 ;;
     esac
-    for _nd in $R/data/local/tmp/nemesis/stage/eqengine/NEMESIS.data $R/data/local/tmp/nemesis/stage/eqengine/*/NEMESIS.data; do
+    for _nd in $R/data/local/tmp/nemesis/stage/neev-soundstage/NEMESIS.data $R/data/local/tmp/nemesis/stage/neev-soundstage/*/NEMESIS.data; do
         [ -f "$_nd" ] || continue
         while IFS= read -r _nl || [ -n "$_nl" ]; do
             case "$_nl" in
-                id=eqengine|id=eqengine?) return 0 ;;
+                id=neev-soundstage|id=neev-soundstage?) return 0 ;;
             esac
         done < "$_nd"
     done
@@ -51,7 +51,7 @@ stop_keeper() {
 UPD=""
 is_update && UPD=1
 if [ -n "$UPD" ]; then
-    # During an update the keeper is stopped before EQ Engine is marked off, so it does not put the
+    # During an update the keeper is stopped before NEEV Soundstage is marked off, so it does not put the
     # main output back to 44.1 kHz (the new version's keeper carries on at the rate it has), and
     # only once no track hold of its is in progress: a rate change in flight finishes first (15 s
     # at most).
@@ -92,7 +92,7 @@ mt_has() {
 }
 
 # (after 0.7.8) NEMESIS 1.17's LivePatch can lay a "farm" over a folder (a tmpfs of symlinks to a
-# view of the stock folder); EQ Engine's mounts are then on the file a symlink points to. real_path
+# view of the stock folder); NEEV Soundstage's mounts are then on the file a symlink points to. real_path
 # <path>: the path with every symlink on the way followed, into RP (as in act.sh).
 real_path() {
     RP=""
@@ -130,7 +130,7 @@ real_path() {
     [ -n "$RP" ] || RP=/
 }
 
-# 0 = the file at $1 is now EQ Engine's own $2, byte for byte (0.7.6: EQ Engine unmounts only its
+# 0 = the file at $1 is now NEEV Soundstage's own $2, byte for byte (0.7.6: NEEV Soundstage unmounts only its
 # own mounts, never another package's at the same path)
 ours() {
     [ -f "$2" ] || return 1
@@ -145,7 +145,7 @@ while mounted_at $TP && ours $TP $D/conf/audio_effects.conf && [ $i -lt 5 ]; do
     i=$((i + 1))
     mounted_at $TP && sleep 1
 done
-# The other bind mounts, while the file there is EQ Engine's own (never another package's mount on
+# The other bind mounts, while the file there is NEEV Soundstage's own (never another package's mount on
 # the same path; 0.7.6, and after 0.7.6 for the driver watch too): EQ on CarPlay's layer over the
 # CarPlay app's JNI library (a CarPlay app that runs it keeps it until it next starts; with the
 # app's files gone it passes the music through untouched), and the Lab driver watch. (0.6.0's
@@ -159,14 +159,14 @@ for t in /system/lib/hw/audio.primary.tcc803x.so:eqe_drvwatch.so /system/lib/lib
     while [ $i -lt 5 ] && mounted_at $t && ours $t $f; do
         umount $t
         # busy while a process has the file loaded: detach it (that process keeps what it has
-        # until the car restarts), and only while EQ Engine's file is still the one on top
+        # until the car restarts), and only while NEEV Soundstage's file is still the one on top
         mounted_at $t && ours $t $f && [ -x $D/bin/eqe_lab ] && $D/bin/eqe_lab umount $t > /dev/null 2>&1
         i=$((i + 1))
     done
 done
 # (0.8.0) EQ on CarPlay's layer may be laid over in the zygote's mount namespace instead (act.sh
 # cpw_ns: the CarPlay library reached through a NEMESIS LivePatch farm, the zygote in another mount
-# namespace): taken off there too, while the file there is EQ Engine's own. Left there, the CarPlay
+# namespace): taken off there too, while the file there is NEEV Soundstage's own. Left there, the CarPlay
 # app's next start in this car start would load a layer whose files are gone.
 zygote_pid() {
     for _zf in $PROC/[0-9]*/stat; do

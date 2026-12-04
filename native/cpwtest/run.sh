@@ -16,7 +16,7 @@ gcc $CF $SAN -shared -o $O/lib/libtinyalsa_other.so $HERE/fake_tinyalsa.c
 gcc $CF $SAN -shared $NOW -I$HERE/.. -o $O/lib/libCarPlayAudio.so $HERE/fake_cpaudio.c -L$O/lib -ltinyalsa -lm
 gcc $CF $SAN -shared $NOW -DNEEDS_AUDIO -Wl,--no-as-needed -o $O/lib/libCarPlayAndroid.car.so $HERE/fake_cpandroid.c -L$O/lib -lCarPlayAudio
 gcc $CF $SAN -shared -o $O/bad/libCarPlayAndroid.noaudio.so $HERE/fake_cpandroid.c
-# the watch includes the filter (eqengine.c), so the host stand-in for <android/log.h> (tests/) is needed;
+# the watch includes the filter (neevsoundstage.c), so the host stand-in for <android/log.h> (tests/) is needed;
 # the EQ's control file and "EQ Engine off" file are under $O (none of them there for w1 .. w3)
 W="-shared -fvisibility=hidden -DCPW_WINDOW_MS=300 -DCPW_TICK_MS=100 -DCPE_TICK_MS=20 -I$HERE/../../tests"
 gcc $CF $SAN $W -DCPW_DIR="\"$O/notes\"" -DCPS_COPY="\"$O/lib/libCarPlayAndroid.car.so\"" \

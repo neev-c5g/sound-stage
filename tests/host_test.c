@@ -1,9 +1,9 @@
-/* Host tests for eqengine.c (0.6.6), driven the way AudioFlinger 4.4 drives an insert effect.
+/* Host tests for neevsoundstage.c (0.6.6), driven the way AudioFlinger 4.4 drives an insert effect.
  * The source is included directly so internal functions (design, response) can be checked. */
 /* the very high quality loader: a marker file and the PC build of the library (see vhq/host/run.sh) */
 #define VHQ_MARK "/tmp/eqe_host_vhq_load"
 #define VHQ_LIB "/tmp/vhqhost_40_9/o2/libaudio-resampler.so"
-#include "../native/eqengine.c"
+#include "../native/neevsoundstage.c"
 #include "ref_process_073.inc"
 
 #include <stdio.h>
