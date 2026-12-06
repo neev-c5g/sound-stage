@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="width_unknown">sin confirmar</string>
+    <string name="width_unsupported">no compatible</string>
+    <string name="width_max">hasta %1$s%%</string>
+    <string name="width_paths">Límite de envío: Android %1$s · CarPlay %2$s. La reproducción debe confirmarse.</string>
+    <string name="width_guard">Con un filtro compatible por encima de 150%%: −%1$s dB automáticos además del preamplificador; limitador forzado. El volumen puede subir al volver a 150%% o menos.</string>
+</resources>

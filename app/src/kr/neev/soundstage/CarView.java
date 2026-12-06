@@ -178,7 +178,8 @@ final class CarView extends View {
 
         // the stereo width: a dimension line across the windshield with its value above
         int col = width == 100 ? Ui.ON_SURFACE_VAR : GREEN;
-        float ys = top + 0.235f * H, hs = TW * W * width / 100f, tk = 7 * d;
+        float maxSpan = Math.max(1f, Math.min(w / 2f - 8 * d, TW * W * 3f));
+        float ys = top + 0.235f * H, hs = maxSpan * width / 300f, tk = 7 * d;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2 * d);
         p.setColor(col);
@@ -298,8 +299,9 @@ final class CarView extends View {
             if (widthDrag) {
                 // relative to where the finger went down, so a tap changes nothing: moving away from the
                 // centre line widens, toward it narrows (grabbing an end of the line moves that end)
-                float span = downWidth / 100f * TW * W + Math.abs(e.getX() - cx) - Math.abs(downX - cx);
-                int v = Math.round(span / (TW * W) * 100f / EqSettings.WIDTH_STEP) * EqSettings.WIDTH_STEP;
+                float maxSpan = Math.max(1f, Math.min(getWidth() / 2f - 8 * d(), TW * W * 3f));
+                float span = downWidth / 300f * maxSpan + Math.abs(e.getX() - cx) - Math.abs(downX - cx);
+                int v = Math.round(span / maxSpan * 300f / EqSettings.WIDTH_STEP) * EqSettings.WIDTH_STEP;
                 v = Math.max(EqSettings.WIDTH_MIN, Math.min(EqSettings.WIDTH_MAX, v));
                 if (v != width || done) {
                     widthNow(v);

@@ -590,6 +590,11 @@ status_tile_levels	ed47f09811	453d0d2df5	874a290539	e0281ece61
 status_tile_output	4bed336194	2df41b9a3a	fbd00e76b7	13058e583d
 status_tile_processing	e63451d3cf	0987ff79cd	225d35b749	61b70d750d
 status_title	bae7d5be70	2926977ba7	d3b28a2adb	87cf2a843e
+width_guard	176f2920e4	d44b8b3b5a	61c49835dc	4e30bef45f
+width_max	831767217b	3cbb064a4a	ddf6f1817e	18ad3f79b0
+width_paths	c4bb2b439b	8d19a25f31	21af8ce007	d1a6571425
+width_unknown	8a1d05b1c9	46a79618eb	92c13a0ef0	5abada781d
+width_unsupported	15438cc098	393474fcb1	0d01bf4b18	7a786c31b3
 xp_band_of	84ea480a38	b8cb146af4	38b75536cc	e7511cee36
 xp_empty	27239b92a7	5df6c30619	39ca13ecee	ea557e7906
 xp_frequency	89836a870e	c0015fb89e	bafbfba73a	57f1dd05b5

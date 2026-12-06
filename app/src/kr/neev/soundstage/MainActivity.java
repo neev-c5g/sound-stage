@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.4";
+    static final String VERSION = "1.0.5";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -138,7 +138,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private final TextView[] typeChips = new TextView[4];
     private WSlider widthSlider;
     // 0.7.8: the band's channel (a chip in the title row: L+R, Mid, Side), and the Position page's stereo rows
-    private TextView chChip, stereoValue, monoValue, widthOffChip;
+    private TextView chChip, stereoValue, monoValue, widthOffChip, widthStatus;
     private final TextView[] monoChips = new TextView[EqSettings.MONO_CHOICES.length];
     // the Loudness page
     private MSwitch swLoud;
@@ -434,6 +434,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             panel.setResponse(resp);
         }
         if (page == NavRail.LOUDNESS) updateLiftReadout();
+        if (page == NavRail.POSITION && s.width > 150) updatePositionViews();
         if (page != NavRail.EQ) return;
         long now = SystemClock.uptimeMillis();
         int[] st = engine.stats();
@@ -1398,6 +1399,12 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         overlay.show(L.s(R.string.msg_stereo_later), Overlay.INFO);
     }
 
+    private String widthPathLimit(int version) {
+        if (version <= 0) return L.s(R.string.width_unknown);
+        if (!Engine.msLib(version)) return L.s(R.string.width_unsupported);
+        return L.s(R.string.width_max, String.valueOf(Engine.widthLimit(version)));
+    }
+
     private void updatePositionViews() {
         for (int i = 0; i < stageButtons.length; i++)
             if (stageButtons[i] != null) Ui.chipSelected(stageButtons[i], s.width == STAGE_WIDTH[i] && s.monoHz == STAGE_BASS[i]);
@@ -1417,6 +1424,17 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             setText(stereoValue, (s.width == 100 ? L.s(R.string.pos_width_off) : L.s(R.string.pos_width_pct, s.width) + "  "
                     + L.s(s.width == 0 ? R.string.pos_width_mono : s.width > 100 ? R.string.pos_width_wider : R.string.pos_width_narrower))
                     + (msLater ? " · " + L.s(R.string.pos_next_start) : ""));
+            if (widthStatus != null) {
+                widthStatus.setVisibility(s.width > 150 ? View.VISIBLE : View.GONE);
+                if (s.width > 150) {
+                    int av = engine == null ? 0 : engine.widthVersion();
+                    int[] cp = engine == null ? null : engine.cpLive();
+                    int cv = CarPlayEq.lib(cp);
+                    double attenuation = Math.min(10.0, (s.width - 150) * 0.2);
+                    setText(widthStatus, L.s(R.string.width_paths, widthPathLimit(av), widthPathLimit(cv))
+                        + "\n" + L.s(R.string.width_guard, String.format(Locale.US, "%.0f", attenuation)));
+                }
+            }
             Ui.chipSelected(widthOffChip, s.width == 100);
             setText(monoValue, s.monoHz > 0 ? L.s(R.string.pos_mono_below, s.monoHz) : L.s(R.string.pos_mono_off));
             for (int i = 0; i < monoChips.length; i++) Ui.chipSelected(monoChips[i], s.monoHz == EqSettings.MONO_CHOICES[i]);
@@ -1518,7 +1536,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         setText(liftReadout, t);
         liftReadout.setTextColor(s.liftOn ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
         loudGraph.setValues(s.liftOn, s.bassLift, s.trebleLift, s.lowVol, s.normalVol, vol);
-        // 1.0.4: the headroom the lift takes now (the preamp follows the lift)
+        // 1.0.5: the headroom the lift takes now (the preamp follows the lift)
         int cut = Loudness.preampCut(s);
         setText(loudHeadValue, L.num(Loudness.cutDb(cut)));
         loudHeadValue.setTextColor(cut > 0 ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
@@ -1693,7 +1711,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         hr.setGravity(Gravity.CENTER_VERTICAL);
         hr.setPadding(0, dp(10), 0, 0);
         hr.addView(Ui.text(this, L.s(R.string.loud_headroom), 18, Ui.ON_SURFACE, false), lp(0, WRAP, 1f));
-        // 1.0.4: no choice any more: the preamp follows the lift (the value is the headroom taken now)
+        // 1.0.5: no choice any more: the preamp follows the lift (the value is the headroom taken now)
         loudHeadValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
         hr.addView(loudHeadValue);
         sc.addView(hr);
@@ -4139,6 +4157,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         }), lp(dp(64), dp(46), 0));
         info.addView(wrow);
+        widthStatus = Ui.text(this, "", 14, Ui.ON_SURFACE_VAR, false);
+        widthStatus.setPadding(0, dp(4), 0, dp(8));
+        widthStatus.setLineSpacing(0, 1.1f);
+        info.addView(widthStatus, lp(MATCH, WRAP, 0));
         info.addView(new View(this), lp(MATCH, dp(6), 0));
         info.addView(Ui.divider(this));
         LinearLayout mrow = new FitRow(this);

@@ -71,7 +71,7 @@ final class CarPlayEq {
     /** The settings as the watch takes them (0.8.2: the EQ's bands off and the rest on, from a watch with filter 0x328). */
     private static byte[] param(EqSettings s) {
         int[] v = snapshot();
-        return s.toParam(layout(v), v != null && Engine.restLib(v[L_LIB]));
+        return s.toParam(layout(v), v != null && Engine.restLib(v[L_LIB]), v == null ? 150 : Engine.widthLimit(v[L_LIB]));
     }
 
     /** The settings as they are now (called with every push to Android's filter, and at the start). */

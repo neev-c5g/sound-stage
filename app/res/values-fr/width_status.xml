@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="width_unknown">non confirmé</string>
+    <string name="width_unsupported">non pris en charge</string>
+    <string name="width_max">jusqu’à %1$s%%</string>
+    <string name="width_paths">Limite envoyée : Android %1$s · CarPlay %2$s. La lecture reste à confirmer.</string>
+    <string name="width_guard">Avec un filtre compatible au-dessus de 150%% : −%1$s dB automatiques en plus du préampli ; limiteur forcé. Le volume peut augmenter au retour à 150%% ou moins.</string>
+</resources>

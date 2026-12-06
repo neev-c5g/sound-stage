@@ -229,7 +229,7 @@ int main(void) {
 
     /* ---- parameter checks */
     int32_t ver = 0;
-    CHECK(get_param(h, EQE_PARAM_VERSION, &ver, 4, &got) == 0 && ver == 0x32B);
+    CHECK(get_param(h, EQE_PARAM_VERSION, &ver, 4, &got) == 0 && ver == 0x32C);
     {
         /* very high quality loader: the marker was there at the first call, so the PC build of
            libaudio-resampler.so is loaded and its status is readable */
@@ -420,7 +420,7 @@ int main(void) {
         CHECK(c->clipped > 0);
         int32_t st[EQE_STATS_COUNT];
         CHECK(get_param(h, EQE_PARAM_STATS, st, sizeof(st), &got) == 0 && got == sizeof(st));
-        CHECK(st[0] == 3 && st[1] == 44100 && st[19] == 0x32B && st[6] == 70 && st[16] > 0 && st[23] == 1);
+        CHECK(st[0] == 3 && st[1] == 44100 && st[19] == 0x32C && st[6] == 70 && st[16] > 0 && st[23] == 1);
         AELI.release_effect(h);
     }
 
@@ -1917,10 +1917,170 @@ int main(void) {
             AELI.release_effect(hm);
         }
 
+        /* 300% width: forced guard, 10 dB fixed headroom, including EQ-off/rest mode. */
+        {
+            hm = make(R48, buf, buf, NF, 0);
+            enable(hm, &reply);
+            s = mk(1, 0, 0, NULL);
+            s.width_pct = 150;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 0);
+            double beforeL, beforeR, changedL, changedR;
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &beforeL, &beforeR);
+            s.width_pct = 160;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &changedL, &changedR);
+            CHECK(fabs(beforeL) < 0.15 && fabs(changedL + 2.0) < 0.15);
+            s.width_pct = 150;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 0);
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &beforeL, &beforeR);
+            CHECK(fabs(beforeL) < 0.15);
+            printf("width 150->160->150: mid %.2f -> %.2f -> %.2f dB\n", 0.0, changedL, beforeL);
+            /* Continuity at the safety threshold on a steady in-phase tone. */
+            {
+                audio_buffer_t tbuf = {(size_t)NF, {buf}};
+                int peakSecond = 0, prior = 0, prior2 = 0, count = 0;
+                double phase = 0;
+                for (int k = 0; k < 20; ++k) {
+                    if (k == 6) { s.width_pct = 160; CHECK(apply(hm, s) == 0); }
+                    if (k == 13) { s.width_pct = 150; CHECK(apply(hm, s) == 0); }
+                    for (int j = 0; j < NF; ++j) {
+                        int16_t v = (int16_t)floor(sin(phase) * 3276.7 + .5);
+                        phase += 2.0 * EQE_PI * 1000 / R48;
+                        buf[2*j] = v; buf[2*j+1] = v;
+                    }
+                    (*hm)->process(hm, &tbuf, &tbuf);
+                    for (int j = 0; j < NF; ++j) {
+                        int y = buf[2*j];
+                        if (count > 2 * NF) { int d = abs(y - 2 * prior + prior2); if (d > peakSecond) peakSecond = d; }
+                        prior2 = prior; prior = y; count++;
+                    }
+                }
+                printf("width 150->160->150 continuity: max second diff %d LSB\n", peakSecond);
+                CHECK(peakSecond < 500);
+            }
+            s.width_pct = 300;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
+            double l, r;
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l + 10.0) < 0.15 && fabs(r + 10.0) < 0.15);
+            tone_lr(hm, R48, 1000, 0.1, -0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l + 0.4576) < 0.15 && fabs(r + 0.4576) < 0.15);
+            s.preamp_cdb = -800;
+            CHECK(apply(hm, s) == 0);
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l + 18.0) < 0.2);
+            s.preamp_cdb = 0;
+            s.eq_on = EQE_ON_REST;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
+            tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l + 10.0) < 0.15 && fabs(r + 10.0) < 0.15);
+            /* A loud side-only signal and positive preamp still runs through the forced guard. */
+            s.eq_on = 1;
+            s.preamp_cdb = 600;
+            CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
+            audio_buffer_t intense = {(size_t)NF, {buf}};
+            int largest = 0, pinned = 0, samples = 0;
+            for (int k = 0; k < 40; ++k) {
+                for (int j = 0; j < NF; ++j) {
+                    int16_t value = (int16_t)floor((rnd() * 2.0 - 1.0) * 30000.0);
+                    buf[2*j] = value;
+                    buf[2*j+1] = -value;
+                }
+                (*hm)->process(hm, &intense, &intense);
+                if (k >= 4) for (int j = 0; j < 2*NF; ++j) {
+                    if (abs(buf[j]) > largest) largest = abs(buf[j]);
+                    if (buf[j] == 32767 || buf[j] == -32768) pinned++;
+                    samples++;
+                }
+            }
+            printf("width300 limiter: limited=%u largest=%d pinned=%d/%d\n", ((eqe_ctx *)hm)->limited, largest, pinned, samples);
+            CHECK(((eqe_ctx *)hm)->limited > 0 && pinned * 1000 < samples);
+            s.width_pct = 301;
+            CHECK(apply(hm, s) == -EINVAL);
+            AELI.release_effect(hm);
+            printf("300%% width: forced guard and -10 dB headroom, also with EQ bands off\n");
+        }
+
+        /* Guard remains on while leaving 300% even when the requested guard is off. */
+        for (int rr = 0; rr < 2; ++rr) {
+            int rate = rr ? 48000 : 44100;
+            effect_handle_t hg = make(rate, buf, buf, NF, 0);
+            enable(hg, &reply);
+            s = mk(1, 600, 0, NULL);
+            s.width_pct = 300;
+            CHECK(apply(hg, s) == 0);
+            audio_buffer_t ab = {(size_t)NF, {buf}};
+            for (int k = 0; k < 12; ++k) {
+                for (int j = 0; j < NF; ++j) {
+                    buf[2*j] = 30000; buf[2*j+1] = -30000;
+                }
+                (*hg)->process(hg, &ab, &ab);
+            }
+            eqe_ctx *cg = (eqe_ctx *)hg;
+            CHECK(cg->wide_guard_latch == 1);
+            s.width_pct = 150;
+            CHECK(apply(hg, s) == 0 && cg->set.guard_on == 0 && cg->wide_guard_latch == 1);
+            uint32_t clip_before = cg->clipped;
+            for (int j = 0; j < NF; ++j) { buf[2*j] = 30000; buf[2*j+1] = -30000; }
+            (*hg)->process(hg, &ab, &ab);
+            CHECK(cg->wide_guard_latch == 1 && cg->clipped == clip_before);
+            /* A quiet signal lets gain smoothing, delay history and limiter recover. */
+            for (int k = 0; k < 100; ++k) {
+                memset(buf, 0, 2 * NF * sizeof(*buf));
+                (*hg)->process(hg, &ab, &ab);
+            }
+            CHECK(cg->wide_guard_latch == 0);
+            AELI.release_effect(hg);
+            printf("width300->150 guard latch recovers at %d Hz\n", rate);
+        }
+
+        /* 300% -> full bypass: quantify continuity and level recovery, no car I/O. */
+        for (int rr = 0; rr < 2; ++rr) {
+            int rate = rr ? 48000 : 44100;
+            effect_handle_t hg = make(rate, buf, buf, NF, 0);
+            enable(hg, &reply);
+            s = mk(1, 0, 1, NULL);
+            s.width_pct = 300;
+            CHECK(apply(hg, s) == 0);
+            audio_buffer_t ab = {(size_t)NF, {buf}};
+            double phase = 0.0;
+            int previous = 0, have_previous = 0, max_step = 0, max_output = 0;
+            int before_peak = 0, after_peak = 0;
+            for (int k = 0; k < 24; ++k) {
+                if (k == 8) {
+                    s.eq_on = 0;
+                    s.width_pct = 100;
+                    CHECK(apply(hg, s) == 0);
+                }
+                for (int j = 0; j < NF; ++j) {
+                    int16_t v = (int16_t)floor(sin(phase) * 16383.0 + 0.5);
+                    phase += 2.0 * EQE_PI * 1000 / rate;
+                    buf[2*j] = v;
+                    buf[2*j+1] = v;
+                }
+                CHECK((*hg)->process(hg, &ab, &ab) == 0);
+                for (int j = 0; j < NF; ++j) {
+                    int out = buf[2*j], mag = abs(out);
+                    if (mag > max_output) max_output = mag;
+                    if (have_previous && abs(out - previous) > max_step) max_step = abs(out - previous);
+                    previous = out; have_previous = 1;
+                    if (k >= 5 && k < 8 && mag > before_peak) before_peak = mag;
+                    if (k >= 20 && mag > after_peak) after_peak = mag;
+                }
+            }
+            CHECK(before_peak > 4800 && before_peak < 5600);
+            CHECK(after_peak > 16000 && after_peak < 16500);
+            CHECK(max_output < 16500 && max_step < 3000);
+            printf("width300->full bypass %d Hz: peak=%d max-step=%d before=%d after=%d gain-change=%.2f dB\n",
+                rate, max_output, max_step, before_peak, after_peak,
+                20 * log10((double)after_peak / before_peak));
+            AELI.release_effect(hg);
+        }
+
         /* what layout 4 refuses, and layout 3 still taken (as as recorded) */
         hm = make(R48, buf, buf, NF, 0);
         s = mk(1, 0, 1, NULL);
-        s.width_pct = 151;
+        s.width_pct = 301;
         CHECK(apply(hm, s) == -EINVAL);
         s.width_pct = -1;
         CHECK(apply(hm, s) == -EINVAL);

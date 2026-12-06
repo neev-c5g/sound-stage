@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="width_unknown">unconfirmed</string>
+    <string name="width_unsupported">not supported</string>
+    <string name="width_max">up to %1$s%%</string>
+    <string name="width_paths">Transmission limit: Android %1$s · CarPlay %2$s. This does not confirm playback.</string>
+    <string name="width_guard">On a supported filter above 150%%: automatic −%1$s dB in addition to preamp; clip guard forced on. Volume may rise when returning to 150%% or less.</string>
+</resources>

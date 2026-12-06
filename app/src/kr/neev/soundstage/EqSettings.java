@@ -52,7 +52,7 @@ final class EqSettings {
      */
     static final int CH_LR = 0, CH_MID = 1, CH_SIDE = 2;
     static final String[] CH_NAMES = {"L+R", "Mid", "Side"};
-    static final int WIDTH_MIN = 0, WIDTH_MAX = 150, WIDTH_STEP = 10;
+    static final int WIDTH_MIN = 0, WIDTH_MAX = 300, WIDTH_STEP = 10;
     static final int[] MONO_CHOICES = {0, 80, 120, 150};
 
     boolean eqOn = true;
@@ -301,6 +301,10 @@ final class EqSettings {
      * audio server. The older layouts carry the Easy EQ only.
      */
     byte[] toParam(int layout, boolean restOk) {
+        return toParam(layout, restOk, 150);
+    }
+
+    byte[] toParam(int layout, boolean restOk, int maxWidth) {
         int[] v = new int[layout >= 5 ? 25 + 4 * NX : layout == 4 ? 21 + 4 * NX : layout == 3 ? 19 + 4 * NX : layout == 2 ? 17 : 16];
         v[0] = layout >= 5 ? 5 : layout == 4 ? 4 : layout == 3 ? 3 : layout == 2 ? 2 : 1;
         // 0.8.2: the EQ switch is the bands' and the preamp's; with it off, Loudness and Positional Sound
@@ -328,7 +332,7 @@ final class EqSettings {
             }
         }
         if (layout >= 4) {
-            v[19 + 4 * NX] = clamp(width, WIDTH_MIN, WIDTH_MAX);
+            v[19 + 4 * NX] = clamp(width, WIDTH_MIN, Math.min(maxWidth, WIDTH_MAX));
             v[20 + 4 * NX] = monoHz <= 0 ? 0 : clamp(monoHz, 40, 250);
         }
         if (layout >= 5) {

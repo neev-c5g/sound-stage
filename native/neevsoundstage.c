@@ -65,7 +65,7 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 
-#define EQE_LIB_VERSION 0x0000032B /* 0x32B (0.8.5): the clip guard holds its gain 20 ms after a peak and recovers with a
+#define EQE_LIB_VERSION 0x0000032C /* 0x32B (0.8.5): the clip guard holds its gain 20 ms after a peak and recovers with a
                                          300 ms time constant (was none and 80 ms); settings as 0x32A;
                                       0x32A (0.8.4): a large change of the curve crossfades the old and the new
                                          filters (also the EQ's bands off and on, eq_on 1 <-> 2); the filter turned on or off
@@ -138,7 +138,7 @@ static void vhq_status(int32_t *v);
 #define EQE_CH_LR 0             /* left and right alike (as every band before 0x326) */
 #define EQE_CH_MID 1            /* the mid only ((L + R) / 2: what both sides share) */
 #define EQE_CH_SIDE 2           /* the side only ((L - R) / 2: what differs) */
-#define EQE_WIDTH_MAX 150       /* stereo width, percent: 0 mono, 100 as recorded */
+#define EQE_WIDTH_MAX 300       /* stereo width, percent: 0 mono, 100 as recorded */
 #define EQE_MONO_MIN 40         /* mono bass below this many Hz (0 = off) */
 #define EQE_MONO_MAX 250
 #define EQE_LOUD_LO_MAX 1500    /* 0x327: the loudness lift, 0.01 dB: bass up to +15 dB, treble +12 dB */
@@ -307,6 +307,8 @@ typedef struct eqe_ctx {
     double w, w_tgt, w_step;
     int edge, edge_to;         /* 0x32A: the filter's own fade, up to 0 (the input as it came) .. EDGE_LEN */
     int stopping;              /* turned off by Android: fading out, then off */
+    /* Keep the guard active while leaving extreme width, including delayed samples. */
+    int wide_guard_latch, wide_guard_stable_frames;
     /* clip guard */
     double dl[2][LA];
     /* listening-position delay */
@@ -742,6 +744,13 @@ static void chain_targets(eqe_ctx *c, chain_t *k, int bands) {
     k->band[EQE_LOUD_HI].tgt = k->band[EQE_LOUD_HI].tgt1 = c->set.layout >= 5 && c->set.loud_hi_cdb > 0
         ? shelf(1, c->set.loud_hi_hz, c->set.loud_hi_cdb / 100.0, c->rate) : kIdentity;
     k->pre_tgt = pow(10.0, c->set.preamp_cdb / 2000.0);
+    /* Fade in safety headroom from 150% to 200%, then hold -10 dB. Applies even
+       when the EQ bands are off, and is additional to the user preamp. */
+    if (c->set.width_pct > 150) {
+        double depth = (c->set.width_pct - 150) / 50.0;
+        if (depth > 1.0) depth = 1.0;
+        k->pre_tgt *= pow(10.0, -0.5 * depth);
+    }
     k->bands_on = bands;
     k->set = c->set;
     memcpy(k->gains, c->gains, sizeof(k->gains));
@@ -872,6 +881,10 @@ static int chain_near(const eqe_ctx *c, const chain_t *k, int bands, int map[EQE
  * ramped, a large one (also eq_on 1 <-> 2, the EQ's bands off or on while the rest plays) crossfades; one that comes
  * during a crossfade waits for its end. */
 static void apply_settings(eqe_ctx *c, int jump) {
+    if (c->set.eq_on && c->set.width_pct > 150) {
+        c->wide_guard_latch = 1;
+        c->wide_guard_stable_frames = 0;
+    }
     chain_t *k = &c->chain[c->cx];
     int bands = c->set.eq_on == 1 ? 1 : c->set.eq_on == EQE_ON_REST ? 0 : k->bands_on;
     c->later = 0;
@@ -995,6 +1008,8 @@ static int settings_from(const char *v, uint32_t n, eqe_settings *s) {
         return 0;
     }
     if (!settings_valid(s)) return 0;
+    /* Preserve the limiter at extreme width on every input path, including CarPlay. */
+    if (s->width_pct > 150) s->guard_on = 1;
     for (int j = s->nx; j < EQE_NX; j++) memset(s->x[j], 0, sizeof(s->x[j]));
     return 1;
 }
@@ -1510,7 +1525,8 @@ static void process_frames(eqe_ctx *c, const int16_t *src, int16_t *dst, size_t 
             c->dl[1][w] = mr;
             c->li = rd;
             double pk = fabs(ml) > fabs(mr) ? fabs(ml) : fabs(mr);
-            int over = c->set.guard_on && pk > GUARD_THR;
+            int guard = c->set.guard_on || c->wide_guard_latch;
+            int over = guard && pk > GUARD_THR;
             double gl;
             if (!over && c->gq_n == 0 && c->box_low == 0 && c->g2 == 1.0) {
                 /* idle: nothing to limit now or anywhere in the look-ahead */
@@ -1530,8 +1546,8 @@ static void process_frames(eqe_ctx *c, const int16_t *src, int16_t *dst, size_t 
                 if (gl < 0.99999) c->limited++;
                 if (gl < c->min_gain) c->min_gain = gl;
             }
-            ol = quantise(c, dl * gl, c->set.guard_on);
-            orr = quantise(c, dr * gl, c->set.guard_on);
+            ol = quantise(c, dl * gl, guard);
+            orr = quantise(c, dr * gl, guard);
             /* Back to the bit-exact path once fully off and settled (0x329: and the seat delay gone). */
             if (c->w == 0.0 && c->w_tgt == 0.0 && c->dcur[0] == 0 && c->dcur[1] == 0 && c->gq_n == 0 &&
                 c->g2 >= 0.99999 && c->boxsum >= LA - 1e-9) {
@@ -1555,6 +1571,26 @@ static void process_frames(eqe_ctx *c, const int16_t *src, int16_t *dst, size_t 
         if (sp) {
             sp->ring[sp->pos] = (float)((ol + orr) * (0.5 / 32768.0));
             sp->pos = (sp->pos + 1) & (SPEC_RING - 1);
+        }
+    }
+    /* Only release the forced guard after the new chain has settled and all old
+       seat-delay/look-ahead samples have passed. If the limiter is still active,
+       retain it until its envelope and queue have recovered too. */
+    if (c->wide_guard_latch && c->set.width_pct <= 150) {
+        chain_t *k = &c->chain[c->cx];
+        int settled = !c->processing || (c->cf == 0 && !c->later && k->wd_left == 0 &&
+            fabs(k->pre_cur - k->pre_tgt) < 1e-6 && c->w == c->w_tgt);
+        if (!settled) c->wide_guard_stable_frames = 0;
+        else {
+            int need = DMAX + LA + c->gw;
+            if (frames >= (size_t)need || c->wide_guard_stable_frames >= need - (int)frames)
+                c->wide_guard_stable_frames = need;
+            else c->wide_guard_stable_frames += (int)frames;
+            if ((!c->processing || (c->gq_n == 0 && c->box_low == 0 && c->g2 >= 0.99999)) &&
+                c->wide_guard_stable_frames >= need) {
+                c->wide_guard_latch = 0;
+                c->wide_guard_stable_frames = 0;
+            }
         }
     }
     if (sp) {
