@@ -58,12 +58,13 @@ final class EqPanel extends View implements LiveLayer.Geometry {
 
     // geometry
     private float pad, gap, colW, kw, x1, preW, trackTop, trackBottom, valueY, labelY, sub2Y, thumbH, trackW, preCx;
-    private float textSize;
+    private float textSize, stepH;
     // the texts in the shown language, and the size each is drawn at
     private final String sPreamp, sAuto, sPeak, sShelf;
     private float preSize, autoSize, endSize;
     // touch
     private int activeCol = -1;
+    private int stepCol = -1, stepDirection;
     private int chipCol = -1;
     private long lastDownAt;
     private int lastDownCol = -1;
@@ -133,6 +134,11 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         sub2Y = h - pad * 0.6f;
         labelY = sub2Y - pSub.getTextSize() * 1.3f - textSize;
         trackBottom = labelY - textSize * 0.35f;
+        // Reserve one touch target above and below the bands. The preamp keeps its existing
+        // slider and Auto chip; +/- acts only on the ten EQ bands.
+        stepH = Math.min(32 * d, Math.max(18 * d, (trackBottom - trackTop) * 0.16f));
+        trackTop += stepH;
+        trackBottom -= stepH;
         thumbH = Math.max(22 * d, (trackBottom - trackTop) * 0.07f);
         trackW = Math.max(9 * d, kw * 0.13f);
         pCurve.setStrokeWidth(Math.max(3f, 2.5f * d));
@@ -298,6 +304,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         for (int col = 0; col <= 10; col++) {
             int v = col == 0 ? preamp : bands[col - 1];
             drawSlider(c, col, v);
+            if (col > 0) { drawStep(c, col, 1); drawStep(c, col, -1); }
             if (col == 0) pText.setTextSize(preSize);
             c.drawText(col == 0 ? sPreamp : EqSettings.LABELS[col - 1], cxOf(col), labelY + textSize, pText);
             if (col == 0) pText.setTextSize(textSize);
@@ -376,6 +383,24 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         pChipText.setTextSize(was);
     }
 
+    /** Small per-band buttons; their touch bounds cover the entire column. */
+    private void drawStep(Canvas c, int col, int direction) {
+        float d = getResources().getDisplayMetrics().density;
+        float cx = colCx(col), y = direction > 0 ? trackTop - stepH / 2 : trackBottom + stepH / 2;
+        float w = Math.min(colW - 4 * d, 36 * d), h = stepH - 4 * d;
+        if (w <= 0 || h <= 0) return;
+        r.set(cx - w / 2, y - h / 2, cx + w / 2, y + h / 2);
+        pChip.setStyle(Paint.Style.FILL);
+        pChip.setColor(stepCol == col && stepDirection == direction ? Ui.PRIMARY_CONTAINER : Ui.SURFACE_HI);
+        c.drawRoundRect(r, 4 * d, 4 * d, pChip);
+        pChipText.setColor(Ui.ON_SURFACE);
+        float was = pChipText.getTextSize();
+        float size = Math.min(20 * d, h * 0.72f);
+        pChipText.setTextSize(size);
+        c.drawText(direction > 0 ? "+" : "−", cx, y + size * 0.34f, pChipText);
+        pChipText.setTextSize(was);
+    }
+
     private void drawSlider(Canvas c, int col, int v) {
         float d = getResources().getDisplayMetrics().density;
         float cx = cxOf(col);
@@ -446,6 +471,17 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         case MotionEvent.ACTION_DOWN: {
             int col = colAt(e.getX());
             if (col < 0 || col > 10) return false;
+            if (col >= 1 && col <= 10) {
+                int direction = stepAt(e.getY());
+                if (direction != 0) {
+                    stepCol = col;
+                    stepDirection = direction;
+                    lastDownCol = -1;
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                    invalidate();
+                    return true;
+                }
+            }
             if ((col == 0 || col == 1 || col == 10) && inLabels(e.getY())) {
                 // the Auto or Peak/Shelf chip: a tap there acts and never moves the slider
                 chipCol = col;
@@ -474,6 +510,18 @@ final class EqPanel extends View implements LiveLayer.Geometry {
             if (activeCol >= 0) moveTo(e.getY(), false);
             return true;
         case MotionEvent.ACTION_UP:
+            if (stepCol >= 1) {
+                int col = stepCol, direction = stepDirection;
+                stepCol = -1;
+                if (colAt(e.getX()) == col && stepAt(e.getY()) == direction) {
+                    int v = EqSettings.clamp(bands[col - 1] + direction * 100, EqSettings.BAND_MIN, EqSettings.BAND_MAX);
+                    setCol(col, v);
+                    if (listener != null) listener.onSlider(col, v, true);
+                    performClick();
+                }
+                invalidate();
+                return true;
+            }
             if (chipCol >= 0) {
                 int col = chipCol;
                 chipCol = -1;
@@ -489,6 +537,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
             invalidate();
             return true;
         case MotionEvent.ACTION_CANCEL:
+            stepCol = -1;
             chipCol = -1;
             if (activeCol >= 0) moveTo(e.getY(), true);
             activeCol = -1;
@@ -497,6 +546,18 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         default:
             return true;
         }
+    }
+
+    private int stepAt(float y) {
+        if (y >= trackTop - stepH && y < trackTop) return 1;
+        if (y > trackBottom && y <= trackBottom + stepH) return -1;
+        return 0;
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
     }
 
     /** Relative drag: the slider moves with the finger from where it was (a tap changes nothing). */

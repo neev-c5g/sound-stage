@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="kr.neev.soundstage"
-    android:versionCode="40"
-    android:versionName="1.0.3">
+    android:versionCode="41"
+    android:versionName="1.0.4">
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
     <!-- Needed to put an effect on the global music output (session 0). -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
