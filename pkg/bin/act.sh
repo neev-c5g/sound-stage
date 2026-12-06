@@ -39,7 +39,7 @@
 # Prints EQE_OK at the end when the action completed, or EQE_WAIT (then the reason) when a restart
 # was refused because another one is running or the last one was too recent.
 
-VER=1.0.5
+VER=1.0.6
 D=/data/neev-soundstage
 S=$D/state
 TARGET=/system/etc/audio_effects.conf

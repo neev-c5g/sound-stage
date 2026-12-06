@@ -1,4 +1,4 @@
-NEEV Soundstage 1.0.5 (NEMESIS package "neev-soundstage")
+NEEV Soundstage 1.0.6 (NEMESIS package "neev-soundstage")
 ===========================================
 
 A 10-band EQ (or a parametric one with up to 20 bands), clip guard,
@@ -12,9 +12,9 @@ for the cars it has been tested on. Loads at every start. Do everything below
 parked, never while reversing.
 
 Install
-1. Make the rescue stick first: unzip NEEV-Soundstage-1.0.5-Rescue.zip
+1. Make the rescue stick first: unzip NEEV-Soundstage-1.0.6-Rescue.zip
    onto the top level of its own USB stick and keep it in the glovebox.
-2. Unzip NEEV-Soundstage-1.0.5-USB.zip onto the top level of this stick
+2. Unzip NEEV-Soundstage-1.0.6-USB.zip onto the top level of this stick
    (NEMESIS.data, README-NEEV_SOUNDSTAGE.txt and packages/ at the root).
 3. With the car on and Android running, plug this stick in, confirm the
    install, and leave the stick in until it has finished (the install writes

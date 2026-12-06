@@ -47,7 +47,7 @@ if [ -n "$U" ] && mkdir -p "$U/NEEV_SOUNDSTAGE" 2>/dev/null; then
     read up rest < /proc/uptime
     T="${up%%.*}"
     {
-        echo "NEEV Soundstage 1.0.5 preinstall"
+        echo "NEEV Soundstage 1.0.6 preinstall"
         date
         id
         echo "product=$(getprop ro.build.product) sdk=$(getprop ro.build.version.sdk) boot_completed=$(getprop sys.boot_completed)"

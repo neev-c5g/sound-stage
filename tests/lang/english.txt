@@ -262,6 +262,7 @@ pos_width_wider	29572c9773	5f6ad2f411	c5686973d6	b4a9db5693
 preset_balanced	03342dbb85	45c89bab34	4e3141e019	091f0ddfeb
 preset_kicx_balance	a3f08a4af7	64ba5c54f4	b261de7fd2	26c330a82d
 preset_kicx_bass	f6ef4514dc	8208ae7d8c	d040f9d26b	bc3f953fe3
+preset_kicx_max	e84af36fc5	a46481602c	e84af36fc5	8667a50424
 preset_kicx_soft	3d7b3b0669	4274746731	cbacbc3e0c	c14ac32d5a
 preset_kicx_voice	d99a321cb4	eedf831e53	ac16b75fdd	7107d6f708
 preset_rhythm	c715bb2885	847d4e3d81	d4f84f4165	2b3a4f83ad

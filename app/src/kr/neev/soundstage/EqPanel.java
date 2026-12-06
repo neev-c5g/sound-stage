@@ -134,8 +134,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         sub2Y = h - pad * 0.6f;
         labelY = sub2Y - pSub.getTextSize() * 1.3f - textSize;
         trackBottom = labelY - textSize * 0.35f;
-        // Reserve one touch target above and below the bands. The preamp keeps its existing
-        // slider and Auto chip; +/- acts only on the ten EQ bands.
+        // Reserve one touch target above and below each slider; the preamp keeps its Auto chip.
         stepH = Math.min(32 * d, Math.max(18 * d, (trackBottom - trackTop) * 0.16f));
         trackTop += stepH;
         trackBottom -= stepH;
@@ -304,7 +303,8 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         for (int col = 0; col <= 10; col++) {
             int v = col == 0 ? preamp : bands[col - 1];
             drawSlider(c, col, v);
-            if (col > 0) { drawStep(c, col, 1); drawStep(c, col, -1); }
+            drawStep(c, col, 1);
+            drawStep(c, col, -1);
             if (col == 0) pText.setTextSize(preSize);
             c.drawText(col == 0 ? sPreamp : EqSettings.LABELS[col - 1], cxOf(col), labelY + textSize, pText);
             if (col == 0) pText.setTextSize(textSize);
@@ -386,8 +386,8 @@ final class EqPanel extends View implements LiveLayer.Geometry {
     /** Small per-band buttons; their touch bounds cover the entire column. */
     private void drawStep(Canvas c, int col, int direction) {
         float d = getResources().getDisplayMetrics().density;
-        float cx = colCx(col), y = direction > 0 ? trackTop - stepH / 2 : trackBottom + stepH / 2;
-        float w = Math.min(colW - 4 * d, 36 * d), h = stepH - 4 * d;
+        float cx = cxOf(col), y = direction > 0 ? trackTop - stepH / 2 : trackBottom + stepH / 2;
+        float w = Math.min((col == 0 ? preW : colW) - 4 * d, 36 * d), h = stepH - 4 * d;
         if (w <= 0 || h <= 0) return;
         r.set(cx - w / 2, y - h / 2, cx + w / 2, y + h / 2);
         pChip.setStyle(Paint.Style.FILL);
@@ -471,7 +471,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         case MotionEvent.ACTION_DOWN: {
             int col = colAt(e.getX());
             if (col < 0 || col > 10) return false;
-            if (col >= 1 && col <= 10) {
+            if (col >= 0 && col <= 10) {
                 int direction = stepAt(e.getY());
                 if (direction != 0) {
                     stepCol = col;
@@ -510,11 +510,14 @@ final class EqPanel extends View implements LiveLayer.Geometry {
             if (activeCol >= 0) moveTo(e.getY(), false);
             return true;
         case MotionEvent.ACTION_UP:
-            if (stepCol >= 1) {
+            if (stepCol >= 0) {
                 int col = stepCol, direction = stepDirection;
                 stepCol = -1;
                 if (colAt(e.getX()) == col && stepAt(e.getY()) == direction) {
-                    int v = EqSettings.clamp(bands[col - 1] + direction * 100, EqSettings.BAND_MIN, EqSettings.BAND_MAX);
+                    int current = col == 0 ? preamp : bands[col - 1];
+                    int min = col == 0 ? EqSettings.PRE_MIN : EqSettings.BAND_MIN;
+                    int max = col == 0 ? EqSettings.PRE_MAX : EqSettings.BAND_MAX;
+                    int v = EqSettings.clamp(current + direction * 100, min, max);
                     setCol(col, v);
                     if (listener != null) listener.onSlider(col, v, true);
                     performClick();

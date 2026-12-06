@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.5";
+    static final String VERSION = "1.0.6";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -99,7 +99,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private static long traceEndsAt;
     private TextView[] topTabs = new TextView[5];
     private final TextView[] stageButtons = new TextView[3];
-    private static final int[] STAGE_WIDTH = {115, 130, 145}, STAGE_BASS = {80, 120, 150};
+    private static final int[] STAGE_WIDTH = {200, 250, 300}, STAGE_BASS = {120, 120, 120};
     private int page = NavRail.POSITION;
     /** The latest status read on the background thread. */
     private Snap snap = new Snap();
@@ -759,22 +759,23 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     }
 
     private static final int[][] RECOMMENDED_CURVES = {
-        {0,100,100,0,0,0,50,50,-50,-100},
-        {-100,-100,-100,-50,0,150,250,150,-50,-100},
-        {0,250,200,50,-100,-50,0,50,-50,-150},
-        {0,100,100,50,0,0,-50,-100,-150,-200},
-        {0,150,100,0,0,0,0,50,50,0},
-        {-100,-100,-150,-150,0,200,300,250,100,0},
-        {0,350,300,100,-150,-100,0,100,150,0},
-        {0,250,200,50,0,0,-50,-50,-150,-200}
+        {0, 500, 450, 150, -100, 0, 250, 350, 50, -100},
+        {0, 300, 250, 100, 0, 0, 100, 150, 50, 0},
+        {-150, -200, -200, -100, 50, 300, 450, 300, 50, -50},
+        {0, 500, 400, 150, -150, -100, 0, 100, 0, -100},
+        {0, 200, 150, 50, 0, -50, -150, -250, -350, -400},
+        {0, 250, 200, 0, 0, 0, 100, 150, 100, 0},
+        {-150, -200, -200, -100, 0, 300, 450, 350, 100, 0},
+        {0, 500, 400, 150, -150, -100, 0, 150, 200, 0},
+        {0, 350, 300, 100, 0, 0, -50, -100, -200, -250}
     };
-    private static final int[] RECOMMENDED_LABELS = {R.string.preset_kicx_balance, R.string.preset_kicx_voice,
-        R.string.preset_kicx_bass, R.string.preset_kicx_soft, R.string.preset_balanced,
-        R.string.preset_voice, R.string.preset_rhythm, R.string.preset_rich};
+    private static final int[] RECOMMENDED_LABELS = {R.string.preset_kicx_max, R.string.preset_kicx_balance,
+        R.string.preset_kicx_voice, R.string.preset_kicx_bass, R.string.preset_kicx_soft,
+        R.string.preset_balanced, R.string.preset_voice, R.string.preset_rhythm, R.string.preset_rich};
     private final TextView[] recommendedButtons = new TextView[RECOMMENDED_CURVES.length];
 
     private int activeRecommendation() {
-        if (s.expert || s.preamp != -800 || s.lowShelf || s.highShelf) return -1;
+        if (s.expert || s.lowShelf || s.highShelf) return -1;
         for (int i = 0; i < RECOMMENDED_CURVES.length; i++)
             if (java.util.Arrays.equals(s.bands, RECOMMENDED_CURVES[i])) return i;
         return -1;
@@ -786,7 +787,6 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         s.bands = RECOMMENDED_CURVES[index].clone();
         s.lowShelf = false;
         s.highShelf = false;
-        s.preamp = -800;
         s.guard = true;
         s.eqOn = true;
         s.setName("Custom");
@@ -794,7 +794,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         endEdit();
     }
 
-    /** Flat: Easy's sliders and the preamp to 0; in Expert, no bands. */
+    /** Flat: zero the EQ bands while retaining the chosen preamp. */
     private void doFlat() {
         beginEdit();
         if (s.expert) {
@@ -803,7 +803,6 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         } else {
             s.bands = new int[EqSettings.NB];
         }
-        s.preamp = 0;
         s.eqOn = true;
         s.setName("Flat");
         applyAll(s.expert ? "flat (Expert: no bands)" : "flat", true);
@@ -1536,7 +1535,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         setText(liftReadout, t);
         liftReadout.setTextColor(s.liftOn ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
         loudGraph.setValues(s.liftOn, s.bassLift, s.trebleLift, s.lowVol, s.normalVol, vol);
-        // 1.0.5: the headroom the lift takes now (the preamp follows the lift)
+        // 1.0.6: the headroom the lift takes now (the preamp follows the lift)
         int cut = Loudness.preampCut(s);
         setText(loudHeadValue, L.num(Loudness.cutDb(cut)));
         loudHeadValue.setTextColor(cut > 0 ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
@@ -1711,7 +1710,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         hr.setGravity(Gravity.CENTER_VERTICAL);
         hr.setPadding(0, dp(10), 0, 0);
         hr.addView(Ui.text(this, L.s(R.string.loud_headroom), 18, Ui.ON_SURFACE, false), lp(0, WRAP, 1f));
-        // 1.0.5: no choice any more: the preamp follows the lift (the value is the headroom taken now)
+        // 1.0.6: no choice any more: the preamp follows the lift (the value is the headroom taken now)
         loudHeadValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
         hr.addView(loudHeadValue);
         sc.addView(hr);
