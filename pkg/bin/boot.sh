@@ -49,7 +49,7 @@
 # Toolbox only: no awk, sed, grep, head or busybox.
 
 umask 022
-VER=1.0.6
+VER=1.0.7
 D=/data/neev-soundstage
 S=$D/state
 TARGET=/system/etc/audio_effects.conf

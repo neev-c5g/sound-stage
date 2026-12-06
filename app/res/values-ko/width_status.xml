@@ -4,5 +4,6 @@
     <string name="width_unsupported">지원 안 함</string>
     <string name="width_max">최대 %1$s%%</string>
     <string name="width_paths">전송 한도: Android %1$s · CarPlay %2$s. 실제 적용 여부는 별도 확인이 필요합니다.</string>
-    <string name="width_guard">지원 필터에서 150%% 초과 시: 프리앰프와 별도로 자동 −%1$s dB, 클립 방지 강제 적용. 150%% 이하로 돌아가면 음량이 커질 수 있습니다.</string>
+    <string name="width_guard">150퍼센트 초과 시 클립 가드가 켜집니다. EQ를 크게 올리면 소리가 압축되거나 왜곡될 수 있습니다.</string>
+    <string name="width_guard_legacy">이전 필터가 로드되어 150퍼센트 초과 시 자동 감쇠가 남아 있습니다. 새 필터를 쓰려면 내비게이션을 재시작하세요.</string>
 </resources>

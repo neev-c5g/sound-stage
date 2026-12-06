@@ -4,5 +4,6 @@
     <string name="width_unsupported">not supported</string>
     <string name="width_max">up to %1$s%%</string>
     <string name="width_paths">Transmission limit: Android %1$s · CarPlay %2$s. This does not confirm playback.</string>
-    <string name="width_guard">On a supported filter above 150%%: automatic −%1$s dB in addition to preamp; clip guard forced on. Volume may rise when returning to 150%% or less.</string>
+    <string name="width_guard">Above 150 percent the clip guard is forced on. High EQ boosts can still sound compressed or distorted.</string>
+    <string name="width_guard_legacy">An older loaded filter still applies automatic attenuation above 150 percent; restart the head unit to use the new filter.</string>
 </resources>

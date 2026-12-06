@@ -229,7 +229,7 @@ int main(void) {
 
     /* ---- parameter checks */
     int32_t ver = 0;
-    CHECK(get_param(h, EQE_PARAM_VERSION, &ver, 4, &got) == 0 && ver == 0x32C);
+    CHECK(get_param(h, EQE_PARAM_VERSION, &ver, 4, &got) == 0 && ver == 0x32D);
     {
         /* very high quality loader: the marker was there at the first call, so the PC build of
            libaudio-resampler.so is loaded and its status is readable */
@@ -420,7 +420,7 @@ int main(void) {
         CHECK(c->clipped > 0);
         int32_t st[EQE_STATS_COUNT];
         CHECK(get_param(h, EQE_PARAM_STATS, st, sizeof(st), &got) == 0 && got == sizeof(st));
-        CHECK(st[0] == 3 && st[1] == 44100 && st[19] == 0x32C && st[6] == 70 && st[16] > 0 && st[23] == 1);
+        CHECK(st[0] == 3 && st[1] == 44100 && st[19] == 0x32D && st[6] == 70 && st[16] > 0 && st[23] == 1);
         AELI.release_effect(h);
     }
 
@@ -1917,7 +1917,7 @@ int main(void) {
             AELI.release_effect(hm);
         }
 
-        /* 300% width: forced guard, 10 dB fixed headroom, including EQ-off/rest mode. */
+        /* 300% width: forced guard without added attenuation, including EQ-off/rest mode. */
         {
             hm = make(R48, buf, buf, NF, 0);
             enable(hm, &reply);
@@ -1929,7 +1929,7 @@ int main(void) {
             s.width_pct = 160;
             CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
             tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &changedL, &changedR);
-            CHECK(fabs(beforeL) < 0.15 && fabs(changedL + 2.0) < 0.15);
+            CHECK(fabs(beforeL) < 0.15 && fabs(changedL) < 0.15);
             s.width_pct = 150;
             CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 0);
             tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &beforeL, &beforeR);
@@ -1962,18 +1962,18 @@ int main(void) {
             CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
             double l, r;
             tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
-            CHECK(fabs(l + 10.0) < 0.15 && fabs(r + 10.0) < 0.15);
+            CHECK(fabs(l) < 0.15 && fabs(r) < 0.15);
             tone_lr(hm, R48, 1000, 0.1, -0.1, 2.0, buf, NF, &l, &r);
-            CHECK(fabs(l + 0.4576) < 0.15 && fabs(r + 0.4576) < 0.15);
+            CHECK(fabs(l - 9.5424) < 0.15 && fabs(r - 9.5424) < 0.15);
             s.preamp_cdb = -800;
             CHECK(apply(hm, s) == 0);
             tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
-            CHECK(fabs(l + 18.0) < 0.2);
+            CHECK(fabs(l + 8.0) < 0.2);
             s.preamp_cdb = 0;
             s.eq_on = EQE_ON_REST;
             CHECK(apply(hm, s) == 0 && ((eqe_ctx *)hm)->set.guard_on == 1);
             tone_lr(hm, R48, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
-            CHECK(fabs(l + 10.0) < 0.15 && fabs(r + 10.0) < 0.15);
+            CHECK(fabs(l) < 0.15 && fabs(r) < 0.15);
             /* A loud side-only signal and positive preamp still runs through the forced guard. */
             s.eq_on = 1;
             s.preamp_cdb = 600;
@@ -1998,7 +1998,25 @@ int main(void) {
             s.width_pct = 301;
             CHECK(apply(hm, s) == -EINVAL);
             AELI.release_effect(hm);
-            printf("300%% width: forced guard and -10 dB headroom, also with EQ bands off\n");
+            printf("300%% width: forced guard without width attenuation, also with EQ bands off\n");
+        }
+
+        /* At both music sample rates, centered content remains at unity while a
+         * low-level antiphase signal receives the full 3x stereo width. */
+        for (int rr = 0; rr < 2; ++rr) {
+            int rate = rr ? 48000 : 44100;
+            effect_handle_t hw = make(rate, buf, buf, NF, 0);
+            enable(hw, &reply);
+            s = mk(1, 0, 0, NULL);
+            s.width_pct = 300;
+            CHECK(apply(hw, s) == 0 && ((eqe_ctx *)hw)->set.guard_on == 1);
+            double l, r;
+            tone_lr(hw, rate, 1000, 0.1, 0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l) < 0.15 && fabs(r) < 0.15);
+            tone_lr(hw, rate, 1000, 0.1, -0.1, 2.0, buf, NF, &l, &r);
+            CHECK(fabs(l - 9.5424) < 0.15 && fabs(r - 9.5424) < 0.15);
+            printf("width300 %d Hz: antiphase gain %.2f / %.2f dB\n", rate, l, r);
+            AELI.release_effect(hw);
         }
 
         /* Guard remains on while leaving 300% even when the requested guard is off. */
@@ -2068,7 +2086,7 @@ int main(void) {
                     if (k >= 20 && mag > after_peak) after_peak = mag;
                 }
             }
-            CHECK(before_peak > 4800 && before_peak < 5600);
+            CHECK(before_peak > 16000 && before_peak < 16500);
             CHECK(after_peak > 16000 && after_peak < 16500);
             CHECK(max_output < 16500 && max_step < 3000);
             printf("width300->full bypass %d Hz: peak=%d max-step=%d before=%d after=%d gain-change=%.2f dB\n",

@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.6";
+    static final String VERSION = "1.0.7";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -1429,9 +1429,9 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                     int av = engine == null ? 0 : engine.widthVersion();
                     int[] cp = engine == null ? null : engine.cpLive();
                     int cv = CarPlayEq.lib(cp);
-                    double attenuation = Math.min(10.0, (s.width - 150) * 0.2);
+                    boolean legacy = av == Engine.LIB_VERSION_105 || cv == Engine.LIB_VERSION_105;
                     setText(widthStatus, L.s(R.string.width_paths, widthPathLimit(av), widthPathLimit(cv))
-                        + "\n" + L.s(R.string.width_guard, String.format(Locale.US, "%.0f", attenuation)));
+                        + "\n" + L.s(legacy ? R.string.width_guard_legacy : R.string.width_guard));
                 }
             }
             Ui.chipSelected(widthOffChip, s.width == 100);
@@ -1535,7 +1535,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         setText(liftReadout, t);
         liftReadout.setTextColor(s.liftOn ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
         loudGraph.setValues(s.liftOn, s.bassLift, s.trebleLift, s.lowVol, s.normalVol, vol);
-        // 1.0.6: the headroom the lift takes now (the preamp follows the lift)
+        // 1.0.7: the headroom the lift takes now (the preamp follows the lift)
         int cut = Loudness.preampCut(s);
         setText(loudHeadValue, L.num(Loudness.cutDb(cut)));
         loudHeadValue.setTextColor(cut > 0 ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
@@ -1710,7 +1710,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         hr.setGravity(Gravity.CENTER_VERTICAL);
         hr.setPadding(0, dp(10), 0, 0);
         hr.addView(Ui.text(this, L.s(R.string.loud_headroom), 18, Ui.ON_SURFACE, false), lp(0, WRAP, 1f));
-        // 1.0.6: no choice any more: the preamp follows the lift (the value is the headroom taken now)
+        // 1.0.7: no choice any more: the preamp follows the lift (the value is the headroom taken now)
         loudHeadValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
         hr.addView(loudHeadValue);
         sc.addView(hr);

@@ -65,7 +65,8 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 
-#define EQE_LIB_VERSION 0x0000032C /* 0x32B (0.8.5): the clip guard holds its gain 20 ms after a peak and recovers with a
+#define EQE_LIB_VERSION 0x0000032D /* 0x32D: remove width headroom; 0x32C: width up to 300%;
+                                      0x32B (0.8.5): the clip guard holds its gain 20 ms after a peak and recovers with a
                                          300 ms time constant (was none and 80 ms); settings as 0x32A;
                                       0x32A (0.8.4): a large change of the curve crossfades the old and the new
                                          filters (also the EQ's bands off and on, eq_on 1 <-> 2); the filter turned on or off
@@ -744,13 +745,6 @@ static void chain_targets(eqe_ctx *c, chain_t *k, int bands) {
     k->band[EQE_LOUD_HI].tgt = k->band[EQE_LOUD_HI].tgt1 = c->set.layout >= 5 && c->set.loud_hi_cdb > 0
         ? shelf(1, c->set.loud_hi_hz, c->set.loud_hi_cdb / 100.0, c->rate) : kIdentity;
     k->pre_tgt = pow(10.0, c->set.preamp_cdb / 2000.0);
-    /* Fade in safety headroom from 150% to 200%, then hold -10 dB. Applies even
-       when the EQ bands are off, and is additional to the user preamp. */
-    if (c->set.width_pct > 150) {
-        double depth = (c->set.width_pct - 150) / 50.0;
-        if (depth > 1.0) depth = 1.0;
-        k->pre_tgt *= pow(10.0, -0.5 * depth);
-    }
     k->bands_on = bands;
     k->set = c->set;
     memcpy(k->gains, c->gains, sizeof(k->gains));

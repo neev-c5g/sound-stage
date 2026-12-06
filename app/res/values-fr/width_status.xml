@@ -4,5 +4,6 @@
     <string name="width_unsupported">non pris en charge</string>
     <string name="width_max">jusqu’à %1$s%%</string>
     <string name="width_paths">Limite envoyée : Android %1$s · CarPlay %2$s. La lecture reste à confirmer.</string>
-    <string name="width_guard">Avec un filtre compatible au-dessus de 150%% : −%1$s dB automatiques en plus du préampli ; limiteur forcé. Le volume peut augmenter au retour à 150%% ou moins.</string>
+    <string name="width_guard">Au-delà de 150 pour cent, le limiteur est activé. Une forte amplification peut comprimer ou déformer le son.</string>
+    <string name="width_guard_legacy">Un ancien filtre chargé atténue encore le son au-delà de 150 pour cent. Redémarrez le système pour charger le nouveau filtre.</string>
 </resources>
