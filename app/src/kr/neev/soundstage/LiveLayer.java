@@ -289,10 +289,19 @@ final class LiveLayer extends View {
         subSize = Math.min(Ui.fitSize(pSub, sAvg, ts * 0.82f, room), Ui.fitSize(pSub, L.s(R.string.live_guard, "-12.3"), ts * 0.82f, room));
     }
 
+    /** 1.0.10: the meter's reading and bar start below this (px): the Undo button sits over the meter's top. */
+    private float meterMinTop;
+
+    void setMeterMinTop(float px) {
+        meterMinTop = px;
+        invalidate();
+    }
+
     private void drawMeter(Canvas c) {
         if (!panel.hasMeter()) return;
-        float cx = panel.meterCx(), mw = panel.colWidth() * 0.34f;
-        float top = panel.trackTop(), bot = panel.trackBottom(), ts = panel.textSize();
+        float cx = panel.meterCx(), mw = panel.colWidth() * 0.34f, ts = panel.textSize();
+        float valueY = Math.max(panel.valueY(), meterMinTop + ts * 1.1f);
+        float top = Math.max(panel.trackTop(), valueY + ts * 0.9f), bot = panel.trackBottom();
         if (bot <= top) return;
         fit(ts, cx);
         pSub.setTextSize(ts * 0.82f);
@@ -316,7 +325,7 @@ final class LiveLayer extends View {
         boolean silent = meterLive && avgDb <= -99f;
         String v = !meterLive ? "--" : silent ? sSilent : L.num(String.format(Locale.US, "%.1f", shownDb));
         pValue.setTextSize(silent ? silentSize : ts * 1.1f);
-        c.drawText(v, cx, panel.valueY(), pValue);
+        c.drawText(v, cx, valueY, pValue);
         pText.setTextSize(outputSize);
         c.drawText(sOutput, cx, panel.labelY() + ts, pText);
         pSub.setTextSize(subSize);

@@ -15,5 +15,5 @@
     <string name="set_usb_sub">Save User 1-4 to a USB stick, or load them from one</string>
     <string name="set_usb_open">Open</string>
     <string name="loud_values">Most bass/treble lift: %1$s. All of it at car volume %2$s and below, none from %3$s</string>
-    <string name="loud_expert_hint">To set the lift yourself, switch the Equalizer to Expert.</string>
+    <string name="loud_expert_hint">To set the lift yourself, choose Expert below.</string>
 </resources>

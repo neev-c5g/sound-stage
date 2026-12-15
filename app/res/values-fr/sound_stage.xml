@@ -14,5 +14,5 @@
     <string name="set_usb_sub">Enregistre Utilisateur 1 à 4 sur une clé USB, ou les charge depuis une clé</string>
     <string name="set_usb_open">Ouvrir</string>
     <string name="loud_values">Hausse max. graves/aigus : %1$s. Entière au volume %2$s et moins, nulle à partir de %3$s</string>
-    <string name="loud_expert_hint">Pour régler la hausse vous-même, passez l\'égaliseur en mode Expert.</string>
+    <string name="loud_expert_hint">Pour régler la hausse vous-même, choisissez Expert en bas.</string>
 </resources>

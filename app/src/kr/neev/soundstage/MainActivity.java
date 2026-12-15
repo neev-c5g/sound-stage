@@ -134,7 +134,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private XPanel xpanel;
     private LiveLayer liveX;
     private View easyBody, expertBody, bandRows;
-    private Ui.Seg modeSeg;
+    private Ui.Seg modeSeg, loudModeSeg;
     private TextView bandTitle, bandPrev, bandNext, bandEmpty, freqValue, gainValue, widthValue, widthNote;
     private TextView freqMinus, freqPlus, gainMinus, gainPlus;
     private final TextView[] typeChips = new TextView[4];
@@ -929,6 +929,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private void syncMode() {
         if (modeSeg == null) return;
         modeSeg.select(s.expert ? 1 : 0);
+        if (loudModeSeg != null) loudModeSeg.select(s.expert ? 1 : 0);
         easyBody.setVisibility(s.expert ? View.GONE : View.VISIBLE);
         expertBody.setVisibility(s.expert ? View.VISIBLE : View.GONE);
         addBandBtn.setVisibility(s.expert ? View.VISIBLE : View.GONE);
@@ -1808,6 +1809,18 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         loudHeadSub.setEllipsize(TextUtils.TruncateAt.END);
         sc.addView(loudHeadSub);
         cols.addView(L.longer() ? scroller(sc) : sc, lp(0, MATCH, 1f));
+        clp.setMargins(0, dp(10), 0, dp(10));
+        // 1.0.10: Easy | Expert at the same place as on the Equalizer (Expert opens Custom and the editors)
+        LinearLayout row = new FitRow(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        loudModeSeg = new Ui.Seg(this, new String[] {L.s(R.string.eq_easy), L.s(R.string.eq_expert)}, new Ui.Seg.Listener() {
+            public void onPick(int i) {
+                setMode(i == 1);
+            }
+        });
+        loudModeSeg.select(s.expert ? 1 : 0);
+        row.addView(loudModeSeg, lp(WRAP, dp(46), 0));
+        pg.addView(row, lp(MATCH, dp(50), 0));
         return pg;
     }
 
@@ -3501,6 +3514,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         face.addView(panel, new FrameLayout.LayoutParams(MATCH, MATCH));
         undoBtn = undoIcon();
         face.addView(undoBtn, undoLp());
+        live.setMeterMinTop(dp(8 + 44 + 6));
         easyBody = face;
         faces.addView(face, new FrameLayout.LayoutParams(MATCH, MATCH));
         // Expert: two cards side by side, the preamp and curve editor (Undo at its top right), and the band card
@@ -3515,6 +3529,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         left.addView(xpanel, new FrameLayout.LayoutParams(MATCH, MATCH));
         undoBtnX = undoIcon();
         left.addView(undoBtnX, undoLp());
+        liveX.setMeterMinTop(dp(8 + 44 + 6));
         xrow.addView(left, lp(0, MATCH, 1f));
         LinearLayout.LayoutParams bcl = lp(dp(BAND_CARD_DP), MATCH, 0);
         bcl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
