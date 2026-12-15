@@ -3548,6 +3548,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 doFlat();
             }
         });
+        flatChip.setPadding(dp(12), 0, dp(12), 0);
         row.addView(flatChip, lp(WRAP, dp(46), 0));
         addBandBtn = chipButton(L.s(R.string.eq_add_band), true, new View.OnClickListener() {
             public void onClick(View v) {
@@ -3584,7 +3585,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 }
             });
             c.setSingleLine(true);
-            c.setPadding(dp(10), 0, dp(10), 0);
+            c.setPadding(dp(4), 0, dp(4), 0);
             userChips[i] = c;
             LinearLayout.LayoutParams ul = lp(0, dp(46), 1f);
             if (i > 0) ul.setMargins(dp(6), 0, 0, 0);
@@ -3597,10 +3598,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 public void onClick(View v) { recommendedEq(index); }
             });
             preset.setSingleLine(true);
-            preset.setPadding(dp(10), 0, dp(10), 0);
+            preset.setPadding(dp(4), 0, dp(4), 0);
             recommendedButtons[i] = preset;
-            // (the longer names get more room)
-            LinearLayout.LayoutParams pl = lp(0, dp(46), L.s(RECOMMENDED_LABELS[i]).length() > 4 ? 1.6f : 1f);
+            // (User 1-4 and the presets all the same width)
+            LinearLayout.LayoutParams pl = lp(0, dp(46), 1f);
             if (i > 0) pl.setMargins(dp(6), 0, 0, 0);
             row.addView(preset, pl);
         }
