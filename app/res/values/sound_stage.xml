@@ -11,4 +11,6 @@
     <string name="preset_strong">Punchy</string>
     <string name="eq_surround">Surround</string>
     <string name="eq_presets">Presets</string>
+    <string name="set_voice">Tame calls and Siri</string>
+    <string name="set_voice_sub">CarPlay only, while the microphone is open: cuts the deepest bass and the top end and holds peaks, so a loud call does not distort</string>
 </resources>

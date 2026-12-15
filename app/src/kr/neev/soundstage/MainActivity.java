@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.8";
+    static final String VERSION = "1.0.9";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -121,7 +121,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private EqPanel panel;
     private LiveLayer live;
     private TextView eqSubtitle;
-    private MSwitch eqSwitch, eqGuard, swSurround, swLive, swEq, swGuard, swCp, swRate48, swMaster, swLog;
+    private MSwitch eqSwitch, eqGuard, swSurround, swLive, swEq, swGuard, swCp, swVoice, swRate48, swMaster, swLog;
     private CarView car;
     private HSlider posSlider;
     private TextView posTitle, posDetail, moveValue, moveOffChip, moveLeft, moveRight;
@@ -1347,6 +1347,39 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     /** 0.7.8: the stereo width, percent (100 = off, as recorded). */
     private void setWidth(int pct) {
         setWidth(pct, true);
+    }
+
+    /** 1.0.9: the CarPlay watch reads this file ("1": calls and Siri are tamed; missing or "0": untouched, the default). */
+    static final String VOICE_FLAG = "/data/neev-soundstage/share/voice_tame";
+
+    private static boolean voiceTame() {
+        java.io.FileInputStream in = null;
+        try {
+            in = new java.io.FileInputStream(VOICE_FLAG);
+            return in.read() == '1';
+        } catch (java.io.IOException e) {
+            return false;
+        } finally {
+            if (in != null) try { in.close(); } catch (java.io.IOException ignored) {}
+        }
+    }
+
+    private static void setVoiceTame(boolean on) {
+        java.io.File f = new java.io.File(VOICE_FLAG), tmp = new java.io.File(VOICE_FLAG + ".tmp");
+        java.io.FileOutputStream out = null;
+        try {
+            out = new java.io.FileOutputStream(tmp);
+            out.write(on ? '1' : '0');
+            out.close();
+            out = null;
+            tmp.setReadable(true, false);
+            if (!tmp.renameTo(f)) throw new java.io.IOException("rename failed");
+            EqLog.i("voice taming (CarPlay calls and Siri) " + (on ? "on" : "off"));
+        } catch (java.io.IOException e) {
+            EqLog.w("voice taming: could not write " + VOICE_FLAG + ": " + e);
+        } finally {
+            if (out != null) try { out.close(); } catch (java.io.IOException ignored) {}
+        }
     }
 
     /** 1.0.8: Surround on the EQ page: on widens the stereo to 150 %, off plays it as recorded (100 %). */
@@ -3892,6 +3925,19 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         LinearLayout cpRow = Ui.switchRow(this, L.s(R.string.set_cp), "", swCp);
         cpSub = (TextView) ((LinearLayout) cpRow.getChildAt(0)).getChildAt(1);
         eng.addView(cpRow);
+        // 1.0.9: CarPlay calls and Siri, while the microphone is open: bass below 160 Hz, the top end cut, peaks held (off by default)
+        swVoice = new MSwitch(this);
+        swVoice.setOn(voiceTame(), false);
+        swVoice.setListener(new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, final boolean on) {
+                Bg.run(new Runnable() {
+                    public void run() {
+                        setVoiceTame(on);
+                    }
+                });
+            }
+        });
+        eng.addView(Ui.switchRow(this, L.s(R.string.set_voice), L.s(R.string.set_voice_sub), swVoice));
         eng.addView(Ui.actionRow(this, L.s(R.string.set_restart), L.s(R.string.set_restart_sub),
                 Ui.button(this, L.s(R.string.set_restart_button), Ui.TONAL, new View.OnClickListener() {
                     public void onClick(View v) {

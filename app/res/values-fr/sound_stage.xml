@@ -10,4 +10,6 @@
     <string name="preset_strong">Percutant</string>
     <string name="eq_surround">Surround</string>
     <string name="eq_presets">Préréglages</string>
+    <string name="set_voice">Adoucir appels et Siri</string>
+    <string name="set_voice_sub">CarPlay seulement, micro ouvert : atténue l\'extrême grave et le haut du spectre et contient les crêtes, pour un appel fort sans distorsion</string>
 </resources>

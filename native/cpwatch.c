@@ -277,6 +277,12 @@ struct stream {
     int proc;          /* CarPlay's music, through the EQ (set at the open) */
     int mic;           /* a microphone stream (Siri or a call) */
     int why;           /* an untouched output stream: why (CPE_WHY_*) */
+    /* 1.0.9: a call or Siri voice stream (8, 16 or 24 kHz, 16-bit, mono or stereo out): while a
+       microphone is open, its deepest bass and its top end are tamed (voice_block) */
+    int voice;
+    float vc[10];      /* high-pass b0 b1 b2 a1 a2, then low-pass b0 b1 b2 a1 a2 */
+    float vz[2][4];    /* per channel: the high-pass's two states, then the low-pass's */
+    float venv, vrel;  /* the peak limiter's envelope (shared by the channels) and its release per frame */
     /* a processed block TinyALSA refused, kept until the next write (the writing thread's own) */
     int retry;
     const void *retry_src;
@@ -460,8 +466,13 @@ static void thread_name(int tid, char *b, size_t n) {
  * samples are never written to. Added delay: the clip guard's 63-sample look-ahead (1.4 ms at
  * 44.1 kHz), plus the seat delay when one is set. Nothing is converted: CarPlay plays at its rate.
  *
+ * Calls and Siri (1.0.9, off unless the app's "Tame calls and Siri" switch is on): a 16-bit output
+ * stream at 8, 16 or 24 kHz goes, while a microphone is open, through a 160 Hz high-pass, a low-pass
+ * at 8.5 kHz (at most 0.38 of its rate) and a peak limiter at -3 dBFS (voice_block), into a buffer on
+ * the writing thread's stack, so a loud call does not make the speakers buzz or the amplifier clip.
+ *
  * Untouched (the original buffer is handed on): every other stream (Siri and calls at 24, 16 and
- * 8 kHz, the microphone), and the music too when the app's switch is off, no settings have come
+ * 8 kHz when that switch is off, the microphone), and the music too when the app's switch is off, no settings have come
  * from it, or EQ Engine is turned off. While a microphone stream is open (Siri or a call), the
  * music being processed goes dry (bit-exact, still with the 63-sample delay; with the sound moved
  * on the Positional Sound page, once that delay has glided away, 0.7 s at most) until it closes. A
@@ -483,6 +494,62 @@ static int g_eq_init;
 static struct stream *g_proc;       /* the processed stream, or NULL */
 static struct stream *g_pass;       /* an untouched stream on the main link, or NULL */
 static int g_mics;                  /* microphone streams open */
+/* 1.0.9: voice taming on (the app's flag file: "1" on; missing or "0" off), read by the control thread */
+#ifndef CPE_VOICE
+#define CPE_VOICE "/data/neev-soundstage/share/voice_tame"
+#endif
+static int g_voice_on = 0;
+#define VOICE_HP_HZ 160.0       /* below this the speakers buzz on a full-range call at a high volume */
+#define VOICE_LP_HZ 8500.0      /* the top end's cut (at most 0.38 of the stream's rate) */
+#define VOICE_LIMIT 23197.0f    /* the peak limiter's ceiling, -3 dBFS: peaks the amplifier would clip */
+#define VOICE_REL_MS 60.0       /* the limiter's release */
+
+/* RBJ biquads (Q 0.707, Butterworth): c[0..4] high-pass, c[5..9] low-pass, normalised by a0 */
+static void voice_coeffs(float *c, unsigned int rate) {
+    double fs = rate, f[2] = {VOICE_HP_HZ, VOICE_LP_HZ < 0.38 * fs ? VOICE_LP_HZ : 0.38 * fs};
+    for (int k = 0; k < 2; k++) {
+        double w = 2.0 * M_PI * f[k] / fs, cw = cos(w), al = sin(w) / (2.0 * 0.70710678), a0 = 1.0 + al;
+        double b0 = k == 0 ? (1.0 + cw) / 2.0 : (1.0 - cw) / 2.0, b1 = k == 0 ? -(1.0 + cw) : 1.0 - cw;
+        c[5 * k + 0] = (float)(b0 / a0);
+        c[5 * k + 1] = (float)(b1 / a0);
+        c[5 * k + 2] = (float)(b0 / a0);
+        c[5 * k + 3] = (float)(-2.0 * cw / a0);
+        c[5 * k + 4] = (float)((1.0 - al) / a0);
+    }
+}
+
+/* one block of a voice stream, interleaved 16-bit, through both filters (transposed direct form II) */
+static void voice_block(struct stream *s, const int16_t *src, int16_t *dst, unsigned int frames, unsigned int ch) {
+    const float *c = s->vc;
+    for (unsigned int i = 0; i < frames; i++) {
+        for (unsigned int k = 0; k < ch; k++) {
+            float *z = s->vz[k];
+            float x = src[i * ch + k];
+            float y = c[0] * x + z[0];
+            z[0] = c[1] * x - c[3] * y + z[1];
+            z[1] = c[2] * x - c[4] * y;
+            x = y;
+            y = c[5] * x + z[2];
+            z[2] = c[6] * x - c[8] * y + z[3];
+            z[3] = c[7] * x - c[9] * y;
+            float a = y < 0 ? -y : y;
+            if (a > s->venv) s->venv = a; /* instant attack: no peak over the ceiling gets through */
+            if (s->venv > VOICE_LIMIT) y *= VOICE_LIMIT / s->venv;
+            long v = lrintf(y);
+            dst[i * ch + k] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+        }
+        s->venv *= s->vrel;
+    }
+}
+
+static int voice_flag(void) {
+    char b[4];
+    int fd = open(CPE_VOICE, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return 0;
+    ssize_t n = read(fd, b, sizeof(b));
+    close(fd);
+    return n > 0 && b[0] == '1';
+}
 static eqe_settings g_set;          /* the app's last valid settings */
 static int g_set_ok, g_on, g_off;   /* valid settings now; the app's switch; EQ Engine turned off */
 static uint32_t g_ctl_seq;
@@ -828,6 +895,12 @@ static void *eq_thread(void *arg) {
                   len == (CPE_HDR + CPE_NSET3) * sizeof(int32_t)) && (uint32_t)b[0] == CPE_MAGIC &&
                  b[1] == CPE_VERSION && settings_from((const char *)(b + CPE_HDR), (uint32_t)(len - CPE_HDR * sizeof(int32_t)), &s);
         int off = access(CPE_OFF, F_OK) == 0;
+        int von = voice_flag();
+        if (von != __atomic_load_n(&g_voice_on, __ATOMIC_RELAXED)) {
+            __atomic_store_n(&g_voice_on, von, __ATOMIC_RELAXED);
+            note("voice: calls and Siri %s", von ? "tamed (bass below 160 Hz and the top end cut, peaks held under -3 dBFS)"
+                                                  : "untouched (the app's switch)");
+        }
         int64_t now = now_ns();
         int live = ok && (int32_t)(b[4] - (int32_t)(now / 1000000LL)) > 0;
         /* the live view's buffers are made here, never in the audio thread (only this thread sets spec) */
@@ -1295,6 +1368,14 @@ static struct pcm *w_open(unsigned int card, unsigned int device, unsigned int f
         /* EQ: CarPlay's music through the filter; everything else untouched (see "EQ on CarPlay's
            music"). The lock order is g_lock, then g_eq_lock. */
         int main_link = card == 0 && device == 2;
+        if (!(flags & PCM_IN) && c.format == 0 && (c.channels == 1 || c.channels == 2) &&
+            (c.rate == 8000 || c.rate == 16000 || c.rate == 24000)) {
+            s->voice = 1;
+            voice_coeffs(s->vc, c.rate);
+            s->vrel = (float)exp(-1.0 / (VOICE_REL_MS / 1000.0 * c.rate));
+            event_l("voice: s%d at %u Hz is tamed while a microphone is open%s", s->id, c.rate,
+                    __atomic_load_n(&g_voice_on, __ATOMIC_RELAXED) ? "" : " (now off in the app)");
+        }
         pthread_mutex_lock(&g_eq_lock);
         if (flags & PCM_IN) {
             s->mic = 1;
@@ -1443,6 +1524,31 @@ static int w_write(struct pcm *pcm, const void *data, unsigned int count) {
         if (opk > w->out_peak) w->out_peak = opk;
         if (mg < w->min_gain) w->min_gain = mg;
         return rc;
+    }
+    if (s->voice && data != NULL && count > 0 && __atomic_load_n(&g_voice_on, __ATOMIC_RELAXED) &&
+        __atomic_load_n(&g_mics, __ATOMIC_RELAXED) > 0 && count % (2 * s->cfg.channels) == 0) {
+        /* 1.0.9: a call or Siri: through the voice filters into a buffer on this thread's stack (the
+           app's samples are only read), in pieces of up to 1024 frames */
+        int16_t vb[2048];
+        unsigned int ch = s->cfg.channels, per = 2048 / ch;
+        const int16_t *src = (const int16_t *)data;
+        unsigned int left = count / (2 * ch);
+        int rc = 0;
+        uint64_t t0 = now_us();
+        while (left > 0) {
+            unsigned int n = left > per ? per : left;
+            voice_block(s, src, vb, n, ch);
+            rc = r_write(pcm, vb, n * 2 * ch);
+            if (rc < 0) break;
+            src += n * ch;
+            left -= n;
+        }
+        account(s, t0, now_us(), count, rc, peak, full);
+        return rc;
+    }
+    if (s->voice) { /* untouched now: start clean when it is tamed again */
+        memset(s->vz, 0, sizeof(s->vz));
+        s->venv = 0;
     }
     uint64_t t0 = now_us();
     int rc = r_write(pcm, data, count);

@@ -10,4 +10,6 @@
     <string name="preset_strong">Potente</string>
     <string name="eq_surround">Envolvente</string>
     <string name="eq_presets">Preajustes</string>
+    <string name="set_voice">Suavizar llamadas y Siri</string>
+    <string name="set_voice_sub">Solo CarPlay, con el micrófono abierto: reduce los graves más profundos y los agudos extremos y contiene los picos, para que una llamada alta no distorsione</string>
 </resources>

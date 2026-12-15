@@ -497,6 +497,8 @@ set_restart_sub	bbc6adafe5	4543115636	7da7e2f058	10aad0e529
 set_sound	b4e3efeba1	e821441446	cdff1da130	cc8b737009
 set_sub	25ce61127a	eb439c0e9e	78dad4543c	87a8a54655
 set_title	c7f73bb54d	c14a567ea9	00d63297ec	9751f876e9
+set_voice	380a372672	288dd521d0	1b07140fc7	d0e60607e0
+set_voice_sub	7ec68c2f6a	b71d19490f	ccb99b7ae2	e8ecbb42b5
 stage_concert	6a2fd222bf	34aa9f3f8d	6a2fd222bf	d72212a70b
 stage_natural	ea26876daa	a5bc1ba6c7	af6c8caad9	ea26876daa
 stage_wide	9ec4d86f6b	7b4c93fe48	738fd1d245	78efa2aca5

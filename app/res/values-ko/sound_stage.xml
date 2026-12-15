@@ -10,4 +10,6 @@
     <string name="preset_strong">강한 사운드</string>
     <string name="eq_surround">서라운드</string>
     <string name="eq_presets">프리셋</string>
+    <string name="set_voice">통화 음성 다듬기</string>
+    <string name="set_voice_sub">CarPlay 통화와 Siri에만 적용: 극저음과 고음 끝을 줄이고 피크를 눌러, 통화 음량을 키워도 스피커가 깨지지 않게 합니다</string>
 </resources>
