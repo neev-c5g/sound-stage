@@ -151,6 +151,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private final java.util.ArrayList<View> loudExpertViews = new java.util.ArrayList<View>();
     private TextView loudEasyHint;
     private View loudTableView;
+    private TextView loudTitle;
     private LoudFreq loudFreq;
     private LoudGraph loudGraph;
     /** Undo: the EQ as it was before each change (newest first), and what a change in progress started from. */
@@ -952,6 +953,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         if (liftPresetChips[Loudness.CUSTOM] == null) return;
         for (View v : loudExpertViews) v.setVisibility(s.expert ? View.VISIBLE : View.GONE);
         loudEasyHint.setVisibility(s.expert ? View.GONE : View.VISIBLE);
+        loudTitle.setVisibility(s.expert ? View.GONE : View.VISIBLE);
         loudTableView.setVisibility(s.expert ? View.GONE : View.VISIBLE);
         loudGraph.setDraggable(s.expert);
         for (int r = 0; r < loudCells.length; r++)
@@ -1653,16 +1655,17 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     }
 
     private void addSteppers(LinearLayout row, View.OnClickListener minus, View.OnClickListener plus) {
-        row.addView(Ui.button(this, "−", Ui.TONAL, minus), lp(dp(64), dp(46), 0));
+        // (1.0.11: 40 dp high, so Expert's four Loudness rows fit the car's screen)
+        row.addView(Ui.button(this, "−", Ui.TONAL, minus), lp(dp(60), dp(40), 0));
         row.addView(new View(this), lp(dp(8), 1, 0));
-        row.addView(Ui.button(this, "+", Ui.TONAL, plus), lp(dp(64), dp(46), 0));
+        row.addView(Ui.button(this, "+", Ui.TONAL, plus), lp(dp(60), dp(40), 0));
     }
 
     /** One lift row: "Bass +6.0 dB" over its shelf, the frequency chip (a tap moves to the next), then - and +. */
     private LinearLayout loudRow(String title, final boolean bass) {
         LinearLayout row = new FitRow(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(10), 0, dp(10));
+        row.setPadding(0, dp(3), 0, dp(3));
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         LinearLayout tl = new LinearLayout(this);
@@ -1672,8 +1675,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         v.setPadding(dp(10), 0, 0, 0);
         tl.addView(v);
         tx.addView(tl);
-        TextView sub = Ui.text(this, "", 15, Ui.ON_SURFACE_VAR, false);
-        sub.setPadding(0, dp(4), 0, 0);
+        TextView sub = Ui.text(this, "", 13.5f, Ui.ON_SURFACE_VAR, false);
+        sub.setPadding(0, dp(2), 0, 0);
         sub.setSingleLine(true);
         tx.addView(sub);
         row.addView(tx, lp(0, WRAP, 1f));
@@ -1683,7 +1686,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         });
         Ui.chipSelected(hz, true);
-        LinearLayout.LayoutParams hl = lp(WRAP, dp(42), 0);
+        LinearLayout.LayoutParams hl = lp(WRAP, dp(38), 0);
         hl.setMargins(0, 0, dp(10), 0);
         row.addView(hz, hl);
         addSteppers(row, new View.OnClickListener() {
@@ -1711,7 +1714,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private LinearLayout rangeRow(String title, String sub, TextView[] valueOut, final boolean lowPoint) {
         LinearLayout row = new FitRow(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(6), 0, dp(6));
+        row.setPadding(0, dp(3), 0, dp(3));
         LinearLayout tx = new LinearLayout(this);
         tx.setOrientation(LinearLayout.VERTICAL);
         tx.addView(Ui.text(this, title, 17, Ui.ON_SURFACE, true));
@@ -1780,7 +1783,9 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
         // left: the switch and the strengths; Easy: what each strength does; Expert: the editors
         LinearLayout sc = Ui.card(this, null);
-        sc.addView(Ui.text(this, L.s(R.string.loud_title), 19, Ui.ON_SURFACE, true));
+        // (Expert needs the height for its rows: the title and the line under it show in Easy; the switch names it)
+        loudTitle = Ui.text(this, L.s(R.string.loud_title), 19, Ui.ON_SURFACE, true);
+        sc.addView(loudTitle);
         loudEasyHint = Ui.text(this, L.s(R.string.loud_desc_short), 14, Ui.ON_SURFACE_VAR, false);
         loudEasyHint.setPadding(0, dp(4), 0, 0);
         loudEasyHint.setSingleLine(true);
@@ -1788,7 +1793,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         sc.addView(loudEasyHint);
         LinearLayout top = new FitRow(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(0, dp(10), 0, dp(8));
+        top.setPadding(0, dp(8), 0, dp(4));
         swLoud = new MSwitch(this);
         swLoud.setLabel(L.s(R.string.loud_title));
         swLoud.setListener(new MSwitch.Listener() {
@@ -1838,7 +1843,9 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         loudExpertViews.add(r1);
         loudExpertViews.add(dv);
         loudExpertViews.add(r2);
-        cols.addView(L.longer() ? scroller(sc) : sc, lp(0, MATCH, 1f));
+        // (the card scrolls if a language's texts need more than the screen)
+        ScrollView ss = scroller(sc);
+        cols.addView(ss, lp(0, MATCH, 1f));
         cols.addView(new View(this), lp(dp(12), 1, 0));
 
         // right: the readout, then the lift over the volume and over frequency

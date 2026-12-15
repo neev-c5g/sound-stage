@@ -70,8 +70,8 @@ final class LoudFreq extends View {
             c.drawText("+" + db, x0 - 5 * d, y + 4 * d, t);
         }
         // frequency labels (20 Hz .. 20 kHz, log)
-        int[] fs = {20, 100, 1000, 10000, 20000};
-        String[] fn = {"20", "100", "1k", "10k", "20k"};
+        int[] fs = {20, 100, 1000, 10000};
+        String[] fn = {"20", "100", "1k", "10k"};
         t.setTextAlign(Paint.Align.CENTER);
         for (int i = 0; i < fs.length; i++) {
             float x = x0 + (float) (Math.log10(fs[i] / 20.0) / 3) * (x1 - x0);
