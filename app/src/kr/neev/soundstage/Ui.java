@@ -206,7 +206,7 @@ final class Ui {
         chip.setSelected(sel);
         boolean secondary = "secondary".equals(chip.getTag());
         chip.setTextColor(sel ? ON_PRIMARY : ON_SURFACE);
-        chip.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        // 1.0.10: the same weight chosen or not, so a chip never changes its size (the fill says it)
     }
 
     /** A card: rounded surface with an optional title. Children go into the returned layout. */
