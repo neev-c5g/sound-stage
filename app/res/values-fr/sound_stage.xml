@@ -13,6 +13,18 @@
     <string name="set_voice_sub">CarPlay seulement, micro ouvert : atténue l\'extrême grave et le haut du spectre et contient les crêtes, pour un appel fort sans distorsion</string>
     <string name="set_usb_sub">Enregistre Utilisateur 1 à 4 sur une clé USB, ou les charge depuis une clé</string>
     <string name="set_usb_open">Ouvrir</string>
-    <string name="loud_values">Hausse max. graves/aigus : %1$s. Entière au volume %2$s et moins, nulle à partir de %3$s</string>
-    <string name="loud_expert_hint">Pour régler la hausse vous-même, choisissez Expert en bas.</string>
+    <string name="log_back">Retour aux réglages</string>
+    <string name="loud_t_bass">Hausse max. des graves</string>
+    <string name="loud_t_treble">Hausse max. des aigus</string>
+    <string name="loud_t_full">Hausse entière</string>
+    <string name="loud_t_none">Aucune hausse</string>
+    <string name="loud_t_head">Marge (max.)</string>
+    <string name="loud_t_at_most">Volume %1$s ou moins</string>
+    <string name="loud_t_at_least">Volume %1$s ou plus</string>
+    <string name="loud_full_sub">À ce volume et en dessous</string>
+    <string name="loud_none_sub">À ce volume et au-dessus</string>
+    <string name="loud_desc_short">Rend les graves et aigus perdus à faible volume, selon le volume</string>
+    <string name="loud_custom">Perso</string>
+    <string name="loud_now_preamp">préampli %1$s</string>
+    <string name="loud_freq_title">Ajouté au volume %1$s</string>
 </resources>

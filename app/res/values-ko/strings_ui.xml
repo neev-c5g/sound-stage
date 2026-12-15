@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The rail -->
-    <string name="rail_eq">EQ</string>
+    <string name="rail_eq">이퀄라이저</string>
     <string name="rail_position">음상 위치</string>
     <string name="rail_loudness">라우드니스</string>
     <string name="rail_settings">설정</string>

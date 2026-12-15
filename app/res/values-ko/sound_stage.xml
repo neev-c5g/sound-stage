@@ -13,6 +13,18 @@
     <string name="set_voice_sub">CarPlay 통화와 Siri에만 적용: 극저음과 고음 끝을 줄이고 피크를 눌러, 통화 음량을 키워도 스피커가 깨지지 않게 합니다</string>
     <string name="set_usb_sub">사용자 1~4를 USB 메모리에 저장하거나 불러옵니다</string>
     <string name="set_usb_open">열기</string>
-    <string name="loud_values">저음/고음 최대: %1$s. 차량 음량 %2$s 이하에서 전부, %3$s 이상에서는 보정 없음</string>
-    <string name="loud_expert_hint">직접 설정하려면 아래에서 전문가를 고르세요.</string>
+    <string name="log_back">설정으로 돌아가기</string>
+    <string name="loud_t_bass">저음 최대</string>
+    <string name="loud_t_treble">고음 최대</string>
+    <string name="loud_t_full">전부 보정</string>
+    <string name="loud_t_none">보정 없음</string>
+    <string name="loud_t_head">헤드룸 (최대)</string>
+    <string name="loud_t_at_most">음량 %1$s 이하</string>
+    <string name="loud_t_at_least">음량 %1$s 이상</string>
+    <string name="loud_full_sub">이 음량 이하에서</string>
+    <string name="loud_none_sub">이 음량 이상에서</string>
+    <string name="loud_desc_short">작은 음량에서 줄어드는 저음·고음을 차량 음량에 따라 더해 줍니다</string>
+    <string name="loud_custom">사용자</string>
+    <string name="loud_now_preamp">프리앰프 %1$s</string>
+    <string name="loud_freq_title">음량 %1$s에서 더해지는 양</string>
 </resources>

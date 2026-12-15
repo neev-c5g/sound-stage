@@ -2,8 +2,6 @@
 <resources>
     <string name="common_another_app">다른 앱</string>
 
-    <!-- EQ page: header -->
-    <string name="eq_title">이퀄라이저</string>
     <string name="eq_easy">간편</string>
     <string name="eq_expert">전문가</string>
     <string name="eq_live">실시간 보기</string>
@@ -67,7 +65,6 @@
 
     <!-- Loudness page -->
     <string name="loud_title">라우드니스</string>
-    <string name="loud_sub">음량을 줄여도 음악의 밸런스를 유지합니다</string>
     <string name="loud_on">켜짐</string>
     <string name="loud_off">꺼짐</string>
     <string name="loud_reading">차량 음량을 읽는 중…</string>
@@ -78,26 +75,15 @@
     <string name="loud_now_treble">고음 %1$s</string>
     <string name="loud_now_off">꺼짐</string>
     <string name="loud_next_start">다음 시동부터</string>
-    <string name="loud_low">낮음</string>
-    <string name="loud_normal">보통</string>
-    <string name="loud_strength">보정 강도</string>
     <string name="loud_bass">저음</string>
     <string name="loud_treble">고음</string>
     <string name="loud_shelf_below">%1$s 아래 셸프</string>
     <string name="loud_shelf_above">%1$s 위 셸프</string>
-    <string name="loud_headroom">헤드룸</string>
-    <string name="loud_head_follow">현재 보정량만큼 프리앰프를 낮춥니다</string>
 
     <!-- Settings page -->
     <string name="set_title">설정</string>
-    <string name="set_sub">사운드 처리와 사운드 스테이지 설정</string>
     <string name="set_language">언어</string>
     <string name="set_language_auto">자동 (%1$s)</string>
-    <string name="set_sound">사운드</string>
-    <string name="set_eq">이퀄라이저</string>
-    <string name="set_eq_sub">꺼도 라우드니스와 음상 위치는 계속 적용됩니다</string>
-    <string name="set_guard">깨짐 방지</string>
-    <string name="set_guard_sub">부스트로 풀 스케일을 넘는 피크를 잡아 줍니다</string>
     <string name="set_rate48">48 kHz 출력</string>
     <string name="set_rate48_sub">Android Auto 음악을 변환 없이 재생. 매번 확인하고 문제가 있으면 44.1 kHz로 돌아갑니다</string>
     <string name="set_rate48_for">Android Auto와 Bluetooth용. CarPlay는 자체 샘플레이트 유지</string>
@@ -176,7 +162,6 @@
 
     <!-- Status page -->
     <string name="status_title">상태</string>
-    <string name="status_sub">부팅 단계와 필터의 현재 상태</string>
     <string name="diag_title">진단</string>
     <string name="status_tile_boot">부팅 단계</string>
     <string name="status_tile_filter">EQ 필터</string>
@@ -268,7 +253,7 @@
 
     <!-- Diagnostics page -->
     <string name="diag_sub">문제 해결을 위한 로그와 보고서</string>
-    <string name="diag_back">상태로 돌아가기</string>
+    <string name="diag_back">로그로 돌아가기</string>
     <string name="diag_logs">로그</string>
     <string name="diag_detailed">상세 로그</string>
     <string name="diag_detailed_sub">모든 변경과 30초마다 오디오 요약을 기록합니다. 업데이트하면 다시 꺼집니다</string>

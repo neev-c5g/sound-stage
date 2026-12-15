@@ -13,6 +13,18 @@
     <string name="set_voice_sub">Solo CarPlay, con el micrófono abierto: reduce los graves más profundos y los agudos extremos y contiene los picos, para que una llamada alta no distorsione</string>
     <string name="set_usb_sub">Guarda Usuario 1 a 4 en una memoria USB, o los carga desde una</string>
     <string name="set_usb_open">Abrir</string>
-    <string name="loud_values">Realce máx. graves/agudos: %1$s. Completo con volumen %2$s o menos, nada desde %3$s</string>
-    <string name="loud_expert_hint">Para ajustar el realce usted mismo, elija Experto abajo.</string>
+    <string name="log_back">Volver a ajustes</string>
+    <string name="loud_t_bass">Realce máx. de graves</string>
+    <string name="loud_t_treble">Realce máx. de agudos</string>
+    <string name="loud_t_full">Realce completo</string>
+    <string name="loud_t_none">Sin realce</string>
+    <string name="loud_t_head">Margen (máx.)</string>
+    <string name="loud_t_at_most">Volumen %1$s o menos</string>
+    <string name="loud_t_at_least">Volumen %1$s o más</string>
+    <string name="loud_full_sub">Con este volumen o menos</string>
+    <string name="loud_none_sub">Con este volumen o más</string>
+    <string name="loud_desc_short">Devuelve los graves y agudos que se pierden a bajo volumen, según el volumen</string>
+    <string name="loud_custom">Propio</string>
+    <string name="loud_now_preamp">preamplificador %1$s</string>
+    <string name="loud_freq_title">Añadido con volumen %1$s</string>
 </resources>

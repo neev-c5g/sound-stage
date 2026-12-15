@@ -3,8 +3,6 @@
 <resources>
     <string name="common_another_app">Une autre app</string>
 
-    <!-- ==== EQ page: header -->
-    <string name="eq_title">Égaliseur</string>
     <string name="eq_easy">Simple</string>
     <string name="eq_expert">Expert</string>
     <string name="eq_live">Spectre</string>
@@ -68,7 +66,6 @@
 
     <!-- ==== Loudness page -->
     <string name="loud_title">Loudness</string>
-    <string name="loud_sub">Préserve l\'équilibre de la musique à faible volume</string>
     <string name="loud_on">Activé</string>
     <string name="loud_off">Désactivé</string>
     <string name="loud_reading">Lecture du volume du véhicule…</string>
@@ -79,26 +76,15 @@
     <string name="loud_now_treble">aigus %1$s</string>
     <string name="loud_now_off">désactivé</string>
     <string name="loud_next_start">au prochain démarrage</string>
-    <string name="loud_low">Bas</string>
-    <string name="loud_normal">Normal</string>
-    <string name="loud_strength">Intensité du renfort</string>
     <string name="loud_bass">Graves</string>
     <string name="loud_treble">Aigus</string>
     <string name="loud_shelf_below">plateau sous %1$s</string>
     <string name="loud_shelf_above">plateau au-dessus de %1$s</string>
-    <string name="loud_headroom">Marge</string>
-    <string name="loud_head_follow">Le préampli baisse de la valeur du renfort actuel</string>
 
     <!-- ==== Settings page -->
     <string name="set_title">Réglages</string>
-    <string name="set_sub">Traitement du son et NEEV Soundstage lui-même</string>
     <string name="set_language">Langue</string>
     <string name="set_language_auto">Automatique (%1$s)</string>
-    <string name="set_sound">Son</string>
-    <string name="set_eq">Égaliseur</string>
-    <string name="set_eq_sub">Désactivé : Loudness et Position du son restent actifs</string>
-    <string name="set_guard">Limiteur</string>
-    <string name="set_guard_sub">Retient les crêtes poussées au-delà de la pleine échelle</string>
     <string name="set_rate48">Sortie à 48 kHz</string>
     <string name="set_rate48_sub">Musique d\'Android Auto sans conversion. Vérifiée chaque fois; sinon, retour à 44,1 kHz</string>
     <string name="set_rate48_for">Pour Android Auto et Bluetooth. CarPlay garde sa fréquence</string>
@@ -177,7 +163,6 @@
 
     <!-- ==== Status page -->
     <string name="status_title">État</string>
-    <string name="status_sub">Ce qu\'indiquent le script de démarrage et le filtre</string>
     <string name="diag_title">Diagnostic</string>
     <string name="status_tile_boot">Script de démarrage</string>
     <string name="status_tile_filter">Filtre EQ</string>
@@ -269,7 +254,7 @@
 
     <!-- ==== Diagnostics page -->
     <string name="diag_sub">Journaux et rapports pour le dépannage</string>
-    <string name="diag_back">Retour à État</string>
+    <string name="diag_back">Retour au journal</string>
     <string name="diag_logs">Journaux</string>
     <string name="diag_detailed">Journal détaillé</string>
     <string name="diag_detailed_sub">Chaque changement, et un résumé audio toutes les 30 s. Désactivé à chaque mise à jour</string>

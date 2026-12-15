@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.10";
+    static final String VERSION = "1.0.11";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -150,6 +150,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     /** 1.0.10: the Loudness editors (bass, treble, the volume range): shown in Expert mode only. */
     private final java.util.ArrayList<View> loudExpertViews = new java.util.ArrayList<View>();
     private TextView loudEasyHint;
+    private View loudTableView;
+    private LoudFreq loudFreq;
     private LoudGraph loudGraph;
     /** Undo: the EQ as it was before each change (newest first), and what a change in progress started from. */
     private final ArrayDeque<EqSettings> undo = new ArrayDeque<EqSettings>();
@@ -369,6 +371,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             showPage(NavRail.STATUS);
             return;
         }
+        if (page == NavRail.STATUS) {
+            showPage(NavRail.SETTINGS);
+            return;
+        }
         super.onBackPressed();
     }
 
@@ -381,8 +387,9 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private void showPage(int p) {
         page = p;
         for (int i = 0; i < pages.length; i++) pages[i].setVisibility(i == p ? View.VISIBLE : View.GONE);
-        rail.select(p == DIAG ? NavRail.STATUS : p);
-        for (int i = 0; i < topTabs.length; i++) Ui.chipSelected(topTabs[i], i == (p == DIAG ? NavRail.STATUS : p));
+        int tab = p == DIAG || p == NavRail.STATUS ? NavRail.SETTINGS : p;
+        rail.select(tab);
+        for (int i = 0; i < topTabs.length; i++) Ui.chipSelected(topTabs[i], i == tab);
         updatePoll();
         applyViews();
         refresh();
@@ -945,6 +952,13 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         if (liftPresetChips[Loudness.CUSTOM] == null) return;
         for (View v : loudExpertViews) v.setVisibility(s.expert ? View.VISIBLE : View.GONE);
         loudEasyHint.setVisibility(s.expert ? View.GONE : View.VISIBLE);
+        loudTableView.setVisibility(s.expert ? View.GONE : View.VISIBLE);
+        loudGraph.setDraggable(s.expert);
+        for (int r = 0; r < loudCells.length; r++)
+            for (int c = 0; c < 3; c++) {
+                loudCells[r][c].setTextColor(c == s.liftPreset ? Ui.PRIMARY : r == 0 ? Ui.ON_SURFACE_VAR : Ui.ON_SURFACE);
+                loudCells[r][c].setTypeface(Typeface.DEFAULT, c == s.liftPreset ? Typeface.BOLD : Typeface.NORMAL);
+            }
         liftPresetChips[Loudness.CUSTOM].setVisibility(s.expert || s.liftPreset == Loudness.CUSTOM ? View.VISIBLE : View.GONE);
     }
 
@@ -1614,14 +1628,19 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         int cut = Loudness.preampCut(s);
         setText(loudHeadValue, L.num(Loudness.cutDb(cut)));
         loudHeadValue.setTextColor(cut > 0 ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
+        // 1.0.11: the preamp it takes now, in the readout (was its own row)
+        if (vol >= 0 && s.liftOn) setText(liftReadout, t + " · " + L.s(R.string.loud_now_preamp, L.num(Loudness.cutDb(cut))));
+        int top = Math.max(6, (int) Math.ceil(Math.max(s.bassLift, s.trebleLift) / 200.0) * 2);
+        loudFreq.setValues(s.liftOn, s.liftOn ? Loudness.nowLo : 0, s.liftOn ? Loudness.nowHi : 0, s.bassLiftHz, s.trebleLiftHz, top,
+                L.s(R.string.loud_freq_title, vol < 0 ? "-" : String.valueOf(vol)));
     }
 
     private void updateLoudViews() {
         if (swLoud == null) return;
         swLoud.setOn(s.liftOn, true);
         setText(liftOnLabel, L.s(s.liftOn ? R.string.loud_on : R.string.loud_off));
-        setText(lowValue, "≤ " + s.lowVol);
-        setText(normalValue, "≥ " + s.normalVol);
+        setText(lowValue, L.s(R.string.loud_t_at_most, s.lowVol));
+        setText(normalValue, L.s(R.string.loud_t_at_least, s.normalVol));
         setText(bassLiftValue, L.num(Loudness.db(s.bassLift)));
         setText(bassLiftSub, L.s(R.string.loud_shelf_below, Loudness.hz(s.bassLiftHz)));
         setText(bassLiftHz, L.num(Loudness.hz(s.bassLiftHz)));
@@ -1688,129 +1707,163 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         return row;
     }
 
+    /** 1.0.11: one row of the Expert editors: the name and what it is, the value, then - and + (held: repeats). */
+    private LinearLayout rangeRow(String title, String sub, TextView[] valueOut, final boolean lowPoint) {
+        LinearLayout row = new FitRow(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout tx = new LinearLayout(this);
+        tx.setOrientation(LinearLayout.VERTICAL);
+        tx.addView(Ui.text(this, title, 17, Ui.ON_SURFACE, true));
+        TextView st = Ui.text(this, sub, 13.5f, Ui.ON_SURFACE_VAR, false);
+        st.setSingleLine(true);
+        tx.addView(st);
+        row.addView(tx, lp(0, WRAP, 1f));
+        TextView v = Ui.text(this, "", 18, Ui.ON_SURFACE, true);
+        v.setPadding(0, 0, dp(12), 0);
+        row.addView(v);
+        valueOut[0] = v;
+        addSteppers(row, new View.OnClickListener() {
+            public void onClick(View vw) {
+                stepLoudRange(lowPoint, -1);
+            }
+        }, new View.OnClickListener() {
+            public void onClick(View vw) {
+                stepLoudRange(lowPoint, 1);
+            }
+        });
+        return row;
+    }
+
+    /** 1.0.11: Easy's table: Gentle, Moderate and Strong side by side (the one chosen in the accent). */
+    private final TextView[][] loudCells = new TextView[6][3];
+
+    private LinearLayout loudTable() {
+        LinearLayout tb = new LinearLayout(this);
+        tb.setOrientation(LinearLayout.VERTICAL);
+        String[] rows = {"", L.s(R.string.loud_t_bass), L.s(R.string.loud_t_treble), L.s(R.string.loud_t_full),
+                L.s(R.string.loud_t_none), L.s(R.string.loud_t_head)};
+        for (int r = 0; r < rows.length; r++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(Ui.text(this, rows[r], 15, Ui.ON_SURFACE_VAR, false), lp(0, WRAP, 1.5f));
+            for (int c = 0; c < 3; c++) {
+                int[] v = Loudness.preset(c);
+                String s = r == 0 ? L.say(Loudness.PRESET_NAMES[c])
+                        : r == 1 ? L.num(Loudness.db(v[0]))
+                        : r == 2 ? L.num(Loudness.db(v[1]))
+                        : r == 3 ? L.s(R.string.loud_t_at_most, v[2])
+                        : r == 4 ? L.s(R.string.loud_t_at_least, v[3])
+                        : L.num(Loudness.cutDb(Math.max(v[0], v[1])));
+                TextView cell = Ui.text(this, s, 15, Ui.ON_SURFACE, false);
+                cell.setGravity(Gravity.CENTER);
+                cell.setSingleLine(true);
+                loudCells[r][c] = cell;
+                row.addView(cell, lp(0, WRAP, 1f));
+            }
+            row.setPadding(0, dp(4), 0, dp(4));
+            tb.addView(row);
+            if (r < rows.length - 1) tb.addView(Ui.divider(this));
+        }
+        return tb;
+    }
+
     private View buildLoudPage() {
         LinearLayout pg = pageLayout();
-        LinearLayout h = headerLine(L.s(R.string.loud_title), L.s(R.string.loud_sub));
+        LinearLayout cols = new LinearLayout(this);
+        cols.setBaselineAligned(false);
+        cols.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams clp = lp(MATCH, 0, 1f);
+        clp.setMargins(0, 0, 0, dp(10));
+        pg.addView(cols, clp);
+        loudExpertViews.clear();
+
+        // left: the switch and the strengths; Easy: what each strength does; Expert: the editors
+        LinearLayout sc = Ui.card(this, null);
+        sc.addView(Ui.text(this, L.s(R.string.loud_title), 19, Ui.ON_SURFACE, true));
+        loudEasyHint = Ui.text(this, L.s(R.string.loud_desc_short), 14, Ui.ON_SURFACE_VAR, false);
+        loudEasyHint.setPadding(0, dp(4), 0, 0);
+        loudEasyHint.setSingleLine(true);
+        loudEasyHint.setEllipsize(TextUtils.TruncateAt.END);
+        sc.addView(loudEasyHint);
+        LinearLayout top = new FitRow(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(0, dp(10), 0, dp(8));
         swLoud = new MSwitch(this);
+        swLoud.setLabel(L.s(R.string.loud_title));
         swLoud.setListener(new MSwitch.Listener() {
             public void onSwitch(MSwitch sw, boolean on) {
                 setLoud(on);
             }
         });
-        h.addView(new View(this), lp(dp(20), 1, 0));
-        liftOnLabel = Ui.text(this, L.s(R.string.loud_off), 18, Ui.ON_SURFACE, true);
-        liftOnLabel.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                swLoud.performClick();
-            }
-        });
-        h.addView(liftOnLabel);
-        h.addView(swLoud, lp(dp(68), dp(44), 0));
-        pg.addView(h, lp(MATCH, dp(HEADER_DP), 0));
-        LinearLayout cols = new LinearLayout(this);
-        cols.setBaselineAligned(false);
-        cols.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams clp = lp(MATCH, 0, 1f);
-        clp.setMargins(0, dp(10), 0, 0);
-        pg.addView(cols, clp);
+        top.addView(swLoud, lp(dp(150), dp(46), 0));
+        LinearLayout chips = new LinearLayout(this);
+        chips.setBackground(Ui.round(Ui.SURFACE_HI, dp(10)));
+        chips.setPadding(dp(4), dp(4), dp(4), dp(4));
+        for (int i = 0; i < liftPresetChips.length; i++) {
+            final int p = i;
+            liftPresetChips[i] = Ui.chip(this, i == Loudness.CUSTOM ? L.s(R.string.loud_custom) : L.say(Loudness.PRESET_NAMES[i]),
+                    new View.OnClickListener() {
+                        public void onClick(View v) {
+                            setLoudPreset(p);
+                        }
+                    });
+            liftPresetChips[i].setSingleLine(true);
+            liftPresetChips[i].setPadding(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams cl = lp(0, MATCH, 1f);
+            if (i > 0) cl.setMargins(dp(4), 0, 0, 0);
+            chips.addView(liftPresetChips[i], cl);
+        }
+        LinearLayout.LayoutParams chl = lp(0, dp(46), 1f);
+        chl.setMargins(dp(10), 0, 0, 0);
+        top.addView(chips, chl);
+        sc.addView(top);
+        loudTableView = loudTable();
+        sc.addView(loudTableView);
+        View[] ed = {loudRow(L.s(R.string.loud_bass), true), Ui.divider(this), loudRow(L.s(R.string.loud_treble), false),
+                Ui.divider(this)};
+        for (View v : ed) {
+            sc.addView(v);
+            loudExpertViews.add(v);
+        }
+        TextView[] out = new TextView[1];
+        View r1 = rangeRow(L.s(R.string.loud_t_full), L.s(R.string.loud_full_sub), out, true);
+        lowValue = out[0];
+        View r2 = rangeRow(L.s(R.string.loud_t_none), L.s(R.string.loud_none_sub), out, false);
+        normalValue = out[0];
+        View dv = Ui.divider(this);
+        sc.addView(r1);
+        sc.addView(dv);
+        sc.addView(r2);
+        loudExpertViews.add(r1);
+        loudExpertViews.add(dv);
+        loudExpertViews.add(r2);
+        cols.addView(L.longer() ? scroller(sc) : sc, lp(0, MATCH, 1f));
+        cols.addView(new View(this), lp(dp(12), 1, 0));
 
-        // the graph card: the readout, the graph, and the range's steppers under a divider
+        // right: the readout, then the lift over the volume and over frequency
         LinearLayout gc = Ui.card(this, null);
         liftReadout = Ui.text(this, "", 16, Ui.ON_SURFACE, false);
         liftReadout.setSingleLine(true);
         liftReadout.setEllipsize(TextUtils.TruncateAt.END);
         gc.addView(liftReadout);
+        LinearLayout graphs = new LinearLayout(this);
+        graphs.setOrientation(LinearLayout.HORIZONTAL);
         loudGraph = new LoudGraph(this);
         loudGraph.setListener(this);
+        graphs.addView(loudGraph, lp(0, MATCH, 1.15f));
+        graphs.addView(new View(this), lp(dp(10), 1, 0));
+        loudFreq = new LoudFreq(this);
+        graphs.addView(loudFreq, lp(0, MATCH, 1f));
         LinearLayout.LayoutParams gl = lp(MATCH, 0, 1f);
-        gl.setMargins(0, dp(8), 0, dp(8));
-        gc.addView(loudGraph, gl);
-        loudExpertViews.clear();
-        View rd = Ui.divider(this);
-        gc.addView(rd);
-        loudExpertViews.add(rd);
-        LinearLayout rr = new FitRow(this);
-        rr.setGravity(Gravity.CENTER_VERTICAL);
-        rr.setPadding(0, dp(10), 0, 0);
-        rr.addView(Ui.text(this, L.s(R.string.loud_low), 17, Ui.ON_SURFACE, false));
-        lowValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
-        lowValue.setPadding(dp(10), 0, 0, 0);
-        rr.addView(lowValue, lp(0, WRAP, 1f));
-        addSteppers(rr, new View.OnClickListener() {
-            public void onClick(View v) {
-                stepLoudRange(true, -1);
-            }
-        }, new View.OnClickListener() {
-            public void onClick(View v) {
-                stepLoudRange(true, 1);
-            }
-        });
-        rr.addView(new View(this), lp(dp(26), 1, 0));
-        rr.addView(Ui.text(this, L.s(R.string.loud_normal), 17, Ui.ON_SURFACE, false));
-        normalValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
-        normalValue.setPadding(dp(10), 0, 0, 0);
-        rr.addView(normalValue, lp(0, WRAP, 1f));
-        addSteppers(rr, new View.OnClickListener() {
-            public void onClick(View v) {
-                stepLoudRange(false, -1);
-            }
-        }, new View.OnClickListener() {
-            public void onClick(View v) {
-                stepLoudRange(false, 1);
-            }
-        });
-        gc.addView(rr);
-        loudExpertViews.add(rr);
-        cols.addView(gc, lp(0, MATCH, 1.27f));
-        cols.addView(new View(this), lp(dp(16), 1, 0));
+        gl.setMargins(0, dp(8), 0, 0);
+        gc.addView(graphs, gl);
+        cols.addView(gc, lp(0, MATCH, 1.35f));
+        // (kept for the readout's code; the headroom is in the readout and Easy's table now)
+        liftOnLabel = Ui.text(this, "", 16, Ui.ON_SURFACE, false);
+        loudHeadValue = Ui.text(this, "", 16, Ui.ON_SURFACE, false);
 
-        // the settings card: Lift Strength, its presets, bass, treble, headroom
-        LinearLayout sc = Ui.card(this, null);
-        sc.addView(Ui.text(this, L.s(R.string.loud_strength), 19, Ui.ON_SURFACE, true));
-        LinearLayout chips = new FitRow(this);
-        chips.setPadding(0, dp(12), 0, dp(12));
-        for (int i = 0; i < liftPresetChips.length; i++) {
-            final int p = i;
-            liftPresetChips[i] = Ui.chip(this, L.say(Loudness.PRESET_NAMES[i]), new View.OnClickListener() {
-                public void onClick(View v) {
-                    setLoudPreset(p);
-                }
-            });
-            LinearLayout.LayoutParams cl = lp(WRAP, dp(42), 0);
-            cl.setMargins(0, 0, dp(8), 0);
-            chips.addView(liftPresetChips[i], cl);
-        }
-        sc.addView(chips);
-        // 1.0.10: what each strength lifts, so the choice says what it changes
-        TextView values = Ui.text(this, Loudness.presetsLine(), 15, Ui.ON_SURFACE_VAR, false);
-        values.setPadding(0, 0, 0, dp(10));
-        sc.addView(values);
-        loudEasyHint = Ui.text(this, L.s(R.string.loud_expert_hint), 15, Ui.ON_SURFACE_VAR, false);
-        loudEasyHint.setPadding(0, 0, 0, dp(10));
-        sc.addView(loudEasyHint);
-        View[] ed = {Ui.divider(this), loudRow(L.s(R.string.loud_bass), true), Ui.divider(this),
-                loudRow(L.s(R.string.loud_treble), false)};
-        for (View v : ed) {
-            sc.addView(v);
-            loudExpertViews.add(v);
-        }
-        sc.addView(Ui.divider(this));
-        LinearLayout hr = new FitRow(this);
-        hr.setGravity(Gravity.CENTER_VERTICAL);
-        hr.setPadding(0, dp(10), 0, 0);
-        hr.addView(Ui.text(this, L.s(R.string.loud_headroom), 18, Ui.ON_SURFACE, false), lp(0, WRAP, 1f));
-        // 1.0.7: no choice any more: the preamp follows the lift (the value is the headroom taken now)
-        loudHeadValue = Ui.text(this, "", 19, Ui.ON_SURFACE, true);
-        hr.addView(loudHeadValue);
-        sc.addView(hr);
-        loudHeadSub = Ui.text(this, L.s(R.string.loud_head_follow), 15, Ui.ON_SURFACE_VAR, false);
-        loudHeadSub.setPadding(0, dp(8), 0, 0);
-        loudHeadSub.setSingleLine(true);
-        loudHeadSub.setEllipsize(TextUtils.TruncateAt.END);
-        sc.addView(loudHeadSub);
-        cols.addView(L.longer() ? scroller(sc) : sc, lp(0, MATCH, 1f));
-        clp.setMargins(0, dp(10), 0, dp(10));
-        // 1.0.10: Easy | Expert at the same place as on the Equalizer (Expert opens Custom and the editors)
+        // Easy | Expert at the same place as on the Equalizer (Expert opens Custom and the editors)
         LinearLayout row = new FitRow(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         loudModeSeg = new Ui.Seg(this, new String[] {L.s(R.string.eq_easy), L.s(R.string.eq_expert)}, new Ui.Seg.Listener() {
@@ -3145,11 +3198,12 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
     /** Updates the visible page from the snapshot (no file reads). */
     private void applyViews() {
-        if (page == NavRail.EQ) updateEqHeader();
-        else if (page == NavRail.SETTINGS) {
+        updateEqHeader(); // (the line under the app's name, on every page)
+        if (page == NavRail.SETTINGS) {
             syncConverterViews();
             syncOutputViews();
             syncCpwViews();
+            refreshStatus();
         } else if (page == NavRail.STATUS) refreshStatus();
         else if (page == DIAG) refreshDiag();
         else if (page == NavRail.POSITION) updatePositionViews();
@@ -3305,13 +3359,13 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         if (d.getWidth() <= 0) return;
         android.graphics.Paint p = new android.graphics.Paint();
         p.set(d.getPaint());
-        p.setTextSize(14.5f * getResources().getDisplayMetrics().scaledDensity);
+        p.setTextSize(13f * getResources().getDisplayMetrics().scaledDensity);
         int lines = 0;
         // (an estimate: a line wraps a little before it is full)
         for (String l : text.split("\n")) lines += (int) Math.ceil(Math.max(1f, p.measureText(l)) / (d.getWidth() * 0.97f));
         boolean small = lines > 2;
-        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, small ? 12.4f : 14.5f);
-        d.setLineSpacing(0, small ? 1f : 1.1f);
+        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, small ? 11.5f : 13f);
+        d.setLineSpacing(0, 1f);
     }
 
     /** Sets the text only when it changed (setText alone lays the view out again). */
@@ -3359,8 +3413,18 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(4), dp(18), dp(4));
         bar.setBackgroundColor(Ui.RAIL);
-        TextView brand = Ui.text(this, L.s(R.string.stage_brand), 17, Ui.PRIMARY, true);
-        bar.addView(brand, lp(dp(230), WRAP, 0));
+        // 1.0.11: the app's name with the EQ's line under it (was a header on each page: the room goes to the pages)
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        brand.addView(Ui.text(this, L.s(R.string.app_name), 21, Ui.ON_SURFACE, true));
+        eqSubtitle = Ui.text(this, "", 14, Ui.ON_SURFACE_VAR, false);
+        eqSubtitle.setSingleLine(true);
+        eqSubtitle.setEllipsize(TextUtils.TruncateAt.END);
+        eqSubtitle.setPadding(0, dp(2), 0, 0);
+        brand.addView(eqSubtitle);
+        LinearLayout.LayoutParams bl = lp(dp(236), WRAP, 0);
+        bl.setMargins(0, 0, dp(10), 0);
+        bar.addView(brand, bl);
         int[] tabLabels = {R.string.rail_eq, R.string.rail_position, R.string.rail_loudness, R.string.rail_settings, R.string.rail_status};
         for (int i = 0; i < topTabs.length; i++) {
             final int target = i;
@@ -3371,9 +3435,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             tab.setMargins(dp(3), 0, dp(3), 0);
             bar.addView(topTabs[i], tab);
             // 1.0.8: Positional Sound is gone from the app (its page stays built, never shown)
-            if (i == NavRail.POSITION) topTabs[i].setVisibility(View.GONE);
+            // 1.0.11: Status is part of Settings (its log has a page of its own, opened from there)
+            if (i == NavRail.POSITION || i == NavRail.STATUS) topTabs[i].setVisibility(View.GONE);
         }
-        main.addView(bar, lp(MATCH, dp(58), 0));
+        main.addView(bar, lp(MATCH, dp(60), 0));
         FrameLayout content = new FrameLayout(this);
         main.addView(content, lp(MATCH, 0, 1f));
         root.addView(main, new FrameLayout.LayoutParams(MATCH, MATCH));
@@ -3495,10 +3560,6 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
     private View buildEqPage() {
         LinearLayout pg = pageLayout();
-        TextView[] sub = new TextView[1];
-        LinearLayout h = header(L.s(R.string.eq_title), "", sub);
-        eqSubtitle = sub[0];
-        pg.addView(h, lp(MATCH, dp(48), 0));
 
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.HORIZONTAL);
@@ -3569,7 +3630,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         cl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
         body.addView(col, cl);
         LinearLayout.LayoutParams plp = lp(MATCH, 0, 1f);
-        plp.setMargins(0, dp(6), 0, dp(10));
+        plp.setMargins(0, 0, 0, dp(10));
         pg.addView(body, plp);
 
         // the bottom row: Easy | Expert, Flat (and Expert's band buttons), User 1-4, then the presets
@@ -3900,52 +3961,122 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         return sv;
     }
 
+    /**
+     * 1.0.11: a setting as one wide button, like the simulator's: its name and what it does on the left,
+     * the light bar on the right; a tap anywhere toggles. subOut gets the line under the name.
+     */
+    private FrameLayout wideToggle(String title, String sub, MSwitch sw, TextView[] subOut) {
+        FrameLayout f = new FrameLayout(this);
+        f.setMinimumHeight(dp(58));
+        sw.setLabel("");
+        f.addView(sw, new FrameLayout.LayoutParams(MATCH, MATCH));
+        LinearLayout tx = new LinearLayout(this);
+        tx.setOrientation(LinearLayout.VERTICAL);
+        tx.setPadding(dp(16), dp(8), dp(64), dp(8));
+        tx.addView(Ui.text(this, title, 18, Ui.ON_SURFACE, true));
+        TextView st = Ui.text(this, sub, 14, Ui.ON_SURFACE_VAR, false);
+        st.setPadding(0, dp(2), 0, 0);
+        st.setMaxLines(2);
+        st.setEllipsize(TextUtils.TruncateAt.END);
+        tx.addView(st);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL);
+        f.addView(tx, tl);
+        if (subOut != null) subOut[0] = st;
+        return f;
+    }
+
+    private LinearLayout.LayoutParams gapBelow() {
+        LinearLayout.LayoutParams l = lp(MATCH, WRAP, 0);
+        l.setMargins(0, 0, 0, dp(8));
+        return l;
+    }
+
+    /** 1.0.11: Settings and Status on one page: the settings on the left, the state of the moment on the right. */
     private View buildSettingsPage() {
         LinearLayout pg = pageLayout();
-        LinearLayout h = headerLine(L.s(R.string.set_title), L.s(R.string.set_sub));
-        h.addView(Ui.text(this, L.s(R.string.set_language), 16, Ui.ON_SURFACE_VAR, false));
-        h.addView(new View(this), lp(dp(12), 1, 0));
+        LinearLayout cols = new LinearLayout(this);
+        cols.setOrientation(LinearLayout.HORIZONTAL);
+        cols.setBaselineAligned(false);
+        pg.addView(cols, lp(MATCH, 0, 1f));
+
+        // ---- left: the settings
+        LinearLayout left = Ui.card(this, null);
+        LinearLayout lh = new FitRow(this);
+        lh.setGravity(Gravity.CENTER_VERTICAL);
+        lh.addView(Ui.text(this, L.s(R.string.set_title), 19, Ui.ON_SURFACE, true), lp(0, WRAP, 1f));
+        lh.addView(Ui.text(this, L.s(R.string.set_language), 15, Ui.ON_SURFACE_VAR, false));
+        lh.addView(new View(this), lp(dp(10), 1, 0));
         langBtn = Ui.button(this, "", Ui.OUTLINED, new View.OnClickListener() {
             public void onClick(View v) {
                 askLanguage(false);
             }
         });
-        h.addView(langBtn, lp(WRAP, dp(HEADER_BUTTON_DP), 0));
+        lh.addView(langBtn, lp(WRAP, dp(38), 0));
         Ui.DownIcon down = new Ui.DownIcon(Ui.PRIMARY);
         down.setBounds(0, 0, dp(10), dp(10));
         langBtn.setCompoundDrawables(null, null, down, null);
         langBtn.setCompoundDrawablePadding(dp(9));
         syncLanguageView();
-        pg.addView(h, lp(MATCH, dp(HEADER_DP), 0));
-        LinearLayout cols = new LinearLayout(this);
-        cols.setOrientation(LinearLayout.HORIZONTAL);
-        cols.setPadding(0, dp(10), 0, 0);
-        pg.addView(scroller(cols), lp(MATCH, 0, 1f));
+        left.addView(lh);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(8), 0, 0);
+        LinearLayout.LayoutParams sl = lp(MATCH, 0, 1f);
+        left.addView(scroller(list), sl);
 
-        LinearLayout sound = Ui.card(this, L.s(R.string.set_sound));
+        // (the EQ and No distortion switches are on the Equalizer page; these two stay for the code that syncs them)
         swEq = new MSwitch(this);
         swEq.setListener(new MSwitch.Listener() {
             public void onSwitch(MSwitch sw, boolean on) {
                 setEq(on);
             }
         });
-        sound.addView(Ui.switchRow(this, L.s(R.string.set_eq), L.s(R.string.set_eq_sub), swEq));
         swGuard = new MSwitch(this);
         swGuard.setListener(new MSwitch.Listener() {
             public void onSwitch(MSwitch sw, boolean on) {
                 setGuard(on);
             }
         });
-        sound.addView(Ui.switchRow(this, L.s(R.string.set_guard), L.s(R.string.set_guard_sub), swGuard));
+        TextView[] out = new TextView[1];
         swRate48 = new MSwitch(this);
         swRate48.setListener(new MSwitch.Listener() {
             public void onSwitch(MSwitch sw, boolean on) {
                 setRate48(on);
             }
         });
-        LinearLayout r48 = Ui.switchRow(this, L.s(R.string.set_rate48), L.s(R.string.set_rate48_sub), swRate48);
-        rate48Sub = (TextView) ((LinearLayout) r48.getChildAt(0)).getChildAt(1);
-        sound.addView(r48);
+        list.addView(wideToggle(L.s(R.string.set_rate48), L.s(R.string.set_rate48_sub), swRate48, out), gapBelow());
+        rate48Sub = out[0];
+        // EQ on CarPlay (0.7.4: on by default; one switch for the layer in the CarPlay app and its EQ)
+        swCp = new MSwitch(this);
+        swCp.setOn(s.cpEq, false);
+        swCp.setListener(new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                setCarPlay(on);
+            }
+        });
+        list.addView(wideToggle(L.s(R.string.set_cp), "", swCp, out), gapBelow());
+        cpSub = out[0];
+        // 1.0.9: CarPlay calls and Siri, while the microphone is open: bass below 160 Hz, the top end cut, peaks held (off by default)
+        swVoice = new MSwitch(this);
+        swVoice.setOn(voiceTame(), false);
+        swVoice.setListener(new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, final boolean on) {
+                Bg.run(new Runnable() {
+                    public void run() {
+                        setVoiceTame(on);
+                    }
+                });
+            }
+        });
+        list.addView(wideToggle(L.s(R.string.set_voice), L.s(R.string.set_voice_sub), swVoice, null), gapBelow());
+        swMaster = new MSwitch(this);
+        swMaster.setOn(true, false);
+        swMaster.setListener(new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                askMaster(on);
+            }
+        });
+        list.addView(wideToggle(L.s(R.string.app_name), L.s(R.string.set_master_sub), swMaster, null), gapBelow());
         // the converter: three chips with its status underneath
         LinearLayout chips = new FitRow(this);
         chips.setGravity(Gravity.CENTER_VERTICAL);
@@ -3960,128 +4091,104 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             cl.setMargins(i == 0 ? 0 : dp(8), 0, 0, 0);
             chips.addView(convChips[i], cl);
         }
-        LinearLayout convRow = Ui.actionRow(this, L.s(R.string.set_conv), null, chips);
-        sound.addView(convRow);
-        convLine = Ui.text(this, "", 15, Ui.ON_SURFACE_VAR, false);
-        convLine.setLineSpacing(0, 1.1f);
+        list.addView(Ui.actionRow(this, L.s(R.string.set_conv), null, chips));
+        convLine = Ui.text(this, "", 14, Ui.ON_SURFACE_VAR, false);
         convLine.setPadding(0, 0, 0, dp(4));
-        convLine.setMaxLines(3);
+        convLine.setMaxLines(2);
         convLine.setEllipsize(TextUtils.TruncateAt.END);
-        sound.addView(convLine);
-        cols.addView(sound, lp(0, WRAP, 1.1f));
-        cols.addView(new View(this), lp(dp(16), 1, 0));
-
-        LinearLayout eng = Ui.card(this, L.s(R.string.app_name));
-        swMaster = new MSwitch(this);
-        swMaster.setOn(true, false);
-        swMaster.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                askMaster(on);
-            }
-        });
-        eng.addView(Ui.switchRow(this, L.s(R.string.app_name), L.s(R.string.set_master_sub), swMaster));
-        // EQ on CarPlay (0.7.4: on by default; one switch for the layer in the CarPlay app and its EQ)
-        swCp = new MSwitch(this);
-        swCp.setOn(s.cpEq, false);
-        swCp.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                setCarPlay(on);
-            }
-        });
-        LinearLayout cpRow = Ui.switchRow(this, L.s(R.string.set_cp), "", swCp);
-        cpSub = (TextView) ((LinearLayout) cpRow.getChildAt(0)).getChildAt(1);
-        eng.addView(cpRow);
-        // 1.0.9: CarPlay calls and Siri, while the microphone is open: bass below 160 Hz, the top end cut, peaks held (off by default)
-        swVoice = new MSwitch(this);
-        swVoice.setOn(voiceTame(), false);
-        swVoice.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, final boolean on) {
-                Bg.run(new Runnable() {
-                    public void run() {
-                        setVoiceTame(on);
-                    }
-                });
-            }
-        });
-        eng.addView(Ui.switchRow(this, L.s(R.string.set_voice), L.s(R.string.set_voice_sub), swVoice));
-        eng.addView(Ui.actionRow(this, L.s(R.string.set_restart), L.s(R.string.set_restart_sub),
-                Ui.button(this, L.s(R.string.set_restart_button), Ui.TONAL, new View.OnClickListener() {
-                    public void onClick(View v) {
-                        askRestart();
-                    }
-                })));
+        list.addView(convLine);
+        list.addView(Ui.divider(this));
         // 1.0.10: User 1-4 to or from a USB stick (was the EQ page's "Curves on USB")
-        eng.addView(Ui.actionRow(this, L.s(R.string.eq_curves), L.s(R.string.set_usb_sub),
+        list.addView(Ui.actionRow(this, L.s(R.string.eq_curves), L.s(R.string.set_usb_sub),
                 Ui.button(this, L.s(R.string.set_usb_open), Ui.TONAL, new View.OnClickListener() {
                     public void onClick(View v) {
                         askCurves();
                     }
                 })));
-        eng.addView(Ui.actionRow(this, L.s(R.string.set_factory), L.s(R.string.set_factory_sub),
+        list.addView(Ui.actionRow(this, L.s(R.string.set_restart), L.s(R.string.set_restart_sub),
+                Ui.button(this, L.s(R.string.set_restart_button), Ui.TONAL, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        askRestart();
+                    }
+                })));
+        list.addView(Ui.actionRow(this, L.s(R.string.set_factory), L.s(R.string.set_factory_sub),
                 Ui.button(this, L.s(R.string.set_factory_open), Ui.TONAL, new View.OnClickListener() {
                     public void onClick(View v) {
                         openFactory(".sound.AudioTune", "sound settings", R.string.msg_open_failed);
                     }
                 })));
-        cols.addView(eng, lp(0, WRAP, 1f));
+        cols.addView(left, lp(0, MATCH, 1f));
+        cols.addView(new View(this), lp(dp(12), 1, 0));
+
+        // ---- right: the state of the moment (the log and the diagnostics have pages of their own)
+        LinearLayout right = Ui.card(this, null);
+        LinearLayout rh = new FitRow(this);
+        rh.setGravity(Gravity.CENTER_VERTICAL);
+        rh.addView(Ui.text(this, L.s(R.string.status_title), 19, Ui.ON_SURFACE, true), lp(0, WRAP, 1f));
+        rh.addView(Ui.button(this, L.s(R.string.status_log), Ui.TONAL, new View.OnClickListener() {
+            public void onClick(View v) {
+                showPage(NavRail.STATUS);
+            }
+        }), lp(WRAP, dp(38), 0));
+        rh.addView(new View(this), lp(dp(8), 1, 0));
+        rh.addView(Ui.button(this, L.s(R.string.diag_title), Ui.TONAL, new View.OnClickListener() {
+            public void onClick(View v) {
+                showPage(DIAG);
+            }
+        }), lp(WRAP, dp(38), 0));
+        right.addView(rh);
+        LinearLayout tiles = new LinearLayout(this);
+        tiles.setOrientation(LinearLayout.VERTICAL);
+        tiles.setPadding(0, dp(4), 0, 0);
+        for (int i = 0; i < TILE_NAMES.length; i++) {
+            LinearLayout r = new LinearLayout(this);
+            r.setOrientation(LinearLayout.HORIZONTAL);
+            r.setPadding(0, dp(6), 0, dp(6));
+            TextView k = Ui.text(this, L.s(TILE_NAMES[i]), 14, Ui.ON_SURFACE_VAR, false);
+            r.addView(k, lp(dp(96), WRAP, 0));
+            LinearLayout v = new LinearLayout(this);
+            v.setOrientation(LinearLayout.VERTICAL);
+            tileValue[i] = Ui.text(this, "-", 16.5f, Ui.ON_SURFACE, true);
+            tileValue[i].setSingleLine(true);
+            tileValue[i].setEllipsize(TextUtils.TruncateAt.END);
+            v.addView(tileValue[i]);
+            tileDetail[i] = Ui.text(this, "", 13, Ui.ON_SURFACE_VAR, false);
+            tileDetail[i].setMaxLines(2);
+            tileDetail[i].setEllipsize(TextUtils.TruncateAt.END);
+            v.addView(tileDetail[i]);
+            r.addView(v, lp(0, WRAP, 1f));
+            tiles.addView(r);
+            if (i < TILE_NAMES.length - 1) tiles.addView(Ui.divider(this));
+        }
+        right.addView(scroller(tiles), lp(MATCH, 0, 1f));
+        cols.addView(right, lp(0, MATCH, 1.05f));
         return pg;
     }
 
     private static final int[] TILE_NAMES = {R.string.status_tile_boot, R.string.status_tile_filter, R.string.status_tile_output,
             R.string.status_tile_processing, R.string.status_tile_levels, R.string.status_tile_app};
 
+    /** 1.0.11: the log, on a page of its own (opened from Settings' Status card; Back returns there). */
     private View buildStatusPage() {
         LinearLayout pg = pageLayout();
-        LinearLayout h = headerLine(L.s(R.string.status_title), L.s(R.string.status_sub));
-        headerButton(h, L.s(R.string.diag_title), Ui.TONAL, new View.OnClickListener() {
-            public void onClick(View v) {
-                showPage(DIAG);
-            }
-        });
-        pg.addView(h, lp(MATCH, dp(HEADER_DP), 0));
-        LinearLayout cols = new LinearLayout(this);
-        cols.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams clp = lp(MATCH, 0, 1f);
-        clp.setMargins(0, dp(10), 0, 0);
-        pg.addView(cols, clp);
-
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        for (int row = 0; row < 3; row++) {
-            LinearLayout r = new LinearLayout(this);
-            r.setOrientation(LinearLayout.HORIZONTAL);
-            for (int col = 0; col < 2; col++) {
-                int i = row * 2 + col;
-                LinearLayout t = new LinearLayout(this);
-                t.setOrientation(LinearLayout.VERTICAL);
-                t.setBackground(Ui.round(Ui.SURFACE, dp(14)));
-                t.setPadding(dp(14), dp(7), dp(14), dp(3));
-                t.addView(Ui.text(this, L.s(TILE_NAMES[i]), 14, Ui.ON_SURFACE_VAR, false));
-                tileValue[i] = Ui.text(this, "-", 21, Ui.ON_SURFACE, true);
-                tileValue[i].setPadding(0, dp(1), 0, dp(2));
-                tileValue[i].setSingleLine(true);
-                tileValue[i].setEllipsize(TextUtils.TruncateAt.END);
-                t.addView(tileValue[i]);
-                tileDetail[i] = Ui.text(this, "", 14.5f, Ui.ON_SURFACE_VAR, false);
-                tileDetail[i].setMaxLines(3);
-                tileDetail[i].setEllipsize(TextUtils.TruncateAt.END);
-                tileDetail[i].setLineSpacing(0, 1.1f);
-                t.addView(tileDetail[i]);
-                LinearLayout.LayoutParams tl = lp(0, MATCH, 1f);
-                tl.setMargins(col == 0 ? 0 : dp(5), row == 0 ? 0 : dp(5), col == 0 ? dp(5) : 0, row == 2 ? 0 : dp(5));
-                r.addView(t, tl);
-            }
-            grid.addView(r, lp(MATCH, 0, 1f));
-        }
-        cols.addView(grid, lp(0, MATCH, 1.25f));
-        cols.addView(new View(this), lp(dp(12), 1, 0));
-
         LinearLayout logCard = Ui.card(this, null);
         LinearLayout lh = new FitRow(this);
         lh.setGravity(Gravity.CENTER_VERTICAL);
-        lh.addView(Ui.text(this, L.s(R.string.status_log), 19, Ui.ON_SURFACE, true), lp(0, WRAP, 1f));
+        lh.addView(Ui.text(this, L.s(R.string.status_log), 19, Ui.ON_SURFACE, true));
         logLevel = Ui.text(this, L.s(R.string.status_log_normal), 15, Ui.ON_SURFACE_VAR, false);
-        lh.addView(logLevel);
+        logLevel.setPadding(dp(12), 0, 0, 0);
+        lh.addView(logLevel, lp(0, WRAP, 1f));
+        lh.addView(Ui.button(this, L.s(R.string.diag_title), Ui.TONAL, new View.OnClickListener() {
+            public void onClick(View v) {
+                showPage(DIAG);
+            }
+        }), lp(WRAP, dp(38), 0));
+        lh.addView(new View(this), lp(dp(8), 1, 0));
+        lh.addView(Ui.button(this, L.s(R.string.log_back), Ui.OUTLINED, new View.OnClickListener() {
+            public void onClick(View v) {
+                showPage(NavRail.SETTINGS);
+            }
+        }), lp(WRAP, dp(38), 0));
         logCard.addView(lh);
         ScrollView sv = new ScrollView(this);
         logView = Ui.text(this, "", 13.5f, Ui.ON_SURFACE_VAR, false);
@@ -4089,7 +4196,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         logView.setPadding(0, dp(8), 0, 0);
         sv.addView(logView);
         logCard.addView(sv, lp(MATCH, 0, 1f));
-        cols.addView(logCard, lp(0, MATCH, 1f));
+        pg.addView(logCard, lp(MATCH, 0, 1f));
         return pg;
     }
 

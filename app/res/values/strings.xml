@@ -18,7 +18,6 @@
     <!-- ==== EQ page: header. Title 24 sp bold with the line below it (eq_sub_...); on its right, in one row: Easy | Expert,
          then the labelled switches Live, Clip guard and EQ. Their labels (18 sp bold) take room from the line under the
          title: keep each within about 12 letters (Easy and Expert within 8). -->
-    <string name="eq_title">Equalizer</string>
     <!-- the two modes: Easy has ten sliders, Expert is a parametric EQ; named in many texts below, translate them the
          same there -->
     <string name="eq_easy">Easy</string>
@@ -125,7 +124,6 @@
     <!-- page title (24 sp bold; as rail_loudness), then its description on the same line (16 sp), about 90 letters
          together; a switch on the right with loud_on or loud_off as its label (18 sp bold, about 8 letters) -->
     <string name="loud_title">Loudness</string>
-    <string name="loud_sub">Keeps the music\'s balance when you turn it down</string>
     <string name="loud_on">On</string>
     <string name="loud_off">Off</string>
     <!-- the line over the graph: one of the next two, or parts joined by dots, for example Now: volume 8 (CarPlay) ·
@@ -142,11 +140,8 @@
     <string name="loud_next_start">from the next car start</string>
     <!-- two labels (17 sp) under the graph, about 9 letters each: the volume at and below which all of the lift plays,
          and the one from which none of it plays (the words of lgraph_low and lgraph_normal, drawn in the graph) -->
-    <string name="loud_low">Low</string>
-    <string name="loud_normal">Normal</string>
     <!-- card title (19 sp bold), about 35 letters; below it a row of four chips (Gentle, Moderate, Strong, Custom: in
          said_) -->
-    <string name="loud_strength">Lift Strength</string>
     <!-- row labels (18 sp) before the value (for example +3.5 dB), about 12 letters each (as lgraph_bass, lgraph_treble) -->
     <string name="loud_bass">Bass</string>
     <string name="loud_treble">Treble</string>
@@ -155,25 +150,16 @@
     <string name="loud_shelf_above">shelf above %1$s</string>
     <!-- row: label (18 sp), then the headroom the lift takes now (19 sp bold, for example −3.5 dB); about 25 letters for
          the label: how the lift gets room below full scale -->
-    <string name="loud_headroom">Headroom</string>
-    <!-- the line under it (15 sp), one line of about 58 letters: the preamp follows the lift (not a choice any more) -->
-    <string name="loud_head_follow">The preamp goes down by the lift playing now</string>
 
     <!-- ==== Settings page. Title (as rail_settings) and description on one line (about 85 letters together), on the right
          the language button with its label (16 sp). Two cards: Sound on the left, NEEV Soundstage on the right. The page is
          full: a line that wraps more than in English makes it scroll. -->
     <string name="set_title">Settings</string>
-    <string name="set_sub">Sound processing and NEEV Soundstage itself</string>
     <string name="set_language">Language</string>
     <!-- in the list of languages: the head unit's own; %1$s: a language's name in that language -->
     <string name="set_language_auto">Automatic (%1$s)</string>
     <!-- left card: its title (19 sp bold); then rows with a switch on the right: title (18 sp) and a line under it (15
          sp) of about 60 letters -->
-    <string name="set_sound">Sound</string>
-    <string name="set_eq">Equalizer</string>
-    <string name="set_eq_sub">Off: Loudness and Positional Sound keep playing</string>
-    <string name="set_guard">Clip guard</string>
-    <string name="set_guard_sub">Catches peaks that boosts push past full scale</string>
     <string name="set_rate48">48 kHz output</string>
     <!-- shown for a moment before one of the next texts replaces it -->
     <string name="set_rate48_sub">Android Auto\'s music without conversion. Checked every time; falls back to 44.1 kHz</string>
@@ -286,7 +272,6 @@
          (about 14 letters). Six tiles, each 280 dp wide: a name (15 sp), a value (21 sp bold, one line of about 24
          letters), and two lines of details (14.5 sp, about 36 letters each). Parts of a details line are joined by dots. -->
     <string name="status_title">Status</string>
-    <string name="status_sub">What the boot step and the filter report</string>
     <!-- button, and the title of the page it opens -->
     <string name="diag_title">Diagnostics</string>
     <!-- the six tiles' names; the boot step is NEEV Soundstage's part that runs when the head unit starts -->
@@ -412,7 +397,7 @@
     <!-- ==== Diagnostics page (its title is diag_title). Description on the title's line; on the right the button diag_back
          (about 18 letters). Three cards: Logs (420 dp wide inside), Audio Trace and CarPlay (290 dp each). -->
     <string name="diag_sub">Logs and reports for troubleshooting</string>
-    <string name="diag_back">Back to Status</string>
+    <string name="diag_back">Back to the log</string>
     <!-- card title -->
     <string name="diag_logs">Logs</string>
     <!-- row with a switch; the line under it about 44 letters, wraps to two -->

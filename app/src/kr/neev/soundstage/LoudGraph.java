@@ -51,6 +51,14 @@ final class LoudGraph extends View {
         listener = l;
     }
 
+    /** 1.0.11: the points move only in Expert (Easy is the three strengths). */
+    private boolean draggable = true;
+
+    void setDraggable(boolean v) {
+        draggable = v;
+        if (!v) drag = 0;
+    }
+
     private void pointTexts() {
         lowText = L.s(R.string.lgraph_low, String.valueOf(low));
         normalText = L.s(R.string.lgraph_normal, String.valueOf(normal));
@@ -239,6 +247,7 @@ final class LoudGraph extends View {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         float d = d();
+        if (!draggable) return false;
         switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN: {
             float ex = e.getX(), ey = e.getY();
