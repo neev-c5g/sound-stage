@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.7";
+    static final String VERSION = "1.0.8";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -100,7 +100,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private TextView[] topTabs = new TextView[5];
     private final TextView[] stageButtons = new TextView[3];
     private static final int[] STAGE_WIDTH = {200, 250, 300}, STAGE_BASS = {120, 120, 120};
-    private int page = NavRail.POSITION;
+    private int page = NavRail.EQ;
     /** The latest status read on the background thread. */
     private Snap snap = new Snap();
     /** The late-list prompt is offered once per audio server ("<boot id> <pid>"), for as long as the app runs. */
@@ -121,7 +121,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private EqPanel panel;
     private LiveLayer live;
     private TextView eqSubtitle;
-    private MSwitch eqSwitch, eqGuard, swLive, swEq, swGuard, swCp, swRate48, swMaster, swLog;
+    private MSwitch eqSwitch, eqGuard, swSurround, swLive, swEq, swGuard, swCp, swRate48, swMaster, swLog;
     private CarView car;
     private HSlider posSlider;
     private TextView posTitle, posDetail, moveValue, moveOffChip, moveLeft, moveRight;
@@ -177,13 +177,13 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         buildUi();
         applyToViews();
         showPage(openAt);
-        openAt = NavRail.POSITION;
+        openAt = NavRail.EQ;
         startService(new Intent(this, EqService.class));
         if (s.lang.length() == 0 && !s.langAsked && L.system() == null) askLanguage(true);
     }
 
     /** The page the next screen opens at: this one's, when it is only made again for another language. */
-    private static int openAt = NavRail.POSITION;
+    private static int openAt = NavRail.EQ;
 
     /** The head unit's language changed while this screen is open. */
     @Override
@@ -624,6 +624,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         xpanel.setValues(s);
         eqSwitch.setOn(s.eqOn, true);
         eqGuard.setOn(s.guard, true);
+        swSurround.setOn(s.width == SURROUND_WIDTH, true);
         swEq.setOn(s.eqOn, true);
         swGuard.setOn(s.guard, true);
         swLog.setOn(s.detailedLog, true);
@@ -759,19 +760,16 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     }
 
     private static final int[][] RECOMMENDED_CURVES = {
-        {0, 500, 450, 150, -100, 0, 250, 350, 50, -100},
-        {0, 300, 250, 100, 0, 0, 100, 150, 50, 0},
-        {-150, -200, -200, -100, 50, 300, 450, 300, 50, -50},
-        {0, 500, 400, 150, -150, -100, 0, 100, 0, -100},
-        {0, 200, 150, 50, 0, -50, -150, -250, -350, -400},
         {0, 250, 200, 0, 0, 0, 100, 150, 100, 0},
         {-150, -200, -200, -100, 0, 300, 450, 350, 100, 0},
         {0, 500, 400, 150, -150, -100, 0, 150, 200, 0},
-        {0, 350, 300, 100, 0, 0, -50, -100, -200, -250}
+        {0, 350, 300, 100, 0, 0, -50, -100, -200, -250},
+        // 1.0.8: Punchy, Balanced made stronger: more low bass and presence, a little air
+        {0, 450, 400, 150, -100, 0, 200, 300, 250, 50}
     };
-    private static final int[] RECOMMENDED_LABELS = {R.string.preset_kicx_max, R.string.preset_kicx_balance,
-        R.string.preset_kicx_voice, R.string.preset_kicx_bass, R.string.preset_kicx_soft,
-        R.string.preset_balanced, R.string.preset_voice, R.string.preset_rhythm, R.string.preset_rich};
+    // 1.0.8: only these five (the KICX ones are gone)
+    private static final int[] RECOMMENDED_LABELS = {R.string.preset_balanced, R.string.preset_voice, R.string.preset_rhythm,
+        R.string.preset_rich, R.string.preset_strong};
     private final TextView[] recommendedButtons = new TextView[RECOMMENDED_CURVES.length];
 
     private int activeRecommendation() {
@@ -1349,6 +1347,14 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     /** 0.7.8: the stereo width, percent (100 = off, as recorded). */
     private void setWidth(int pct) {
         setWidth(pct, true);
+    }
+
+    /** 1.0.8: Surround on the EQ page: on widens the stereo to 150 %, off plays it as recorded (100 %). */
+    static final int SURROUND_WIDTH = 150;
+
+    private void setSurround(boolean on) {
+        if ((s.width == SURROUND_WIDTH) == on && s.monoHz == 0) return;
+        soundStage(on ? SURROUND_WIDTH : 100, 0);
     }
 
     /** Personal listening modes use the existing stereo processor, without changing EQ bands. */
@@ -3269,6 +3275,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             LinearLayout.LayoutParams tab = lp(0, dp(42), 1f);
             tab.setMargins(dp(3), 0, dp(3), 0);
             bar.addView(topTabs[i], tab);
+            // 1.0.8: Positional Sound is gone from the app (its page stays built, never shown)
+            if (i == NavRail.POSITION) topTabs[i].setVisibility(View.GONE);
         }
         main.addView(bar, lp(MATCH, dp(58), 0));
         FrameLayout content = new FrameLayout(this);
@@ -3387,23 +3395,15 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         });
         headerSwitch(h, L.s(R.string.eq_switch), eqSwitch);
+        // 1.0.8: Surround (stereo width 150 %) replaces the Position page's stages
+        swSurround = new MSwitch(this);
+        swSurround.setListener(new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                setSurround(on);
+            }
+        });
+        headerSwitch(h, L.s(R.string.eq_surround), swSurround);
         pg.addView(h, lp(MATCH, dp(52), 0));
-
-        HorizontalScrollView recommendationsScroll = new HorizontalScrollView(this);
-        recommendationsScroll.setHorizontalScrollBarEnabled(true);
-        LinearLayout recommendations = new LinearLayout(this);
-        for (int i = 0; i < RECOMMENDED_LABELS.length; i++) {
-            final int index = i;
-            TextView preset = Ui.chip(this, L.s(RECOMMENDED_LABELS[i]), new View.OnClickListener() {
-                public void onClick(View v) { recommendedEq(index); }
-            });
-            recommendedButtons[i] = preset;
-            LinearLayout.LayoutParams rp = lp(WRAP, dp(46), 0);
-            rp.setMargins(dp(4), dp(2), dp(4), 0);
-            recommendations.addView(preset, rp);
-        }
-        recommendationsScroll.addView(recommendations);
-        pg.addView(recommendationsScroll, lp(MATCH, dp(50), 0));
 
         FrameLayout body = new FrameLayout(this);
         // Easy: the live layer (meter, live view) behind the sliders
@@ -3414,8 +3414,17 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         live = new LiveLayer(this, panel);
         face.addView(live, new FrameLayout.LayoutParams(MATCH, MATCH));
         face.addView(panel, new FrameLayout.LayoutParams(MATCH, MATCH));
-        easyBody = face;
-        body.addView(face, new FrameLayout.LayoutParams(MATCH, MATCH));
+        // 1.0.8: the presets in a card right of the sliders (large buttons, no scrolling), which frees
+        // the row they had above the sliders for taller sliders
+        LinearLayout easyRow = new LinearLayout(this);
+        easyRow.setOrientation(LinearLayout.HORIZONTAL);
+        easyRow.setBaselineAligned(false);
+        easyRow.addView(face, lp(0, MATCH, 1f));
+        LinearLayout.LayoutParams pcl = lp(dp(PRESET_CARD_DP), MATCH, 0);
+        pcl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
+        easyRow.addView(buildPresetCard(), pcl);
+        easyBody = easyRow;
+        body.addView(easyRow, new FrameLayout.LayoutParams(MATCH, MATCH));
         // Expert: two cards side by side, the preamp and curve editor, and the band card
         LinearLayout xrow = new LinearLayout(this);
         xrow.setOrientation(LinearLayout.HORIZONTAL);
@@ -3502,6 +3511,43 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         row.addView(undoBtn, lp(WRAP, dp(42), 0));
         pg.addView(row, lp(MATCH, dp(46), 0));
         return pg;
+    }
+
+    /** 1.0.8: the Easy page's preset card width. */
+    private static final int PRESET_CARD_DP = 300;
+
+    /** 1.0.8: the presets, two to a row (the last one across), each button filling its share of the card's height. */
+    private View buildPresetCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        card.setPadding(dp(12), dp(10), dp(12), dp(12));
+        TextView title = Ui.text(this, L.s(R.string.eq_presets), 17, Ui.ON_SURFACE_VAR, true);
+        title.setPadding(dp(4), 0, 0, dp(6));
+        card.addView(title);
+        LinearLayout row = null;
+        for (int i = 0; i < RECOMMENDED_LABELS.length; i++) {
+            final int index = i;
+            if (i % 2 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rl = lp(MATCH, 0, 1f);
+                rl.setMargins(0, i == 0 ? 0 : dp(8), 0, 0);
+                card.addView(row, rl);
+            }
+            TextView preset = Ui.chip(this, L.s(RECOMMENDED_LABELS[i]), new View.OnClickListener() {
+                public void onClick(View v) { recommendedEq(index); }
+            });
+            preset.setTextSize(19);
+            preset.setPadding(dp(6), 0, dp(6), 0);
+            preset.setSingleLine(true);
+            preset.setMinHeight(dp(44));
+            recommendedButtons[i] = preset;
+            LinearLayout.LayoutParams bl = lp(0, MATCH, 1f);
+            if (i % 2 == 1) bl.setMargins(dp(8), 0, 0, 0);
+            row.addView(preset, bl);
+        }
+        return card;
     }
 
     /** The Expert band card's width, and the gap between the two Expert cards. */

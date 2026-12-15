@@ -552,6 +552,11 @@ final class EqSettings {
                 if (seat >= 0) s.passengerUs = -wait;
             }
         }
+        // 1.0.8: Positional Sound and the Position page's stereo controls are gone from the app: no seat delay,
+        // and the stereo is either as recorded (100 %) or Surround (150 %), without mono bass
+        s.moveUs = 0;
+        s.width = s.width > 100 ? MainActivity.SURROUND_WIDTH : 100;
+        s.monoHz = 0;
         // the low volume below the normal one, at least two steps apart
         if (s.normalVol - s.lowVol < Loudness.MIN_SPAN) {
             s.lowVol = Math.max(0, Math.min(s.lowVol, Loudness.VOL_MAX - Loudness.MIN_SPAN));

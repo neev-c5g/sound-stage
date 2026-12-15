@@ -135,7 +135,8 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         labelY = sub2Y - pSub.getTextSize() * 1.3f - textSize;
         trackBottom = labelY - textSize * 0.35f;
         // Reserve one touch target above and below each slider; the preamp keeps its Auto chip.
-        stepH = Math.min(32 * d, Math.max(18 * d, (trackBottom - trackTop) * 0.16f));
+        // 1.0.8: larger buttons (were at most 32 dp tall and 36 dp wide)
+        stepH = Math.min(50 * d, Math.max(36 * d, (trackBottom - trackTop) * 0.22f));
         trackTop += stepH;
         trackBottom -= stepH;
         thumbH = Math.max(22 * d, (trackBottom - trackTop) * 0.07f);
@@ -383,19 +384,19 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         pChipText.setTextSize(was);
     }
 
-    /** Small per-band buttons; their touch bounds cover the entire column. */
+    /** The per-column -/+ buttons (1.0.8: 0.5 dB a press, repeating while held); their touch bounds cover the column. */
     private void drawStep(Canvas c, int col, int direction) {
         float d = getResources().getDisplayMetrics().density;
         float cx = cxOf(col), y = direction > 0 ? trackTop - stepH / 2 : trackBottom + stepH / 2;
-        float w = Math.min((col == 0 ? preW : colW) - 4 * d, 36 * d), h = stepH - 4 * d;
+        float w = Math.min((col == 0 ? preW : colW) - 6 * d, 80 * d), h = stepH - 6 * d;
         if (w <= 0 || h <= 0) return;
         r.set(cx - w / 2, y - h / 2, cx + w / 2, y + h / 2);
         pChip.setStyle(Paint.Style.FILL);
         pChip.setColor(stepCol == col && stepDirection == direction ? Ui.PRIMARY_CONTAINER : Ui.SURFACE_HI);
-        c.drawRoundRect(r, 4 * d, 4 * d, pChip);
+        c.drawRoundRect(r, 8 * d, 8 * d, pChip);
         pChipText.setColor(Ui.ON_SURFACE);
         float was = pChipText.getTextSize();
-        float size = Math.min(20 * d, h * 0.72f);
+        float size = Math.min(30 * d, h * 0.8f);
         pChipText.setTextSize(size);
         c.drawText(direction > 0 ? "+" : "−", cx, y + size * 0.34f, pChipText);
         pChipText.setTextSize(was);
@@ -476,8 +477,11 @@ final class EqPanel extends View implements LiveLayer.Geometry {
                 if (direction != 0) {
                     stepCol = col;
                     stepDirection = direction;
+                    stepMoved = false;
                     lastDownCol = -1;
                     getParent().requestDisallowInterceptTouchEvent(true);
+                    stepOnce();
+                    postDelayed(stepRepeat, STEP_REPEAT_DELAY_MS);
                     invalidate();
                     return true;
                 }
@@ -507,22 +511,17 @@ final class EqPanel extends View implements LiveLayer.Geometry {
             return true;
         }
         case MotionEvent.ACTION_MOVE:
+            if (stepCol >= 0 && (colAt(e.getX()) != stepCol || stepAt(e.getY()) != stepDirection)) {
+                removeCallbacks(stepRepeat); // off the button: the repeat stops, the value stays
+                stepDirection = 0;
+                invalidate();
+            }
             if (activeCol >= 0) moveTo(e.getY(), false);
             return true;
         case MotionEvent.ACTION_UP:
             if (stepCol >= 0) {
-                int col = stepCol, direction = stepDirection;
-                stepCol = -1;
-                if (colAt(e.getX()) == col && stepAt(e.getY()) == direction) {
-                    int current = col == 0 ? preamp : bands[col - 1];
-                    int min = col == 0 ? EqSettings.PRE_MIN : EqSettings.BAND_MIN;
-                    int max = col == 0 ? EqSettings.PRE_MAX : EqSettings.BAND_MAX;
-                    int v = EqSettings.clamp(current + direction * 100, min, max);
-                    setCol(col, v);
-                    if (listener != null) listener.onSlider(col, v, true);
-                    performClick();
-                }
-                invalidate();
+                endStep();
+                performClick();
                 return true;
             }
             if (chipCol >= 0) {
@@ -540,7 +539,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
             invalidate();
             return true;
         case MotionEvent.ACTION_CANCEL:
-            stepCol = -1;
+            if (stepCol >= 0) endStep();
             chipCol = -1;
             if (activeCol >= 0) moveTo(e.getY(), true);
             activeCol = -1;
@@ -549,6 +548,48 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         default:
             return true;
         }
+    }
+
+    /** 1.0.8: one press of -/+ is 0.5 dB (was 1 dB); held, it repeats. */
+    static final int STEP_CDB = EqSettings.STEP;
+    private static final long STEP_REPEAT_DELAY_MS = 450, STEP_REPEAT_MS = 110;
+    private boolean stepMoved;
+
+    private final Runnable stepRepeat = new Runnable() {
+        public void run() {
+            if (stepCol < 0 || stepDirection == 0) return;
+            stepOnce();
+            postDelayed(this, STEP_REPEAT_MS);
+        }
+    };
+
+    /** One step of the held button (the engine follows at once; the save waits for the release). */
+    private void stepOnce() {
+        int col = stepCol;
+        int current = col == 0 ? preamp : bands[col - 1];
+        int min = col == 0 ? EqSettings.PRE_MIN : EqSettings.BAND_MIN;
+        int max = col == 0 ? EqSettings.PRE_MAX : EqSettings.BAND_MAX;
+        int v = EqSettings.clamp(EqSettings.snap(current) + stepDirection * STEP_CDB, min, max);
+        if (v == current) return;
+        setCol(col, v);
+        stepMoved = true;
+        if (listener != null) listener.onSlider(col, v, false);
+    }
+
+    private void endStep() {
+        removeCallbacks(stepRepeat);
+        int col = stepCol;
+        stepCol = -1;
+        stepDirection = 0;
+        if (stepMoved && listener != null) listener.onSlider(col, col == 0 ? preamp : bands[col - 1], true);
+        stepMoved = false;
+        invalidate();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(stepRepeat);
+        super.onDetachedFromWindow();
     }
 
     private int stepAt(float y) {
