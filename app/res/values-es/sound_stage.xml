@@ -14,4 +14,5 @@
     <string name="set_usb_sub">Guarda Usuario 1 a 4 en una memoria USB, o los carga desde una</string>
     <string name="set_usb_open">Abrir</string>
     <string name="loud_values">Realce máx. graves/agudos: %1$s. Completo con volumen %2$s o menos, nada desde %3$s</string>
+    <string name="loud_expert_hint">Para ajustar el realce usted mismo, cambie el ecualizador al modo Experto.</string>
 </resources>

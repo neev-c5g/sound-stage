@@ -147,6 +147,9 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private TextView liftOnLabel, liftReadout, lowValue, normalValue, bassLiftValue, bassLiftSub, bassLiftHz, trebleLiftValue,
             trebleLiftSub, trebleLiftHz, loudHeadValue, loudHeadSub;
     private final TextView[] liftPresetChips = new TextView[Loudness.PRESET_NAMES.length];
+    /** 1.0.10: the Loudness editors (bass, treble, the volume range): shown in Expert mode only. */
+    private final java.util.ArrayList<View> loudExpertViews = new java.util.ArrayList<View>();
+    private TextView loudEasyHint;
     private LoudGraph loudGraph;
     /** Undo: the EQ as it was before each change (newest first), and what a change in progress started from. */
     private final ArrayDeque<EqSettings> undo = new ArrayDeque<EqSettings>();
@@ -930,6 +933,18 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         expertBody.setVisibility(s.expert ? View.VISIBLE : View.GONE);
         addBandBtn.setVisibility(s.expert ? View.VISIBLE : View.GONE);
         delBandBtn.setVisibility(s.expert ? View.VISIBLE : View.GONE);
+        syncLoudMode();
+    }
+
+    /**
+     * 1.0.10: Easy shows Gentle, Moderate and Strong only; Expert adds Custom and the editors (bass, treble,
+     * their shelves, the volume range). Custom values made in Expert keep playing in Easy, with the chip shown.
+     */
+    private void syncLoudMode() {
+        if (liftPresetChips[Loudness.CUSTOM] == null) return;
+        for (View v : loudExpertViews) v.setVisibility(s.expert ? View.VISIBLE : View.GONE);
+        loudEasyHint.setVisibility(s.expert ? View.GONE : View.VISIBLE);
+        liftPresetChips[Loudness.CUSTOM].setVisibility(s.expert || s.liftPreset == Loudness.CUSTOM ? View.VISIBLE : View.GONE);
     }
 
     private void setMode(boolean expert) {
@@ -1613,6 +1628,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         setText(trebleLiftSub, L.s(R.string.loud_shelf_above, Loudness.hz(s.trebleLiftHz)));
         setText(trebleLiftHz, L.num(Loudness.hz(s.trebleLiftHz)));
         for (int i = 0; i < liftPresetChips.length; i++) Ui.chipSelected(liftPresetChips[i], s.liftPreset == i);
+        syncLoudMode();
         updateLiftReadout();
     }
 
@@ -1708,7 +1724,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         LinearLayout.LayoutParams gl = lp(MATCH, 0, 1f);
         gl.setMargins(0, dp(8), 0, dp(8));
         gc.addView(loudGraph, gl);
-        gc.addView(Ui.divider(this));
+        loudExpertViews.clear();
+        View rd = Ui.divider(this);
+        gc.addView(rd);
+        loudExpertViews.add(rd);
         LinearLayout rr = new FitRow(this);
         rr.setGravity(Gravity.CENTER_VERTICAL);
         rr.setPadding(0, dp(10), 0, 0);
@@ -1740,6 +1759,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         });
         gc.addView(rr);
+        loudExpertViews.add(rr);
         cols.addView(gc, lp(0, MATCH, 1.27f));
         cols.addView(new View(this), lp(dp(16), 1, 0));
 
@@ -1764,10 +1784,15 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         TextView values = Ui.text(this, Loudness.presetsLine(), 15, Ui.ON_SURFACE_VAR, false);
         values.setPadding(0, 0, 0, dp(10));
         sc.addView(values);
-        sc.addView(Ui.divider(this));
-        sc.addView(loudRow(L.s(R.string.loud_bass), true));
-        sc.addView(Ui.divider(this));
-        sc.addView(loudRow(L.s(R.string.loud_treble), false));
+        loudEasyHint = Ui.text(this, L.s(R.string.loud_expert_hint), 15, Ui.ON_SURFACE_VAR, false);
+        loudEasyHint.setPadding(0, 0, 0, dp(10));
+        sc.addView(loudEasyHint);
+        View[] ed = {Ui.divider(this), loudRow(L.s(R.string.loud_bass), true), Ui.divider(this),
+                loudRow(L.s(R.string.loud_treble), false)};
+        for (View v : ed) {
+            sc.addView(v);
+            loudExpertViews.add(v);
+        }
         sc.addView(Ui.divider(this));
         LinearLayout hr = new FitRow(this);
         hr.setGravity(Gravity.CENTER_VERTICAL);

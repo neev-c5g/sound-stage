@@ -14,4 +14,5 @@
     <string name="set_usb_sub">사용자 1~4를 USB 메모리에 저장하거나 불러옵니다</string>
     <string name="set_usb_open">열기</string>
     <string name="loud_values">저음/고음 최대: %1$s. 차량 음량 %2$s 이하에서 전부, %3$s 이상에서는 보정 없음</string>
+    <string name="loud_expert_hint">직접 설정하려면 이퀄라이저를 전문가 모드로 바꾸세요.</string>
 </resources>

@@ -131,6 +131,7 @@ live_guard	e5da841803	99266c0d66	e77f4e61d8	219efc55ce
 live_output	4bed336194	2df41b9a3a	fbd00e76b7	13058e583d
 live_silent	b32285bf14	90a2fba33f	ca456ebf8e	896d35d65f
 loud_bass	99cb7df6d0	30b192ad0b	a5e87ccf8b	a5e87ccf8b
+loud_expert_hint	6f71cd3eac	376429f15d	13bcbffb7d	2677cfc7dd
 loud_head_follow	02c5892bbc	344f22c3e1	e7718e6f30	604f311324
 loud_headroom	39deaf8871	a18d8fe305	d9ef1a1d5b	2916581636
 loud_low	a124947cbd	437ac8ceeb	5146422c4f	bb90d11dd0
