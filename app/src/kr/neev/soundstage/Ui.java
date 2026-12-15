@@ -19,24 +19,33 @@ import android.widget.TextView;
  * rounded shapes and text styles, plus factories for cards, buttons, chips and switch rows.
  */
 final class Ui {
-    // colours (Material 3 dark on black, cyan accent close to the car's own UI, amber second accent)
-    static final int BG = Color.rgb(10, 12, 18);
-    static final int RAIL = Color.rgb(22, 24, 33);
-    static final int SURFACE = Color.rgb(28, 30, 40);
-    static final int SURFACE_HI = Color.rgb(43, 45, 57);
-    static final int SURFACE_TOP = Color.rgb(59, 61, 75);
-    static final int OUTLINE = Color.rgb(68, 70, 82);
-    static final int PRIMARY = Color.rgb(244, 176, 108);
-    static final int ON_PRIMARY = Color.rgb(48, 25, 10);
-    static final int PRIMARY_CONTAINER = Color.rgb(79, 51, 37);
-    static final int ON_PRIMARY_CONTAINER = Color.rgb(255, 224, 194);
-    static final int ON_SURFACE = Color.rgb(244, 239, 234);
-    static final int ON_SURFACE_VAR = Color.rgb(180, 173, 169);
-    // second accent (amber): things that show rather than control: the EQ curve, the listener
-    // position, recording in progress, user presets
-    static final int SECONDARY = Color.rgb(125, 205, 198);
-    static final int SECONDARY_CONTAINER = Color.rgb(32, 71, 72);
-    static final int ON_SECONDARY_CONTAINER = Color.rgb(198, 239, 235);
+    // colours (1.0.10: the ccNC theme's own: navy-black, panels 212B2E/283236/30383B, ink F1F5F8,
+    // sky 63D6F6 as the accent; a button that is on or chosen is filled with the sky, like the car's)
+    static final int BG = Color.rgb(0x12, 0x16, 0x19);
+    static final int RAIL = Color.rgb(0x1b, 0x22, 0x25);
+    static final int SURFACE = Color.rgb(0x1b, 0x22, 0x25);
+    static final int SURFACE_HI = Color.rgb(0x28, 0x32, 0x36);
+    static final int SURFACE_TOP = Color.rgb(0x30, 0x38, 0x3b);
+    static final int OUTLINE = Color.rgb(0x3a, 0x47, 0x4f);
+    static final int PRIMARY = Color.rgb(0x63, 0xd6, 0xf6);
+    static final int PRIMARY_PRESSED = Color.rgb(0x8e, 0xdc, 0xf4);
+    static final int ON_PRIMARY = Color.rgb(0x0f, 0x1a, 0x1f);
+    /** tonal buttons (- and +, the band card's arrows): the plain raised button colour */
+    static final int PRIMARY_CONTAINER = SURFACE_HI;
+    static final int ON_PRIMARY_CONTAINER = Color.rgb(0xf1, 0xf5, 0xf8);
+    static final int ON_SURFACE = Color.rgb(0xf1, 0xf5, 0xf8);
+    static final int ON_SURFACE_VAR = Color.rgb(0x9e, 0xaf, 0xb7);
+    // second accent (ccNC's warm seat-heat colour): things that show rather than control: the EQ
+    // curve, the listener position, recording in progress
+    static final int SECONDARY = Color.rgb(0xff, 0xb1, 0x81);
+    static final int SECONDARY_CONTAINER = PRIMARY;
+    /** an on/off button that is on: a lighter navy, a faint accent edge (its bar glows in the accent) */
+    static final int TOGGLE_ON = Color.rgb(0x2c, 0x45, 0x50);
+    static final int TOGGLE_ON_PRESSED = Color.rgb(0x35, 0x52, 0x5f);
+    static final int TOGGLE_EDGE = Color.argb(115, 0x63, 0xd6, 0xf6);
+    /** a dark warm fill (Auto when the preamp leaves boost to the clip guard) */
+    static final int WARN_CONTAINER = Color.rgb(0x4a, 0x33, 0x25);
+    static final int ON_SECONDARY_CONTAINER = ON_PRIMARY;
     static final int CURVE = SECONDARY;
     static final int OK = Color.rgb(108, 214, 140);
     static final int WARN = Color.rgb(255, 203, 107);
@@ -103,6 +112,8 @@ final class Ui {
     }
 
     static final int FILLED = 0, TONAL = 1, OUTLINED = 2, TEXT = 3;
+    /** the faint edge of a raised button */
+    static final int BTN_EDGE = Color.argb(28, 255, 255, 255);
 
     /** A Material-style button (a TextView with a rounded background). */
     static TextView button(Context c, String label, int style, View.OnClickListener l) {
@@ -113,13 +124,13 @@ final class Ui {
         switch (style) {
         case FILLED:
             n = round(PRIMARY, r);
-            p = round(Color.rgb(255, 208, 155), r);
+            p = round(PRIMARY_PRESSED, r);
             d = round(SURFACE_TOP, r);
             b.setTextColor(ON_PRIMARY);
             break;
         case TONAL:
-            n = round(PRIMARY_CONTAINER, r);
-            p = round(Color.rgb(116, 75, 48), r);
+            n = outlined(SURFACE_HI, BTN_EDGE, Math.max(1, dp(c, 1)), r);
+            p = round(SURFACE_TOP, r);
             d = round(SURFACE_HI, r);
             b.setTextColor(ON_PRIMARY_CONTAINER);
             break;
@@ -158,8 +169,7 @@ final class Ui {
         float r = dp(c, 6);
         int sw = dp(c, 1);
         t.setTag(secondary ? "secondary" : null);
-        t.setBackground(states(outlined(Color.TRANSPARENT, OUTLINE, sw, r), outlined(SURFACE_HI, OUTLINE, sw, r),
-                round(secondary ? SECONDARY_CONTAINER : PRIMARY_CONTAINER, r), null));
+        t.setBackground(states(outlined(SURFACE_HI, BTN_EDGE, sw, r), round(SURFACE_TOP, r), round(PRIMARY, r), null));
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(c, 16), 0, dp(c, 16), 0);
         if (L.longer()) t.setSingleLine(true);
@@ -195,7 +205,7 @@ final class Ui {
     static void chipSelected(TextView chip, boolean sel) {
         chip.setSelected(sel);
         boolean secondary = "secondary".equals(chip.getTag());
-        chip.setTextColor(sel ? (secondary ? ON_SECONDARY_CONTAINER : ON_PRIMARY_CONTAINER) : ON_SURFACE);
+        chip.setTextColor(sel ? ON_PRIMARY : ON_SURFACE);
         chip.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
 
@@ -230,7 +240,7 @@ final class Ui {
             texts.addView(s);
         }
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(sw, new LinearLayout.LayoutParams(dp(c, 56), dp(c, 36)));
+        row.addView(sw, new LinearLayout.LayoutParams(dp(c, 84), dp(c, 44)));
         row.setBackground(states(round(Color.TRANSPARENT, dp(c, 10)), round(SURFACE_HI, dp(c, 10)), null, null));
         row.setClickable(true);
         final MSwitch fsw = sw;
@@ -274,16 +284,16 @@ final class Ui {
         Seg(Context c, String[] labels, final Listener l) {
             super(c);
             setOrientation(HORIZONTAL);
-            setBackground(outlined(Color.TRANSPARENT, OUTLINE, dp(c, 1.5f), dp(c, 23)));
+            setBackground(round(SURFACE_HI, dp(c, 10)));
             setPadding(dp(c, 2), dp(c, 2), dp(c, 2), dp(c, 2));
             opts = new TextView[labels.length];
-            float r = dp(c, 21);
+            float r = dp(c, 8);
             for (int i = 0; i < labels.length; i++) {
                 TextView t = text(c, labels[i], 18, ON_SURFACE, true);
                 t.setGravity(Gravity.CENTER);
                 if (L.longer()) t.setSingleLine(true);
                 t.setPadding(dp(c, 20), 0, dp(c, 20), 0);
-                t.setBackground(states(round(Color.TRANSPARENT, r), round(SURFACE_HI, r), round(PRIMARY_CONTAINER, r), null));
+                t.setBackground(states(round(Color.TRANSPARENT, r), round(SURFACE_HI, r), round(PRIMARY, r), null));
                 t.setClickable(true);
                 final int k = i;
                 t.setOnClickListener(new View.OnClickListener() {
@@ -299,7 +309,7 @@ final class Ui {
         void select(int i) {
             for (int k = 0; k < opts.length; k++) {
                 opts[k].setSelected(k == i);
-                opts[k].setTextColor(k == i ? ON_PRIMARY_CONTAINER : ON_SURFACE);
+                opts[k].setTextColor(k == i ? ON_PRIMARY : ON_SURFACE);
             }
         }
     }
@@ -343,6 +353,53 @@ final class Ui {
     }
 
     /** A trash can, drawn (no image files): the Expert page's Delete band. */
+    /** 1.0.10: Undo as an icon: an arrow that turns back (drawn: the car's font may not have the character). */
+    static final class UndoIcon extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path h = new android.graphics.Path();
+
+        UndoIcon(int color, float strokePx) {
+            p.setColor(color);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(strokePx);
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            float s = b.height() / 24f, x = b.left, y = b.top;
+            // (the same shape as the simulator's: a head at the left, the line going right and back down)
+            h.reset();
+            h.moveTo(x + 9 * s, y + 14 * s);
+            h.lineTo(x + 4 * s, y + 9 * s);
+            h.lineTo(x + 9 * s, y + 4 * s);
+            c.drawPath(h, p);
+            h.reset();
+            h.moveTo(x + 4 * s, y + 9 * s);
+            h.lineTo(x + 14.5f * s, y + 9 * s);
+            h.arcTo(new android.graphics.RectF(x + 9 * s, y + 9 * s, x + 20 * s, y + 20 * s), -90, 180);
+            h.lineTo(x + 11 * s, y + 20 * s);
+            c.drawPath(h, p);
+        }
+
+        @Override
+        public void setAlpha(int a) {
+            p.setAlpha(a);
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter f) {
+            p.setColorFilter(f);
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
     static final class TrashIcon extends android.graphics.drawable.Drawable {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 

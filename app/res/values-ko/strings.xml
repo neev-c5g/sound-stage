@@ -6,8 +6,8 @@
     <string name="eq_title">이퀄라이저</string>
     <string name="eq_easy">간편</string>
     <string name="eq_expert">전문가</string>
-    <string name="eq_live">실시간</string>
-    <string name="eq_guard">클립 가드</string>
+    <string name="eq_live">실시간 보기</string>
+    <string name="eq_guard">깨짐 방지</string>
     <string name="eq_switch">EQ</string>
     <string name="eq_sub_off">EQ 꺼짐</string>
     <string name="eq_sub_bands_one">밴드 %1$s개</string>
@@ -19,7 +19,7 @@
     <!-- EQ page: bottom row -->
     <string name="eq_user">사용자 %1$s</string>
     <string name="eq_flat">플랫</string>
-    <string name="eq_curves">USB 커브</string>
+    <string name="eq_curves">USB 백업</string>
     <string name="eq_add_band">+ 밴드 추가</string>
     <string name="eq_delete_band">밴드 삭제</string>
     <string name="eq_undo">실행 취소</string>
@@ -96,7 +96,7 @@
     <string name="set_sound">사운드</string>
     <string name="set_eq">이퀄라이저</string>
     <string name="set_eq_sub">꺼도 라우드니스와 음상 위치는 계속 적용됩니다</string>
-    <string name="set_guard">클립 가드</string>
+    <string name="set_guard">깨짐 방지</string>
     <string name="set_guard_sub">부스트로 풀 스케일을 넘는 피크를 잡아 줍니다</string>
     <string name="set_rate48">48 kHz 출력</string>
     <string name="set_rate48_sub">Android Auto 음악을 변환 없이 재생. 매번 확인하고 문제가 있으면 44.1 kHz로 돌아갑니다</string>
@@ -375,7 +375,7 @@
     <string name="msg_failed">실패했습니다: %1$s</string>
     <string name="msg_open_failed">음향 설정을 열지 못했습니다: %1$s</string>
     <string name="msg_no_stick">연결된 USB 메모리가 없습니다. USB 메모리(복구 USB 제외)를 꽂고 다시 누르세요.</string>
-    <string name="msg_no_stick_curves">연결된 USB 메모리가 없습니다. USB 메모리(복구 USB 제외)를 꽂고 ‘USB 커브’를 다시 누르세요.</string>
+    <string name="msg_no_stick_curves">연결된 USB 메모리가 없습니다. USB 메모리(복구 USB 제외)를 꽂고 ‘USB 백업’을 다시 누르세요.</string>
     <string name="msg_no_stick_report">연결된 USB 메모리가 없습니다. USB 메모리(복구 USB 제외)를 꽂고 ‘보고서’를 다시 누르세요.</string>
     <string name="msg_no_stick_save">연결된 USB 메모리가 없습니다. USB 메모리(복구 USB 제외)를 꽂고 다시 저장하세요.</string>
     <string name="msg_shelf_needs_filter">피크/셸프 전환에는 사운드 스테이지 %1$s 필터가 필요합니다. 다음 시동 때 로드됩니다. 바로 쓰려면 Android 오디오를 한 번 재시작하세요(설정, 주차 상태에서).</string>

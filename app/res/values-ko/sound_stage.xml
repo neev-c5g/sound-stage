@@ -8,8 +8,10 @@
     <string name="preset_rhythm">리듬</string>
     <string name="preset_rich">풍부한 사운드</string>
     <string name="preset_strong">강한 사운드</string>
-    <string name="eq_surround">서라운드</string>
-    <string name="eq_presets">프리셋</string>
+    <string name="eq_surround">Surround Audio</string>
     <string name="set_voice">통화 음성 다듬기</string>
     <string name="set_voice_sub">CarPlay 통화와 Siri에만 적용: 극저음과 고음 끝을 줄이고 피크를 눌러, 통화 음량을 키워도 스피커가 깨지지 않게 합니다</string>
+    <string name="set_usb_sub">사용자 1~4를 USB 메모리에 저장하거나 불러옵니다</string>
+    <string name="set_usb_open">열기</string>
+    <string name="loud_values">저음/고음 최대: %1$s. 차량 음량 %2$s 이하에서 전부, %3$s 이상에서는 보정 없음</string>
 </resources>

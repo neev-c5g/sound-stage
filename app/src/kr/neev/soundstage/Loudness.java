@@ -55,6 +55,21 @@ final class Loudness {
         return (int) Math.round(maxCdb * amount(Math.min(vol, VOL_MAX), low, normal) / 10.0) * 10;
     }
 
+    /**
+     * 1.0.10: what Gentle, Moderate and Strong lift, for the Loudness page: "Gentle +2.0/+1.0 dB · ...",
+     * and the volumes where all of it and none of it plays (the presets share them).
+     */
+    static String presetsLine() {
+        StringBuilder b = new StringBuilder();
+        for (int p = 0; p < PRESETS.length; p++) {
+            if (p > 0) b.append("  ·  ");
+            b.append(L.say(PRESET_NAMES[p])).append(" +")
+                    .append(L.num(String.format(Locale.US, "%.1f", PRESETS[p][0] / 100.0))).append("/+")
+                    .append(L.num(String.format(Locale.US, "%.1f", PRESETS[p][1] / 100.0))).append(" dB");
+        }
+        return L.s(R.string.loud_values, b.toString(), String.valueOf(PRESETS[0][2]), String.valueOf(PRESETS[0][3]));
+    }
+
     /** Puts preset p's values into s (Custom keeps what is there). */
     static void applyPreset(EqSettings s, int p) {
         s.liftPreset = p;

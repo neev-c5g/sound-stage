@@ -20,7 +20,7 @@
     <!-- ==== EQ page: bottom row -->
     <string name="eq_user">Perso %1$s</string>
     <string name="eq_flat">Neutre</string>
-    <string name="eq_curves">Courbes USB</string>
+    <string name="eq_curves">Sauvegarde USB</string>
     <string name="eq_add_band">+ Bande</string>
     <string name="eq_delete_band">Supprimer la bande</string>
     <string name="eq_undo">Annuler</string>

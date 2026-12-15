@@ -1,28 +1,35 @@
 package kr.neev.soundstage;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.view.View;
 
-/** A Material 3 style switch (Android 4.4's own Switch is the old Holo one). */
+/**
+ * An on/off control drawn like the car's own buttons (1.0.10, was a Material switch): a raised
+ * button with a light bar at its right. On: the bar glows in the accent and the button turns a
+ * lighter navy with a faint accent edge (choices, such as tabs and presets, are filled with the
+ * accent instead; an on/off button is told apart by its bar). With a label (setLabel) the label is on the left; without one only the light
+ * bar shows (Settings' rows, whose text is beside it). Tap: on, tap again: off.
+ */
 final class MSwitch extends View {
     interface Listener {
         void onSwitch(MSwitch s, boolean on);
     }
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint pText = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private boolean on;
-    private float pos; // 0 = off, 1 = on (animated)
+    private String label;
     private Listener listener;
-    private ValueAnimator anim;
 
     MSwitch(Context c) {
         super(c);
         setClickable(true);
+        pText.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         setOnClickListener(new OnClickListener() {
             public void onClick(View v) {
                 if (!isEnabled()) return;
@@ -36,30 +43,22 @@ final class MSwitch extends View {
         listener = l;
     }
 
+    /** The button's own text (the EQ page's column); null: only the light bar. */
+    void setLabel(String s) {
+        label = s;
+        setContentDescription(s);
+        invalidate();
+    }
+
     boolean isOn() {
         return on;
     }
 
-    /** Sets the state without calling the listener. */
+    /** Sets the state without calling the listener (animate is kept for the callers: the change is instant, like the car's). */
     void setOn(boolean v, boolean animate) {
-        if (v == on && (anim == null || !anim.isRunning()) && pos == (v ? 1f : 0f)) return;
-        if (anim != null) anim.cancel();
+        if (v == on) return;
         on = v;
-        float target = v ? 1f : 0f;
-        if (!animate || getWindowToken() == null) {
-            pos = target;
-            invalidate();
-            return;
-        }
-        anim = ValueAnimator.ofFloat(pos, target);
-        anim.setDuration(220);
-        anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            public void onAnimationUpdate(ValueAnimator a) {
-                pos = (Float) a.getAnimatedValue();
-                invalidate();
-            }
-        });
-        anim.start();
+        invalidate();
     }
 
     @Override
@@ -69,34 +68,52 @@ final class MSwitch extends View {
     }
 
     @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        invalidate();
+    }
+
+    @Override
     protected void onDraw(Canvas c) {
         float d = getResources().getDisplayMetrics().density;
-        float w = 52 * d, h = 32 * d;
-        float left = (getWidth() - w) / 2f, top = (getHeight() - h) / 2f;
-        boolean en = isEnabled();
-        // track
-        r.set(left, top, left + w, top + h);
-        if (pos > 0.5f) {
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(en ? Ui.PRIMARY : Ui.SURFACE_TOP);
-            c.drawRoundRect(r, 6 * d, 6 * d, p);
-        } else {
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(Ui.SURFACE_HI);
-            c.drawRoundRect(r, 6 * d, 6 * d, p);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * d);
-            p.setColor(en ? Ui.ON_SURFACE_VAR : Ui.OUTLINE);
-            r.inset(d, d);
-            c.drawRoundRect(r, 5 * d, 5 * d, p);
-        }
-        // thumb: 16 dp off, 24 dp on
-        float rad = (8 + 4 * pos) * d;
-        float cx = left + h / 2 + pos * (w - h);
-        float cy = top + h / 2;
+        boolean en = isEnabled(), lit = on && en;
+        float w = getWidth(), h = getHeight(), rad = 8 * d;
+        // the button
+        r.set(d, d, w - d, h - d);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(pos > 0.5f ? (en ? Ui.ON_PRIMARY : Ui.ON_SURFACE_VAR) : (en ? Ui.ON_SURFACE_VAR : Ui.OUTLINE));
-        r.set(cx - rad, cy - rad, cx + rad, cy + rad);
-        c.drawRoundRect(r, 4 * d, 4 * d, p);
+        p.setColor(lit ? (isPressed() ? Ui.TOGGLE_ON_PRESSED : Ui.TOGGLE_ON) : isPressed() || on ? Ui.SURFACE_TOP : Ui.SURFACE_HI);
+        c.drawRoundRect(r, rad, rad, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, d));
+        p.setColor(lit ? Ui.TOGGLE_EDGE : Ui.BTN_EDGE);
+        c.drawRoundRect(r, rad, rad, p);
+        // the light bar
+        // (lit: white with a glow around it, so the bar itself says "on"; off: a dim grey bar)
+        float barW = Math.min(28 * d, w * 0.4f), barH = 5.5f * d;
+        float barRight = label != null ? w - 14 * d : (w + barW) / 2f;
+        p.setStyle(Paint.Style.FILL);
+        if (lit) {
+            p.setColor(Ui.PRIMARY);
+            for (int k = 3; k >= 1; k--) {
+                float g = k * 2.2f * d;
+                r.set(barRight - barW - g, (h - barH) / 2f - g, barRight + g, (h + barH) / 2f + g);
+                p.setAlpha(46);
+                c.drawRoundRect(r, barH / 2 + g, barH / 2 + g, p);
+            }
+        }
+        r.set(barRight - barW, (h - barH) / 2f, barRight, (h + barH) / 2f);
+        p.setColor(lit ? Ui.PRIMARY : Ui.ON_SURFACE_VAR);
+        p.setAlpha(lit ? 255 : en ? 110 : 60);
+        c.drawRoundRect(r, barH / 2, barH / 2, p);
+        p.setAlpha(255);
+        // the label
+        if (label != null) {
+            float room = barRight - barW - 30 * d;
+            float size = Ui.fitSize(pText, label, Math.min(19 * d * getResources().getConfiguration().fontScale, h * 0.42f), room);
+            pText.setTextSize(size);
+            pText.setColor(en ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
+            pText.setTextAlign(Paint.Align.LEFT);
+            c.drawText(label, 16 * d, h / 2f + size * 0.36f, pText);
+        }
     }
 }

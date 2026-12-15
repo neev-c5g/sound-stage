@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.9";
+    static final String VERSION = "1.0.10";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -111,6 +111,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private Boolean rate48Want;
     private final boolean[] userHas = new boolean[EqSettings.USER_SLOTS];
     private boolean liveOn;
+    /** 1.0.10: the live view turns itself on when the screen opens, until the user turns it off there. */
+    private boolean liveAuto = true;
     private int[] lastResp;
     private final Delay levelQ = new Delay(), specQ = new Delay();
     private int logVersion = -1;
@@ -127,7 +129,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private TextView posTitle, posDetail, moveValue, moveOffChip, moveLeft, moveRight;
     private final TextView[] posChips = new TextView[2];
     private final TextView[] userChips = new TextView[EqSettings.USER_SLOTS];
-    private TextView flatChip, undoBtn, addBandBtn, delBandBtn;
+    private TextView flatChip, undoBtn, undoBtnX, addBandBtn, delBandBtn;
     // Expert mode (0.6.11): the curve editor and its live view, the band card
     private XPanel xpanel;
     private LiveLayer liveX;
@@ -160,6 +162,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private final Runnable uiTick = new Runnable() {
         public void run() {
             refresh();
+            autoLive();
             handler.postDelayed(this, 1000);
         }
     };
@@ -248,6 +251,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         resumed = true;
         front = this;
         engine.setListener(this);
+        liveAuto = true;
+        autoLive();
         updatePoll();
         handler.post(uiTick);
         // the operations that are running, also ones another screen started; the ones that ended meanwhile
@@ -685,7 +690,20 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         applyAll(on ? "EQ on" : s.restSet(5) && engine.restFilter() ? "EQ off (Loudness and Positional Sound stay)" : "EQ off (bypass)", true);
     }
 
-    /** Live view on or off (EQ page). Off by default, and off again whenever the screen is left. */
+    /**
+     * 1.0.10: the live view is on by default. Each time the screen opens it turns on by itself, as
+     * soon as it can run (quietly: no warning while the EQ is not connected yet), unless the user
+     * turned it off on this screen.
+     */
+    private void autoLive() {
+        if (!liveAuto || liveOn || !resumed) return;
+        if (!engine.attached() && !CarPlayEq.present()) return;
+        if (engine.olderFilter() && !engine.newFilter()) return;
+        swLive.setOn(true, false);
+        setLive(true);
+    }
+
+    /** Live view on or off (EQ page). On by default (1.0.10), and off whenever the screen is left. */
     private void setLive(boolean on) {
         // (after 0.7.6) CarPlay's EQ shows its own live view: Android's filter is not needed for it
         if (on && !engine.attached() && !CarPlayEq.present()) {
@@ -886,8 +904,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
     private void syncUndo() {
         if (undoBtn == null) return;
-        undoBtn.setEnabled(!undo.isEmpty());
-        undoBtn.setTextColor(undo.isEmpty() ? Ui.ON_SURFACE_VAR : Ui.ON_SURFACE);
+        for (TextView b : new TextView[] {undoBtn, undoBtnX}) {
+            b.setEnabled(!undo.isEmpty());
+            b.setAlpha(undo.isEmpty() ? 0.4f : 1f);
+        }
     }
 
     /** Steps back one change of the EQ (its mode, bands, preamp and end-band types). */
@@ -1740,6 +1760,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             chips.addView(liftPresetChips[i], cl);
         }
         sc.addView(chips);
+        // 1.0.10: what each strength lifts, so the choice says what it changes
+        TextView values = Ui.text(this, Loudness.presetsLine(), 15, Ui.ON_SURFACE_VAR, false);
+        values.setPadding(0, 0, 0, dp(10));
+        sc.addView(values);
         sc.addView(Ui.divider(this));
         sc.addView(loudRow(L.s(R.string.loud_bass), true));
         sc.addView(Ui.divider(this));
@@ -3395,51 +3419,54 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         h.addView(sw, lp(dp(68), dp(44), 0));
     }
 
+    /** 1.0.10: the EQ page's right column (the four on/off buttons) and the Undo icon's size. */
+    private static final int SWITCH_COL_DP = 200, UNDO_DP = 54;
+
+    /** One of the right column's lit buttons. */
+    private MSwitch colSwitch(LinearLayout col, String label, MSwitch.Listener l, boolean first) {
+        MSwitch sw = new MSwitch(this);
+        sw.setLabel(label);
+        sw.setListener(l);
+        LinearLayout.LayoutParams sl = lp(MATCH, 0, 1f);
+        sl.setMargins(0, first ? 0 : dp(8), 0, 0);
+        col.addView(sw, sl);
+        return sw;
+    }
+
+    /** 1.0.10: Undo as an icon button, at the top right of the EQ's face (over the output meter's column). */
+    private TextView undoIcon() {
+        TextView b = Ui.chip(this, "", new View.OnClickListener() {
+            public void onClick(View v) {
+                doUndo();
+            }
+        });
+        Ui.UndoIcon icon = new Ui.UndoIcon(Ui.ON_SURFACE, Math.max(2, dp(2.2f)));
+        int is = dp(28);
+        icon.setBounds(0, 0, is, is);
+        b.setCompoundDrawables(icon, null, null, null);
+        b.setPadding((dp(UNDO_DP) - is) / 2, 0, 0, 0);
+        b.setContentDescription(L.s(R.string.eq_undo));
+        return b;
+    }
+
+    private FrameLayout.LayoutParams undoLp() {
+        FrameLayout.LayoutParams ul = new FrameLayout.LayoutParams(dp(UNDO_DP), dp(44), Gravity.TOP | Gravity.RIGHT);
+        ul.setMargins(0, dp(8), dp(10), 0);
+        return ul;
+    }
+
     private View buildEqPage() {
         LinearLayout pg = pageLayout();
         TextView[] sub = new TextView[1];
         LinearLayout h = header(L.s(R.string.eq_title), "", sub);
         eqSubtitle = sub[0];
-        // Easy | Expert (0.6.11; Auto is under the preamp slider now)
-        modeSeg = new Ui.Seg(this, new String[] {L.s(R.string.eq_easy), L.s(R.string.eq_expert)}, new Ui.Seg.Listener() {
-            public void onPick(int i) {
-                setMode(i == 1);
-            }
-        });
-        h.addView(modeSeg, lp(WRAP, dp(46), 0));
-        swLive = new MSwitch(this);
-        swLive.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                setLive(on);
-            }
-        });
-        headerSwitch(h, L.s(R.string.eq_live), swLive);
-        eqGuard = new MSwitch(this);
-        eqGuard.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                setGuard(on);
-            }
-        });
-        headerSwitch(h, L.s(R.string.eq_guard), eqGuard);
-        eqSwitch = new MSwitch(this);
-        eqSwitch.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                setEq(on);
-            }
-        });
-        headerSwitch(h, L.s(R.string.eq_switch), eqSwitch);
-        // 1.0.8: Surround (stereo width 150 %) replaces the Position page's stages
-        swSurround = new MSwitch(this);
-        swSurround.setListener(new MSwitch.Listener() {
-            public void onSwitch(MSwitch sw, boolean on) {
-                setSurround(on);
-            }
-        });
-        headerSwitch(h, L.s(R.string.eq_surround), swSurround);
-        pg.addView(h, lp(MATCH, dp(52), 0));
+        pg.addView(h, lp(MATCH, dp(48), 0));
 
-        FrameLayout body = new FrameLayout(this);
-        // Easy: the live layer (meter, live view) behind the sliders
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setBaselineAligned(false);
+        FrameLayout faces = new FrameLayout(this);
+        // Easy: the live layer (meter, live view) behind the sliders, Undo at the top right
         FrameLayout face = new FrameLayout(this);
         face.setBackground(Ui.round(Ui.SURFACE, dp(16)));
         panel = new EqPanel(this);
@@ -3447,18 +3474,11 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         live = new LiveLayer(this, panel);
         face.addView(live, new FrameLayout.LayoutParams(MATCH, MATCH));
         face.addView(panel, new FrameLayout.LayoutParams(MATCH, MATCH));
-        // 1.0.8: the presets in a card right of the sliders (large buttons, no scrolling), which frees
-        // the row they had above the sliders for taller sliders
-        LinearLayout easyRow = new LinearLayout(this);
-        easyRow.setOrientation(LinearLayout.HORIZONTAL);
-        easyRow.setBaselineAligned(false);
-        easyRow.addView(face, lp(0, MATCH, 1f));
-        LinearLayout.LayoutParams pcl = lp(dp(PRESET_CARD_DP), MATCH, 0);
-        pcl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
-        easyRow.addView(buildPresetCard(), pcl);
-        easyBody = easyRow;
-        body.addView(easyRow, new FrameLayout.LayoutParams(MATCH, MATCH));
-        // Expert: two cards side by side, the preamp and curve editor, and the band card
+        undoBtn = undoIcon();
+        face.addView(undoBtn, undoLp());
+        easyBody = face;
+        faces.addView(face, new FrameLayout.LayoutParams(MATCH, MATCH));
+        // Expert: two cards side by side, the preamp and curve editor (Undo at its top right), and the band card
         LinearLayout xrow = new LinearLayout(this);
         xrow.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout left = new FrameLayout(this);
@@ -3468,27 +3488,87 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         liveX = new LiveLayer(this, xpanel);
         left.addView(liveX, new FrameLayout.LayoutParams(MATCH, MATCH));
         left.addView(xpanel, new FrameLayout.LayoutParams(MATCH, MATCH));
+        undoBtnX = undoIcon();
+        left.addView(undoBtnX, undoLp());
         xrow.addView(left, lp(0, MATCH, 1f));
         LinearLayout.LayoutParams bcl = lp(dp(BAND_CARD_DP), MATCH, 0);
         bcl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
         xrow.addView(buildBandCard(), bcl);
         expertBody = xrow;
-        body.addView(xrow, new FrameLayout.LayoutParams(MATCH, MATCH));
+        faces.addView(xrow, new FrameLayout.LayoutParams(MATCH, MATCH));
+        body.addView(faces, lp(0, MATCH, 1f));
+
+        // 1.0.10: the right column, the same in both modes: EQ, Surround Audio, No distortion (the
+        // clip guard), Live view, one under another, each a button that lights up while on
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        col.setPadding(dp(10), dp(10), dp(10), dp(10));
+        eqSwitch = colSwitch(col, L.s(R.string.eq_switch), new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                setEq(on);
+            }
+        }, true);
+        swSurround = colSwitch(col, L.s(R.string.eq_surround), new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                setSurround(on);
+            }
+        }, false);
+        eqGuard = colSwitch(col, L.s(R.string.eq_guard), new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                setGuard(on);
+            }
+        }, false);
+        swLive = colSwitch(col, L.s(R.string.eq_live), new MSwitch.Listener() {
+            public void onSwitch(MSwitch sw, boolean on) {
+                liveAuto = on;
+                setLive(on);
+            }
+        }, false);
+        LinearLayout.LayoutParams cl = lp(dp(SWITCH_COL_DP), MATCH, 0);
+        cl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
+        body.addView(col, cl);
         LinearLayout.LayoutParams plp = lp(MATCH, 0, 1f);
-        plp.setMargins(0, dp(8), 0, dp(10));
+        plp.setMargins(0, dp(6), 0, dp(10));
         pg.addView(body, plp);
 
-        // the bottom row, the same in both modes: Flat | User 1-4 | Curves on USB (in the middle of
-        // the free space) and, on the right, Expert's band buttons, then Undo
+        // the bottom row: Easy | Expert, Flat (and Expert's band buttons), User 1-4, then the presets
         LinearLayout row = new FitRow(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        modeSeg = new Ui.Seg(this, new String[] {L.s(R.string.eq_easy), L.s(R.string.eq_expert)}, new Ui.Seg.Listener() {
+            public void onPick(int i) {
+                setMode(i == 1);
+            }
+        });
+        row.addView(modeSeg, lp(WRAP, dp(46), 0));
+        row.addView(new View(this), lp(dp(10), 1, 0));
         flatChip = Ui.chip(this, L.s(R.string.eq_flat), new View.OnClickListener() {
             public void onClick(View v) {
                 doFlat();
             }
         });
-        row.addView(flatChip, lp(WRAP, dp(42), 0));
+        row.addView(flatChip, lp(WRAP, dp(46), 0));
+        addBandBtn = chipButton(L.s(R.string.eq_add_band), true, new View.OnClickListener() {
+            public void onClick(View v) {
+                addBand();
+            }
+        });
+        LinearLayout.LayoutParams al = lp(WRAP, dp(46), 0);
+        al.setMargins(dp(8), 0, 0, 0);
+        row.addView(addBandBtn, al);
+        delBandBtn = chipButton(L.s(R.string.eq_delete_band), false, new View.OnClickListener() {
+            public void onClick(View v) {
+                deleteBand();
+            }
+        });
+        Ui.TrashIcon trash = new Ui.TrashIcon(Ui.ON_SURFACE, Math.max(2, dp(1.6f)));
+        trash.setBounds(0, 0, dp(18), dp(18));
+        delBandBtn.setCompoundDrawables(trash, null, null, null);
+        delBandBtn.setCompoundDrawablePadding(dp(8));
+        LinearLayout.LayoutParams dl = lp(WRAP, dp(46), 0);
+        dl.setMargins(dp(8), 0, 0, 0);
+        row.addView(delBandBtn, dl);
         row.addView(separator(), separatorLp());
         for (int i = 0; i < EqSettings.USER_SLOTS; i++) {
             final int slot = i + 1;
@@ -3503,84 +3583,29 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                     return true;
                 }
             });
+            c.setSingleLine(true);
+            c.setPadding(dp(10), 0, dp(10), 0);
             userChips[i] = c;
-            LinearLayout.LayoutParams cl = lp(WRAP, dp(42), 0);
-            if (i < EqSettings.USER_SLOTS - 1) cl.setMargins(0, 0, dp(8), 0);
-            row.addView(c, cl);
+            LinearLayout.LayoutParams ul = lp(0, dp(46), 1f);
+            if (i > 0) ul.setMargins(dp(6), 0, 0, 0);
+            row.addView(c, ul);
         }
         row.addView(separator(), separatorLp());
-        row.addView(new View(this), lp(0, 1, 1f));
-        row.addView(Ui.chip(this, L.s(R.string.eq_curves), new View.OnClickListener() {
-            public void onClick(View v) {
-                askCurves();
-            }
-        }), lp(WRAP, dp(42), 0));
-        row.addView(new View(this), lp(0, 1, 1f));
-        addBandBtn = chipButton(L.s(R.string.eq_add_band), true, new View.OnClickListener() {
-            public void onClick(View v) {
-                addBand();
-            }
-        });
-        LinearLayout.LayoutParams al = lp(WRAP, dp(42), 0);
-        al.setMargins(0, 0, dp(8), 0);
-        row.addView(addBandBtn, al);
-        delBandBtn = chipButton(L.s(R.string.eq_delete_band), false, new View.OnClickListener() {
-            public void onClick(View v) {
-                deleteBand();
-            }
-        });
-        Ui.TrashIcon trash = new Ui.TrashIcon(Ui.ON_SURFACE, Math.max(2, dp(1.6f)));
-        trash.setBounds(0, 0, dp(18), dp(18));
-        delBandBtn.setCompoundDrawables(trash, null, null, null);
-        delBandBtn.setCompoundDrawablePadding(dp(8));
-        LinearLayout.LayoutParams dl = lp(WRAP, dp(42), 0);
-        dl.setMargins(0, 0, dp(16), 0);
-        row.addView(delBandBtn, dl);
-        undoBtn = Ui.chip(this, L.s(R.string.eq_undo), new View.OnClickListener() {
-            public void onClick(View v) {
-                doUndo();
-            }
-        });
-        row.addView(undoBtn, lp(WRAP, dp(42), 0));
-        pg.addView(row, lp(MATCH, dp(46), 0));
-        return pg;
-    }
-
-    /** 1.0.8: the Easy page's preset card width. */
-    private static final int PRESET_CARD_DP = 300;
-
-    /** 1.0.8: the presets, two to a row (the last one across), each button filling its share of the card's height. */
-    private View buildPresetCard() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE, dp(16)));
-        card.setPadding(dp(12), dp(10), dp(12), dp(12));
-        TextView title = Ui.text(this, L.s(R.string.eq_presets), 17, Ui.ON_SURFACE_VAR, true);
-        title.setPadding(dp(4), 0, 0, dp(6));
-        card.addView(title);
-        LinearLayout row = null;
         for (int i = 0; i < RECOMMENDED_LABELS.length; i++) {
             final int index = i;
-            if (i % 2 == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams rl = lp(MATCH, 0, 1f);
-                rl.setMargins(0, i == 0 ? 0 : dp(8), 0, 0);
-                card.addView(row, rl);
-            }
             TextView preset = Ui.chip(this, L.s(RECOMMENDED_LABELS[i]), new View.OnClickListener() {
                 public void onClick(View v) { recommendedEq(index); }
             });
-            preset.setTextSize(19);
-            preset.setPadding(dp(6), 0, dp(6), 0);
             preset.setSingleLine(true);
-            preset.setMinHeight(dp(44));
+            preset.setPadding(dp(10), 0, dp(10), 0);
             recommendedButtons[i] = preset;
-            LinearLayout.LayoutParams bl = lp(0, MATCH, 1f);
-            if (i % 2 == 1) bl.setMargins(dp(8), 0, 0, 0);
-            row.addView(preset, bl);
+            // (the longer names get more room)
+            LinearLayout.LayoutParams pl = lp(0, dp(46), L.s(RECOMMENDED_LABELS[i]).length() > 4 ? 1.6f : 1f);
+            if (i > 0) pl.setMargins(dp(6), 0, 0, 0);
+            row.addView(preset, pl);
         }
-        return card;
+        pg.addView(row, lp(MATCH, dp(50), 0));
+        return pg;
     }
 
     /** The Expert band card's width, and the gap between the two Expert cards. */
@@ -3942,6 +3967,13 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 Ui.button(this, L.s(R.string.set_restart_button), Ui.TONAL, new View.OnClickListener() {
                     public void onClick(View v) {
                         askRestart();
+                    }
+                })));
+        // 1.0.10: User 1-4 to or from a USB stick (was the EQ page's "Curves on USB")
+        eng.addView(Ui.actionRow(this, L.s(R.string.eq_curves), L.s(R.string.set_usb_sub),
+                Ui.button(this, L.s(R.string.set_usb_open), Ui.TONAL, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        askCurves();
                     }
                 })));
         eng.addView(Ui.actionRow(this, L.s(R.string.set_factory), L.s(R.string.set_factory_sub),

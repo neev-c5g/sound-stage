@@ -339,7 +339,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         r.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
         if (pressed || warn) {
             pChip.setStyle(Paint.Style.FILL);
-            pChip.setColor(warn ? Ui.SECONDARY_CONTAINER : Ui.SURFACE_HI);
+            pChip.setColor(warn ? Ui.WARN_CONTAINER : Ui.SURFACE_HI);
             c.drawRoundRect(r, h / 2, h / 2, pChip);
         }
         pChip.setStyle(Paint.Style.STROKE);
@@ -365,9 +365,9 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         boolean pressed = chipCol == col;
         if (shelf) {
             pChip.setStyle(Paint.Style.FILL);
-            pChip.setColor(pressed ? Ui.PRIMARY : Ui.PRIMARY_CONTAINER);
+            pChip.setColor(pressed ? Ui.PRIMARY_PRESSED : Ui.PRIMARY);
             c.drawRoundRect(r, h / 2, h / 2, pChip);
-            pChipText.setColor(pressed ? Ui.ON_PRIMARY : Ui.ON_PRIMARY_CONTAINER);
+            pChipText.setColor(Ui.ON_PRIMARY);
         } else {
             if (pressed) {
                 pChip.setStyle(Paint.Style.FILL);
@@ -392,7 +392,7 @@ final class EqPanel extends View implements LiveLayer.Geometry {
         if (w <= 0 || h <= 0) return;
         r.set(cx - w / 2, y - h / 2, cx + w / 2, y + h / 2);
         pChip.setStyle(Paint.Style.FILL);
-        pChip.setColor(stepCol == col && stepDirection == direction ? Ui.PRIMARY_CONTAINER : Ui.SURFACE_HI);
+        pChip.setColor(stepCol == col && stepDirection == direction ? Ui.SURFACE_TOP : Ui.SURFACE_HI);
         c.drawRoundRect(r, 8 * d, 8 * d, pChip);
         pChipText.setColor(Ui.ON_SURFACE);
         float was = pChipText.getTextSize();

@@ -21,7 +21,7 @@
     <!-- ==== EQ page: bottom row -->
     <string name="eq_user">Perfil %1$s</string>
     <string name="eq_flat">Plano</string>
-    <string name="eq_curves">Curvas en USB</string>
+    <string name="eq_curves">Copia en USB</string>
     <string name="eq_add_band">+ Agregar banda</string>
     <string name="eq_delete_band">Borrar banda</string>
     <string name="eq_undo">Deshacer</string>

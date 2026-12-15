@@ -9,8 +9,10 @@
     <string name="preset_rhythm">Rhythm</string>
     <string name="preset_rich">Rich</string>
     <string name="preset_strong">Punchy</string>
-    <string name="eq_surround">Surround</string>
-    <string name="eq_presets">Presets</string>
+    <string name="eq_surround">Surround Audio</string>
     <string name="set_voice">Tame calls and Siri</string>
     <string name="set_voice_sub">CarPlay only, while the microphone is open: cuts the deepest bass and the top end and holds peaks, so a loud call does not distort</string>
+    <string name="set_usb_sub">Save User 1-4 to a USB stick, or load them from one</string>
+    <string name="set_usb_open">Open</string>
+    <string name="loud_values">Most bass/treble lift: %1$s. All of it at car volume %2$s and below, none from %3$s</string>
 </resources>

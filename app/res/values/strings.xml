@@ -24,7 +24,7 @@
     <string name="eq_easy">Easy</string>
     <string name="eq_expert">Expert</string>
     <!-- switch: the live view of the music (a moving spectrum) behind the EQ curve -->
-    <string name="eq_live">Live</string>
+    <string name="eq_live">Live view</string>
     <!-- switch: keeps peaks that boosts push past full scale from clipping; the same name in Settings (set_guard);
          live_guard and status_lev_guard are about it -->
     <string name="eq_guard">Clip guard</string>
@@ -50,7 +50,7 @@
     <!-- chips: the four user slots (the same word as said_user, and in the messages that name a slot) -->
     <string name="eq_user">User %1$s</string>
     <!-- chip, and the title of its dialog: the user slots saved to or loaded from a USB stick -->
-    <string name="eq_curves">Curves on USB</string>
+    <string name="eq_curves">USB backup</string>
     <string name="eq_add_band">+ Add band</string>
     <string name="eq_delete_band">Delete band</string>
     <string name="eq_undo">Undo</string>

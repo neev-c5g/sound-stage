@@ -8,8 +8,10 @@
     <string name="preset_rhythm">Rythme</string>
     <string name="preset_rich">Son riche</string>
     <string name="preset_strong">Percutant</string>
-    <string name="eq_surround">Surround</string>
-    <string name="eq_presets">Préréglages</string>
+    <string name="eq_surround">Surround Audio</string>
     <string name="set_voice">Adoucir appels et Siri</string>
     <string name="set_voice_sub">CarPlay seulement, micro ouvert : atténue l\'extrême grave et le haut du spectre et contient les crêtes, pour un appel fort sans distorsion</string>
+    <string name="set_usb_sub">Enregistre Utilisateur 1 à 4 sur une clé USB, ou les charge depuis une clé</string>
+    <string name="set_usb_open">Ouvrir</string>
+    <string name="loud_values">Hausse max. graves/aigus : %1$s. Entière au volume %2$s et moins, nulle à partir de %3$s</string>
 </resources>

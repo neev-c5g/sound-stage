@@ -8,8 +8,10 @@
     <string name="preset_rhythm">Ritmo</string>
     <string name="preset_rich">Sonido pleno</string>
     <string name="preset_strong">Potente</string>
-    <string name="eq_surround">Envolvente</string>
-    <string name="eq_presets">Preajustes</string>
+    <string name="eq_surround">Surround Audio</string>
     <string name="set_voice">Suavizar llamadas y Siri</string>
     <string name="set_voice_sub">Solo CarPlay, con el micrófono abierto: reduce los graves más profundos y los agudos extremos y contiene los picos, para que una llamada alta no distorsione</string>
+    <string name="set_usb_sub">Guarda Usuario 1 a 4 en una memoria USB, o los carga desde una</string>
+    <string name="set_usb_open">Abrir</string>
+    <string name="loud_values">Realce máx. graves/agudos: %1$s. Completo con volumen %2$s o menos, nada desde %3$s</string>
 </resources>
