@@ -234,7 +234,7 @@ final class SeatMap extends View {
         // the seats
         for (int k = 0; k < 4; k++) {
             boolean bottom = driverSide(k), back = rear(k);
-            seat(c, back ? RX0 : FX0, back ? RX1 : FX1, bottom ? BOT0 : TOP0, bottom ? BOT1 : TOP1, k == on, false);
+            seat(c, back ? RX0 : FX0, back ? RX1 : FX1, bottom ? BOT0 : TOP0, bottom ? BOT1 : TOP1, false, false); // (the seat itself never lights: a sound badge sits on it)
         }
         long now = SystemClock.uptimeMillis();
         for (int k = 0; k < 4; k++) speaker(c, k, k == lit, now);
@@ -254,5 +254,42 @@ final class SeatMap extends View {
             c.drawText(names[k], bottom ? ox - gap : ox + BW * scale + gap, sy + size * 0.36f, pText);
         }
         pText.setTextAlign(Paint.Align.CENTER);
+        // the sound badge on the seat that plays (or is pressed): an accent disc with a speaker and its waves, a ring pulsing out
+        if (on >= 0) {
+            boolean bottom = driverSide(on), back = rear(on);
+            float x0 = back ? RX0 : FX0, x1 = back ? RX1 : FX1;
+            float ux = x0 + (x1 - x0) * 0.3f, uy = bottom ? (BOT0 + BOT1) / 2f : (TOP0 + TOP1) / 2f;
+            badge(c, ox + (W1 - uy) * scale, oy + (ux - CX0) * scale, 22 * d, on == lit);
+        }
+    }
+
+    /** A round sound badge at (cx, cy), radius R; pulsing while the sound plays. */
+    private void badge(Canvas c, float cx, float cy, float R, boolean playing) {
+        if (playing) {
+            float t = (SystemClock.uptimeMillis() % 900) / 900f;
+            stroke(Ui.PRIMARY, (int) (160 * (1 - t)), R * 0.1f);
+            c.drawCircle(cx, cy, R * (1 + 0.6f * t), p);
+        }
+        fill(Ui.PRIMARY, 255);
+        c.drawCircle(cx, cy, R, p);
+        float gx = cx - R * 0.12f;
+        fill(Ui.ON_PRIMARY, 255);
+        r.set(gx - R * 0.42f, cy - R * 0.17f, gx - R * 0.2f, cy + R * 0.17f);
+        c.drawRect(r, p);
+        path.reset();
+        path.moveTo(gx - R * 0.22f, cy - R * 0.17f);
+        path.lineTo(gx + R * 0.06f, cy - R * 0.42f);
+        path.lineTo(gx + R * 0.06f, cy + R * 0.42f);
+        path.lineTo(gx - R * 0.22f, cy + R * 0.17f);
+        path.close();
+        c.drawPath(path, p);
+        stroke(Ui.ON_PRIMARY, 255, R * 0.1f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 1; i <= 2; i++) {
+            float rr = R * (0.18f + 0.2f * i);
+            r.set(gx + R * 0.06f - rr, cy - rr, gx + R * 0.06f + rr, cy + rr);
+            c.drawArc(r, -45, 90, false, p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
     }
 }
