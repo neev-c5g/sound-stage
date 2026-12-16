@@ -75,14 +75,32 @@ final class CabinCheck {
             public void run() {
                 AudioTrack track = null;
                 int[] held = null;
+                boolean mixed = false;
                 try {
-                    track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_STEREO,
-                            AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
+                    // (the car's own way to sound over the source playing, as its navigation's effects do)
+                    mixed = Mixer.start(app);
+                    if (mixed) {
+                        Thread.sleep(100);
+                        try {
+                            track = new AudioTrack(Mixer.ANDROID_STREAM, RATE, AudioFormat.CHANNEL_OUT_STEREO,
+                                    AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
+                            if (track.getState() != AudioTrack.STATE_INITIALIZED) {
+                                track.release();
+                                track = null;
+                            }
+                        } catch (IllegalArgumentException e) {
+                            track = null;
+                        }
+                        if (track == null) EqLog.i("cabin check: stream " + Mixer.ANDROID_STREAM + " refused: music stream");
+                    }
+                    if (track == null)
+                        track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_STEREO,
+                                AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
                     track.write(pcm, 0, pcm.length);
                     track.play();
                     // (the stream the car names now is the one playing this; set while the lead is silent)
                     Thread.sleep(LEAD_MS / 3);
-                    held = VolumeWatch.get(app).setVolumeNow(target);
+                    held = VolumeWatch.get(app).setVolumeNow(target, mixed ? Mixer.MICOM_STREAM : -1);
                     if (held != null)
                         app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + target).apply();
                     Thread.sleep(Math.max(0, pcm.length / 2 * 1000L / RATE - LEAD_MS / 3) + 150);
@@ -98,6 +116,7 @@ final class CabinCheck {
                     }
                     if (held != null && VolumeWatch.get(app).restoreVolume(held[0], held[1], target))
                         app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
+                    if (mixed) Mixer.end(app);
                     playing = false;
                 }
             }
@@ -143,5 +162,72 @@ final class CabinCheck {
             out[2 * i + 1] = (short) Math.round(x * (right ? near : far));
         }
         return out;
+    }
+
+    /**
+     * 1.0.12 (the car, 2026-12-16): the music stream's sound was not heard while CarPlay played (the car's source,
+     * stream 14, carries only the phone's sound). The car's navigation sounds its effects over any source this way
+     * (its log, 2026-11-08): MicomAudioManager.startAudio(69, NAVI_SOUNDEFFECT), 100 ms, the sound on Android's
+     * stream 12 (routed to the speakers, not to the AV input), endAudio(69). Its volume is the guidance's own.
+     */
+    static final class Mixer {
+        static final int MICOM_STREAM = 69;
+        /** The car's own Android stream for its guidance sounds: 12 in its log; named STREAM_TTS or STREAM_NAVI here. */
+        static final int ANDROID_STREAM = androidStream();
+
+        private static int androidStream() {
+            String found = "";
+            for (String n : new String[] {"STREAM_TTS", "STREAM_NAVI"}) {
+                try {
+                    int v = AudioManager.class.getField(n).getInt(null);
+                    found += n + "=" + v + " ";
+                    if (v == 12) {
+                        EqLog.i("cabin check: Android streams " + found + "-> " + n);
+                        return v;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            EqLog.i("cabin check: Android streams " + found + "-> 12");
+            return 12;
+        }
+        private static Object mam;
+        private static java.lang.reflect.Method mStart, mEnd;
+
+        private static synchronized boolean find(Context c) {
+            if (mam != null) return true;
+            try {
+                Class<?> k = Class.forName("com.hkmc.media.MicomAudioManager");
+                mam = k.getConstructor(Context.class).newInstance(c);
+                mStart = k.getMethod("startAudio", int.class);
+                mEnd = k.getMethod("endAudio", int.class);
+                return true;
+            } catch (Throwable t) {
+                mam = null;
+                EqLog.i("cabin check: MicomAudioManager not usable: " + t);
+                return false;
+            }
+        }
+
+        static boolean start(Context c) {
+            if (!find(c)) return false;
+            try {
+                Object ok = mStart.invoke(mam, MICOM_STREAM);
+                EqLog.i("cabin check: startAudio(" + MICOM_STREAM + ") " + ok);
+                return !Boolean.FALSE.equals(ok);
+            } catch (Throwable t) {
+                EqLog.i("cabin check: startAudio failed: " + t);
+                return false;
+            }
+        }
+
+        static void end(Context c) {
+            if (!find(c)) return;
+            try {
+                EqLog.i("cabin check: endAudio(" + MICOM_STREAM + ") " + mEnd.invoke(mam, MICOM_STREAM));
+            } catch (Throwable t) {
+                EqLog.i("cabin check: endAudio failed: " + t);
+            }
+        }
     }
 }

@@ -99,6 +99,8 @@ final class SeatMap extends View {
         int at = seatAt(e.getX(), e.getY());
         switch (e.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
+            // (while one plays, the others wait: the badge stays where the sound is)
+            if (lit >= 0) return false;
             pressed = at;
             invalidate();
             return at >= 0;

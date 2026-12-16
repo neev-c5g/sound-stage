@@ -3521,7 +3521,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 L.s(R.string.egg_rear_left), L.s(R.string.egg_rear_right)});
         map.setListener(new SeatMap.Listener() {
             public void onSeat(int seat) {
-                map.light(seat, CabinCheck.play(MainActivity.this, eggKind, seat));
+                long ms = CabinCheck.play(MainActivity.this, eggKind, seat);
+                if (ms > 0) map.light(seat, ms); // (0: one is still playing, so nothing moves)
             }
         });
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(MATCH, MATCH);

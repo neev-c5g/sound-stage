@@ -551,13 +551,13 @@ final class VolumeWatch {
      * the stream playing now to vol, with the service's own setVolume(stream, volume, flags). Returns {stream, the volume
      * before}, or null when it cannot (no service or setter, no stream playing). The only setter here; unproven on the car.
      */
-    int[] setVolumeNow(final int vol) {
+    int[] setVolumeNow(final int vol, final int forStream) {
         final int[][] out = new int[1][];
         onWatch(new Runnable() {
             public void run() {
                 if (!setter()) return;
                 try {
-                    int stream = (Integer) mCurStream.invoke(svc);
+                    int stream = forStream >= 0 ? forStream : (Integer) mCurStream.invoke(svc);
                     int before = (Integer) mGetVolume.invoke(svc, stream, 0);
                     if (before < 0) {
                         EqLog.i("cabin volume: stream " + stream + " has no volume (" + before + "): left as it is");
