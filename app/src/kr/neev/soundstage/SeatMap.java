@@ -24,9 +24,10 @@ final class SeatMap extends View {
         void onSeat(int seat);
     }
 
-    private static final float BH = 560, CX0 = 140, CX1 = 900, BW = CX1 - CX0;
+    // drawn upright (front at the top, the driver at the left): the box W0..W1 across, CX0..CX1 down
+    private static final float W0 = 40, W1 = 520, CX0 = 160, CX1 = 890, BW = W1 - W0, BH = CX1 - CX0;
     // the cabin's inside walls
-    private static final float T = 36, B = 524;
+    private static final float T = 60, B = 500;
     // the line between the sides (y) and between front and rear (x)
     private static final float MID = (T + B) / 2f, SPLIT = 470;
     // seats: front row and rear bench (x from, to), the sides' places (y from, to)
@@ -71,7 +72,7 @@ final class SeatMap extends View {
 
     private void fit() {
         scale = Math.min(getWidth() / BW, getHeight() / BH) * 0.98f;
-        ox = (getWidth() - BW * scale) / 2f - CX0 * scale;
+        ox = (getWidth() - BW * scale) / 2f;
         oy = (getHeight() - BH * scale) / 2f;
     }
 
@@ -87,8 +88,8 @@ final class SeatMap extends View {
     /** The seat whose quarter is at (x, y), or -1. */
     private int seatAt(float x, float y) {
         fit();
-        float ux = (x - ox) / scale, uy = (y - oy) / scale;
-        if (ux < CX0 || ux > CX1 || uy < T - 30 || uy > B + 30) return -1;
+        float ux = (y - oy) / scale + CX0, uy = W1 - (x - ox) / scale;
+        if (ux < CX0 || ux > CX1) return -1;
         boolean bottom = uy > MID, back = ux > SPLIT;
         return back ? (bottom ? CabinCheck.REAR_LEFT : CabinCheck.REAR_RIGHT) : (bottom ? CabinCheck.DRIVER : CabinCheck.PASSENGER);
     }
@@ -194,6 +195,9 @@ final class SeatMap extends View {
         c.save();
         c.translate(ox, oy);
         c.scale(scale, scale);
+        c.translate(W1, 0);
+        c.rotate(90);
+        c.translate(-CX0, 0);
         int on = pressed >= 0 ? pressed : lit;
         // the cabin floor, a shade darker than the card, with a thin edge
         r.set(CX0, T, CX1, B);
@@ -213,19 +217,23 @@ final class SeatMap extends View {
             boolean bottom = driverSide(k), back = rear(k);
             seat(c, back ? RX0 : FX0, back ? RX1 : FX1, bottom ? BOT0 : TOP0, bottom ? BOT1 : TOP1, k == on, back);
         }
-        // the names on the cushions
-        for (int k = 0; k < 4; k++) {
-            boolean bottom = driverSide(k), back = rear(k);
-            float x0 = back ? RX0 : FX0, x1 = back ? RX1 : FX1, cx = x0 + (x1 - x0) * 0.31f;
-            float cy = bottom ? (BOT0 + BOT1) / 2f : (TOP0 + TOP1) / 2f;
-            float size = Ui.fitSize(pText, names[k], 30, (x1 - x0) * 0.56f);
-            pText.setTextSize(size);
-            pText.setColor(k == on ? Ui.PRIMARY : Ui.ON_SURFACE);
-            c.drawText(names[k], cx, cy + size * 0.36f, pText);
-        }
         long now = SystemClock.uptimeMillis();
         for (int k = 0; k < 4; k++) speaker(c, k, k == lit, now);
         if (lit >= 0) postInvalidateDelayed(33);
         c.restore();
+        // the names beside the car, upright: the driver's side at the left, the passenger's at the right
+        float d = getResources().getDisplayMetrics().density, gap = 18 * d;
+        for (int k = 0; k < 4; k++) {
+            boolean bottom = driverSide(k), back = rear(k);
+            float x0 = back ? RX0 : FX0, x1 = back ? RX1 : FX1;
+            float sy = oy + ((x0 + x1) / 2f - CX0) * scale;
+            float room = bottom ? ox - gap : getWidth() - (ox + BW * scale) - gap;
+            float size = Ui.fitSize(pText, names[k], 24 * d, Math.max(room, 40 * d));
+            pText.setTextSize(size);
+            pText.setColor(k == on ? Ui.PRIMARY : Ui.ON_SURFACE);
+            pText.setTextAlign(bottom ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            c.drawText(names[k], bottom ? ox - gap : ox + BW * scale + gap, sy + size * 0.36f, pText);
+        }
+        pText.setTextAlign(Paint.Align.CENTER);
     }
 }
