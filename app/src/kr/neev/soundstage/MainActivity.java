@@ -3537,17 +3537,6 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         TextView hint = Ui.text(this, L.s(R.string.egg_hint), 15, Ui.ON_SURFACE_VAR, false);
         hint.setPadding(0, dp(4), 0, dp(6));
         right.addView(hint);
-        // the loudness: always one fixed car volume while it plays (weak, medium, strong), put back after
-        Ui.Seg levelSeg = new Ui.Seg(this, new String[] {L.s(R.string.egg_weak), L.s(R.string.egg_medium), L.s(R.string.egg_strong)},
-                new Ui.Seg.Listener() {
-                    public void onPick(int i) {
-                        CabinCheck.setLevel(MainActivity.this, i);
-                    }
-                });
-        levelSeg.fill().select(CabinCheck.level(this));
-        LinearLayout.LayoutParams sl = lp(MATCH, dp(52), 0);
-        sl.setMargins(0, dp(2), 0, dp(4));
-        right.addView(levelSeg, sl);
         int[] names = {R.string.egg_ping, R.string.egg_hello, R.string.egg_goodbye, R.string.egg_oink, R.string.egg_pony};
         final TextView[] chips = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {

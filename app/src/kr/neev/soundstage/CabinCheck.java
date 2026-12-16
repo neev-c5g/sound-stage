@@ -13,7 +13,7 @@ import java.io.InputStream;
  * are recordings released under CC0 (public domain) on BigSoundBank / LaSonotheque, by Joseph SARDIN,
  * DenisChardonnet and charlesdu76 (sounds 0241, 0240, 0111, 1692, 1855; trimmed and levelled here):
  * see third_party/bigsoundbank/SOURCES.txt. They play once, on the music stream,
- * always at one fixed car volume (1.0.12: weak, medium, strong; see play), put back when they end.
+ * always at one fixed car volume (1.0.12, see play), put back when they end.
  *
  * The seat: Android has two channels (left, right), so the left seats get the left speakers and the
  * right seats the right. Front or rear is the car's fader (Micom), which this does not touch yet:
@@ -27,9 +27,9 @@ final class CabinCheck {
     static final int DRIVER = 0, PASSENGER = 1, REAR_LEFT = 2, REAR_RIGHT = 3;
     private static final int RATE = 44100;
     private static volatile boolean playing;
-    /** The car's volume steps for weak, medium, strong (the screen's steps; the car has shown up to 38). */
-    static final int[] LEVEL_STEP = {12, 18, 24};
-    static final String PREFS = "cabin-check", K_LEVEL = "level", K_RESTORE = "restore";
+    /** The car's volume step it always plays at (the screen's steps; the car has shown up to 38). */
+    static final int STEP = 18;
+    static final String PREFS = "cabin-check", K_RESTORE = "restore";
     /** Silence before the sound, so the car's volume is set before it starts (ms). */
     private static final int LEAD_MS = 250;
     private static final short[][] cache = new short[KINDS][];
@@ -37,14 +37,6 @@ final class CabinCheck {
     private CabinCheck() {}
 
     /** Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). */
-    static int level(Context c) {
-        return Math.max(0, Math.min(2, c.getSharedPreferences(PREFS, 0).getInt(K_LEVEL, 1)));
-    }
-
-    static void setLevel(Context c, int level) {
-        c.getSharedPreferences(PREFS, 0).edit().putInt(K_LEVEL, level).apply();
-    }
-
     /** After a crash or a kill while playing: the car's volume a cabin check left raised is put back (on start). */
     static void recover(Context c) {
         final Context app = c.getApplicationContext();
@@ -66,7 +58,7 @@ final class CabinCheck {
     /**
      * Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). Always at one
      * loudness, whatever the music's volume: the track starts with a short silence, during which the car's volume of
-     * the stream playing is set to the level's step (VolumeWatch.setVolumeNow); when the sound ends it is put back
+     * the stream playing is set to STEP (VolumeWatch.setVolumeNow); when the sound ends it is put back
      * (unless the knob was turned meanwhile). Where the car's volume cannot be set, it plays at the car's volume.
      */
     static long play(Context c, final int kind, final int seat) {
@@ -75,7 +67,7 @@ final class CabinCheck {
         if (mono == null) return 0;
         playing = true;
         final Context app = c.getApplicationContext();
-        final int target = LEVEL_STEP[level(c)];
+        final int target = STEP;
         final short[] placed = place(mono, seat);
         final short[] pcm = new short[placed.length + RATE * LEAD_MS / 1000 * 2];
         System.arraycopy(placed, 0, pcm, pcm.length - placed.length, placed.length);
