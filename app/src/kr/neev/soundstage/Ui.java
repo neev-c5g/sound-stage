@@ -520,6 +520,11 @@ final class Ui {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path h = new android.graphics.Path();
 
+        void setColor(int color) {
+            p.setColor(color);
+            invalidateSelf();
+        }
+
         ToyBoxIcon(int color, float strokePx) {
             p.setColor(color);
             p.setStrokeWidth(strokePx);

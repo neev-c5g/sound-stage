@@ -490,23 +490,6 @@ final class Overlay extends FrameLayout {
         removeView(scrim);
     }
 
-    /** 1.0.12: a card of the caller's own (the easter egg), centred over a dimmed screen; a tap outside or Back closes it. */
-    void custom(View card, int widthPx) {
-        replaceDialog();
-        final FrameLayout scrim = new FrameLayout(getContext());
-        scrim.setBackgroundColor(Color.argb(150, 0, 0, 0));
-        scrim.setClickable(true);
-        card.setClickable(true);
-        scrim.addView(card, new LayoutParams(widthPx, LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        scrim.setOnClickListener(new OnClickListener() {
-            public void onClick(View v) {
-                closeDialog(scrim);
-            }
-        });
-        addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-        dialog = scrim;
-    }
-
     /** Back closes an open dialog first. */
     boolean handleBack() {
         if (dialog == null) return false;

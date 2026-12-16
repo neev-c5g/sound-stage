@@ -57,6 +57,8 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private static final String SS = "com.android.soundsettings/";
     /** The Diagnostics page: opened from Status, not on the rail. */
     private static final int DIAG = 5;
+    /** 1.0.12: the easter egg's page (the toy box at the tabs' right end). */
+    private static final int EGG = 6;
     /** From the filter to the speakers when the link's own figure is not readable (0.6.4 car: about 150 ms). */
     private static final int DEFAULT_LATENCY_MS = 150;
 
@@ -119,7 +121,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
     private NavRail rail;
     private Overlay overlay;
-    private final View[] pages = new View[6];
+    private final View[] pages = new View[7];
     private EqPanel panel;
     private LiveLayer live;
     private TextView eqSubtitle;
@@ -387,6 +389,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             showPage(NavRail.SETTINGS);
             return;
         }
+        if (page == EGG) {
+            showPage(NavRail.EQ);
+            return;
+        }
         super.onBackPressed();
     }
 
@@ -402,6 +408,11 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         int tab = p == DIAG || p == NavRail.STATUS ? NavRail.SETTINGS : p;
         rail.select(tab);
         for (int i = 0; i < topTabs.length; i++) Ui.chipSelected(topTabs[i], i == tab);
+        if (toyTab != null) {
+            Ui.chipSelected(toyTab, p == EGG);
+            toyIcon.setColor(p == EGG ? Ui.ON_CHOSEN : Ui.ON_SURFACE);
+        }
+        if (p == EGG) logSoundSettings();
         updatePoll();
         applyViews();
         refresh();
@@ -3456,21 +3467,21 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             // 1.0.11: Status is part of Settings (its log has a page of its own, opened from there)
             if (i == NavRail.POSITION || i == NavRail.STATUS) topTabs[i].setVisibility(View.GONE);
         }
-        // 1.0.12: the toy box at the right end of the tabs opens the easter egg
-        TextView toy = Ui.chip(this, "", new View.OnClickListener() {
+        // 1.0.12: the toy box at the right end of the tabs: the easter egg's page
+        toyTab = Ui.chip(this, "", new View.OnClickListener() {
             public void onClick(View v) {
-                showEgg();
+                showPage(EGG);
             }
         });
-        Ui.ToyBoxIcon toyIcon = new Ui.ToyBoxIcon(Ui.ON_SURFACE, Math.max(2, dp(1.8f)));
+        toyIcon = new Ui.ToyBoxIcon(Ui.ON_SURFACE, Math.max(2, dp(1.8f)));
         int ts = dp(28);
         toyIcon.setBounds(0, 0, ts, ts);
-        toy.setCompoundDrawables(toyIcon, null, null, null);
-        toy.setPadding((dp(64) - ts) / 2, 0, 0, 0);
-        toy.setContentDescription(L.s(R.string.egg_title));
+        toyTab.setCompoundDrawables(toyIcon, null, null, null);
+        toyTab.setPadding((dp(64) - ts) / 2, 0, 0, 0);
+        toyTab.setContentDescription(L.s(R.string.egg_title));
         LinearLayout.LayoutParams tl = lp(dp(64), dp(42), 0);
         tl.setMargins(dp(3), 0, 0, 0);
-        bar.addView(toy, tl);
+        bar.addView(toyTab, tl);
         main.addView(bar, lp(MATCH, dp(60), 0));
         FrameLayout content = new FrameLayout(this);
         main.addView(content, lp(MATCH, 0, 1f));
@@ -3484,49 +3495,46 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         pages[NavRail.SETTINGS] = buildSettingsPage();
         pages[NavRail.STATUS] = buildStatusPage();
         pages[DIAG] = buildDiagPage();
+        pages[EGG] = buildEggPage();
         for (View p : pages) content.addView(p, new FrameLayout.LayoutParams(MATCH, MATCH));
         setContentView(root);
     }
 
-    /** The easter egg's chosen sound (kept while the screen is open). */
+    /** The easter egg's chosen sound (kept while the screen is open), the toy box tab and its icon. */
     private int eggKind = Whoopee.SHORT;
+    private TextView toyTab;
+    private Ui.ToyBoxIcon toyIcon;
 
     /**
-     * 1.0.12: the easter egg: the four seats as a car seen from above (the driver at the front left),
-     * and the five sounds under them; a tap on a seat plays the chosen one there.
+     * 1.0.12: the easter egg's page: the car from above with its four seats at the left (a tap on a
+     * seat plays the sound there), the five sounds at the right.
      */
-    private void showEgg() {
-        EqLog.i("easter egg opened");
-        logSoundSettings();
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE_HI, Ui.panelR(this, 24)));
-        card.setPadding(dp(24), dp(20), dp(24), dp(20));
-        card.addView(Ui.text(this, L.s(R.string.egg_title), 22, Ui.ON_SURFACE, true));
-        TextView hint = Ui.text(this, L.s(R.string.egg_hint), 16, Ui.ON_SURFACE_VAR, false);
-        hint.setPadding(0, dp(6), 0, dp(12));
-        card.addView(hint);
-        int[][] seats = {{Whoopee.DRIVER, R.string.egg_driver, Whoopee.PASSENGER, R.string.egg_passenger},
-                {Whoopee.REAR_LEFT, R.string.egg_rear_left, Whoopee.REAR_RIGHT, R.string.egg_rear_right}};
-        for (int[] rowSeats : seats) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            for (int k = 0; k < 2; k++) {
-                final int seat = rowSeats[k * 2];
-                TextView b = Ui.button(this, L.s(rowSeats[k * 2 + 1]), Ui.TONAL, new View.OnClickListener() {
-                    public void onClick(View v) {
-                        Whoopee.play(eggKind, seat);
-                    }
-                });
-                b.setSingleLine(true);
-                LinearLayout.LayoutParams sl = lp(0, dp(64), 1f);
-                sl.setMargins(k == 0 ? 0 : dp(10), 0, 0, dp(10));
-                row.addView(b, sl);
+    private View buildEggPage() {
+        LinearLayout pg = pageLayout();
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setBaselineAligned(false);
+        FrameLayout left = new FrameLayout(this);
+        left.setBackground(Ui.panel(this, Ui.SURFACE, 16));
+        final SeatMap map = new SeatMap(this, new String[] {L.s(R.string.egg_driver), L.s(R.string.egg_passenger),
+                L.s(R.string.egg_rear_left), L.s(R.string.egg_rear_right)});
+        map.setListener(new SeatMap.Listener() {
+            public void onSeat(int seat) {
+                map.light(seat, Whoopee.play(eggKind, seat));
             }
-            card.addView(row);
-        }
-        LinearLayout kinds = new FitRow(this);
-        kinds.setOrientation(LinearLayout.HORIZONTAL);
+        });
+        FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(MATCH, MATCH);
+        ml.setMargins(dp(12), dp(10), dp(12), dp(10));
+        left.addView(map, ml);
+        body.addView(left, lp(0, MATCH, 1f));
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setBackground(Ui.panel(this, Ui.SURFACE, 16));
+        right.setPadding(dp(16), dp(14), dp(16), dp(14));
+        right.addView(Ui.text(this, L.s(R.string.egg_title), 21, Ui.ON_SURFACE, true));
+        TextView hint = Ui.text(this, L.s(R.string.egg_hint), 15, Ui.ON_SURFACE_VAR, false);
+        hint.setPadding(0, dp(4), 0, dp(6));
+        right.addView(hint);
         int[] names = {R.string.egg_short, R.string.egg_long, R.string.egg_squeaky, R.string.egg_rumble, R.string.egg_triple};
         final TextView[] chips = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
@@ -3538,16 +3546,16 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 }
             });
             chips[i].setSingleLine(true);
-            chips[i].setPadding(dp(6), 0, dp(6), 0);
             Ui.chipSelected(chips[i], i == eggKind);
-            LinearLayout.LayoutParams cl = lp(0, dp(46), 1f);
-            if (i > 0) cl.setMargins(dp(6), 0, 0, 0);
-            kinds.addView(chips[i], cl);
+            LinearLayout.LayoutParams cl = lp(MATCH, 0, 1f);
+            cl.setMargins(0, dp(6), 0, 0);
+            right.addView(chips[i], cl);
         }
-        LinearLayout.LayoutParams kl = lp(MATCH, WRAP, 0);
-        kl.setMargins(0, dp(6), 0, 0);
-        card.addView(kinds, kl);
-        overlay.custom(card, dp(720));
+        LinearLayout.LayoutParams rl = lp(dp(300), MATCH, 0);
+        rl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
+        body.addView(right, rl);
+        pg.addView(body, lp(MATCH, 0, 1f));
+        return pg;
     }
 
     /**
