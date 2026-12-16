@@ -25,7 +25,7 @@ final class SeatMap extends View {
     }
 
     // drawn upright (front at the top, the driver at the left): the box W0..W1 across, CX0..CX1 down
-    private static final float W0 = 40, W1 = 520, CX0 = 160, CX1 = 810, BW = W1 - W0, BH = CX1 - CX0;
+    private static final float W0 = 40, W1 = 520, CX0 = 176, CX1 = 794, BW = W1 - W0, BH = CX1 - CX0;
     // the cabin's inside walls
     private static final float T = 60, B = 500;
     // the line between the sides (y) and between front and rear (x)
@@ -198,9 +198,11 @@ final class SeatMap extends View {
         c.translate(W1, 0);
         c.rotate(90);
         c.translate(-CX0, 0);
+        // cropped just before the front seats and just after the rear ones: the side walls run off the top and bottom
+        c.clipRect(CX0, W0, CX1, W1);
         int on = pressed >= 0 ? pressed : lit;
         // the cabin floor, a shade darker than the card, with a thin edge
-        r.set(CX0, T, CX1, B);
+        r.set(CX0 - 80, T, CX1 + 80, B);
         fill(Ui.BG, 255);
         c.drawRoundRect(r, 40, 40, p);
         stroke(Ui.ON_SURFACE_VAR, 110, 3f);
