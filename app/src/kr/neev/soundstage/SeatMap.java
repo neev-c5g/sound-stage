@@ -2,7 +2,6 @@ package kr.neev.soundstage;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -235,11 +234,8 @@ final class SeatMap extends View {
         c.drawRoundRect(r, 40, 40, p);
         stroke(Ui.ON_SURFACE_VAR, 110, 3f);
         c.drawRoundRect(r, 40, 40, p);
-        // the console between the front seats
-        box(c, FX0 + 10, MID - 28, FX1 + 10, MID + 28, 18, Ui.SURFACE, Ui.OUTLINE);
-        stroke(Ui.OUTLINE, 255, 2f);
-        c.drawCircle(FX0 + 48, MID - 2, 14, p);
-        c.drawCircle(FX0 + 88, MID - 2, 14, p);
+        // the console between the front seats, a plain pedestal running back to the rear bench (no cup holders)
+        box(c, FX0 + 10, MID - 28, RX0 - 8, MID + 28, 18, Ui.SURFACE, Ui.OUTLINE);
         // the seats, after the car's own top view: the two front seats, the rear bench in one piece
         // (a seat itself never lights: a sound badge sits on it)
         seat(c, FX0, FX1, TOP0, TOP1, false, false);
@@ -263,44 +259,42 @@ final class SeatMap extends View {
             c.drawText(names[k], bottom ? ox - gap : ox + BW * scale + gap, sy + size * 0.36f, pText);
         }
         pText.setTextAlign(Paint.Align.CENTER);
-        // a balloon over the seat that plays (or is pressed)
+        // the sound badge on the seat that plays (or is pressed): an accent disc with a speaker and its waves, a ring pulsing out
         if (on >= 0) {
             boolean bottom = driverSide(on), back = rear(on);
             float x0 = back ? RX0 : FX0, x1 = back ? RX1 : FX1;
             float ux = x0 + (x1 - x0) * 0.3f, uy = bottom ? (BOT0 + BOT1) / 2f : (TOP0 + TOP1) / 2f;
-            badge(c, ox + (W1 - uy) * scale, oy + (ux - CX0) * scale, 24 * d, on == lit);
+            badge(c, ox + (W1 - uy) * scale, oy + (ux - CX0) * scale, 22 * d, on == lit);
         }
     }
 
-    /**
-     * A balloon floating over the seat at (cx, cy), radius R (as the car's own fun screens do it): an accent
-     * balloon with a soft shine and its knot, a string down to the seat; it bobs gently while the sound plays.
-     */
+    /** A round sound badge at (cx, cy), radius R; pulsing while the sound plays. */
     private void badge(Canvas c, float cx, float cy, float R, boolean playing) {
-        float bob = playing ? (float) Math.sin(SystemClock.uptimeMillis() / 260.0) * R * 0.08f : 0;
-        float bx = cx, by = cy - R * 0.9f + bob;
-        // the string, a soft S down to the seat
-        stroke(Ui.ON_SURFACE_VAR, 200, Math.max(1.5f, R * 0.06f));
-        path.reset();
-        path.moveTo(bx, by + R * 1.18f);
-        path.cubicTo(bx - R * 0.3f, by + R * 1.5f, bx + R * 0.3f, by + R * 1.75f, cx, cy + R * 0.9f);
-        c.drawPath(path, p);
-        // the balloon, a touch taller than wide, and its knot
+        if (playing) {
+            float t = (SystemClock.uptimeMillis() % 900) / 900f;
+            stroke(Ui.PRIMARY, (int) (160 * (1 - t)), R * 0.1f);
+            c.drawCircle(cx, cy, R * (1 + 0.6f * t), p);
+        }
         fill(Ui.PRIMARY, 255);
-        r.set(bx - R, by - R * 1.12f, bx + R, by + R * 1.08f);
-        c.drawOval(r, p);
+        c.drawCircle(cx, cy, R, p);
+        float gx = cx - R * 0.12f;
+        fill(Ui.ON_PRIMARY, 255);
+        r.set(gx - R * 0.42f, cy - R * 0.17f, gx - R * 0.2f, cy + R * 0.17f);
+        c.drawRect(r, p);
         path.reset();
-        path.moveTo(bx - R * 0.14f, by + R * 1.2f);
-        path.lineTo(bx + R * 0.14f, by + R * 1.2f);
-        path.lineTo(bx, by + R * 1.02f);
+        path.moveTo(gx - R * 0.22f, cy - R * 0.17f);
+        path.lineTo(gx + R * 0.06f, cy - R * 0.42f);
+        path.lineTo(gx + R * 0.06f, cy + R * 0.42f);
+        path.lineTo(gx - R * 0.22f, cy + R * 0.17f);
         path.close();
         c.drawPath(path, p);
-        // the shine
-        fill(Color.WHITE, 110);
-        r.set(bx - R * 0.62f, by - R * 0.78f, bx - R * 0.22f, by - R * 0.18f);
-        c.save();
-        c.rotate(25, r.centerX(), r.centerY());
-        c.drawOval(r, p);
-        c.restore();
+        stroke(Ui.ON_PRIMARY, 255, R * 0.1f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 1; i <= 2; i++) {
+            float rr = R * (0.18f + 0.2f * i);
+            r.set(gx + R * 0.06f - rr, cy - rr, gx + R * 0.06f + rr, cy + rr);
+            c.drawArc(r, -45, 90, false, p);
+        }
+        p.setStrokeCap(Paint.Cap.BUTT);
     }
 }
