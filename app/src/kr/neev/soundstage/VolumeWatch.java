@@ -540,4 +540,107 @@ final class VolumeWatch {
             }
         });
     }
+
+    // ------------------------------------------------------------------ 1.0.12: the cabin check's fixed volume
+
+    private Method mSetVolume;
+    private boolean lookedSetter;
+
+    /**
+     * The cabin check (1.0.12) plays at a fixed volume: on the watch thread (waiting up to 1.5 s), sets the car's volume of
+     * the stream playing now to vol, with the service's own setVolume(stream, volume, flags). Returns {stream, the volume
+     * before}, or null when it cannot (no service or setter, no stream playing). The only setter here; unproven on the car.
+     */
+    int[] setVolumeNow(final int vol) {
+        final int[][] out = new int[1][];
+        onWatch(new Runnable() {
+            public void run() {
+                if (!setter()) return;
+                try {
+                    int stream = (Integer) mCurStream.invoke(svc);
+                    int before = (Integer) mGetVolume.invoke(svc, stream, 0);
+                    if (before < 0) {
+                        EqLog.i("cabin volume: stream " + stream + " has no volume (" + before + "): left as it is");
+                        return;
+                    }
+                    if (before != vol) mSetVolume.invoke(svc, stream, vol, 0);
+                    int now = (Integer) mGetVolume.invoke(svc, stream, 0);
+                    EqLog.i("cabin volume: stream " + stream + " " + before + " -> " + vol + " (reads " + now + ")");
+                    out[0] = new int[] {stream, before};
+                } catch (Throwable t) {
+                    EqLog.e("cabin volume: setVolume failed", Engine.unwrap(t));
+                }
+            }
+        });
+        return out[0];
+    }
+
+    /** Puts stream's volume back to before, unless the knob moved it off target meanwhile; true when it is back (or left). */
+    boolean restoreVolume(final int stream, final int before, final int target) {
+        final boolean[] ok = new boolean[1];
+        onWatch(new Runnable() {
+            public void run() {
+                if (!setter()) return;
+                try {
+                    int now = (Integer) mGetVolume.invoke(svc, stream, 0);
+                    if (now == target && now != before) mSetVolume.invoke(svc, stream, before, 0);
+                    EqLog.i("cabin volume: stream " + stream + " back to " + before + (now == target ? "" : " (left at " + now
+                            + ": turned meanwhile)"));
+                    ok[0] = true;
+                } catch (Throwable t) {
+                    EqLog.e("cabin volume: restoring failed", Engine.unwrap(t));
+                }
+            }
+        });
+        return ok[0];
+    }
+
+    /** On the watch thread: the service and its getters and setter, found once. */
+    private boolean setter() {
+        if (!looked) {
+            looked = true;
+            find();
+            if (svc != null) prepareListener();
+        }
+        if (svc == null || mCurStream == null || mGetVolume == null) return false;
+        if (!lookedSetter) {
+            lookedSetter = true;
+            try {
+                mSetVolume = method(Class.forName(SVC_DESC), "setVolume", int.class, int.class, int.class);
+            } catch (Throwable t) {
+                mSetVolume = null;
+            }
+            EqLog.i("cabin volume: setVolume(int, int, int) " + (mSetVolume != null));
+        }
+        return mSetVolume != null;
+    }
+
+    private void onWatch(Runnable r) {
+        synchronized (this) {
+            if (w == null) {
+                HandlerThread t = new HandlerThread("eqe-vol");
+                t.start();
+                w = new Handler(t.getLooper());
+            }
+        }
+        if (Looper.myLooper() == w.getLooper()) {
+            r.run();
+            return;
+        }
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        final Runnable job = r;
+        w.post(new Runnable() {
+            public void run() {
+                try {
+                    job.run();
+                } finally {
+                    done.countDown();
+                }
+            }
+        });
+        try {
+            done.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException ignored) {
+        }
+    }
 }

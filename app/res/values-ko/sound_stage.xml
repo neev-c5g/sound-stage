@@ -30,6 +30,9 @@
     <!-- 1.0.12: the easter egg (the toy box tab) -->
     <string name="egg_title">실내 공기 점검</string>
     <string name="egg_hint">좌석을 누르면 점검을 시작해요</string>
+    <string name="egg_weak">약하게</string>
+    <string name="egg_medium">중간</string>
+    <string name="egg_strong">강하게</string>
     <string name="egg_driver">운전석</string>
     <string name="egg_passenger">조수석</string>
     <string name="egg_rear_left">운전석 뒷자리</string>

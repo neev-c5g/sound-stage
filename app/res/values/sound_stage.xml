@@ -30,6 +30,9 @@
     <!-- 1.0.12: the easter egg (the toy box tab) -->
     <string name="egg_title">Cabin air check</string>
     <string name="egg_hint">Tap a seat to start the check</string>
+    <string name="egg_weak">Weak</string>
+    <string name="egg_medium">Medium</string>
+    <string name="egg_strong">Strong</string>
     <string name="egg_driver">Driver</string>
     <string name="egg_passenger">Passenger</string>
     <string name="egg_rear_left">Rear left</string>

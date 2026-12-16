@@ -571,6 +571,15 @@ final class Ui {
             }
         }
 
+        /** The options share the whole width evenly (a Seg laid out wider than its labels). */
+        Seg fill() {
+            for (TextView t : opts) {
+                t.setPadding(0, 0, 0, 0);
+                t.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+            }
+            return this;
+        }
+
         void select(int i) {
             for (int k = 0; k < opts.length; k++) {
                 opts[k].setSelected(k == i);

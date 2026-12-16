@@ -12,7 +12,8 @@ import java.io.InputStream;
  * 1.0.12, an easter egg ("실내 공기 점검", the toy box tab): a short sound at a seat. The five sounds
  * are recordings released under CC0 (public domain) on BigSoundBank / LaSonotheque, by Joseph SARDIN,
  * DenisChardonnet and charlesdu76 (sounds 0241, 0240, 0111, 1692, 1855; trimmed and levelled here):
- * see third_party/bigsoundbank/SOURCES.txt. They play once, on the music stream, at the car's volume.
+ * see third_party/bigsoundbank/SOURCES.txt. They play once, on the music stream,
+ * always at one fixed car volume (1.0.12: weak, medium, strong; see play), put back when they end.
  *
  * The seat: Android has two channels (left, right), so the left seats get the left speakers and the
  * right seats the right. Front or rear is the car's fader (Micom), which this does not touch yet:
@@ -26,26 +27,73 @@ final class CabinCheck {
     static final int DRIVER = 0, PASSENGER = 1, REAR_LEFT = 2, REAR_RIGHT = 3;
     private static final int RATE = 44100;
     private static volatile boolean playing;
+    /** The car's volume steps for weak, medium, strong (the screen's steps; the car has shown up to 38). */
+    static final int[] LEVEL_STEP = {12, 18, 24};
+    static final String PREFS = "cabin-check", K_LEVEL = "level", K_RESTORE = "restore";
+    /** Silence before the sound, so the car's volume is set before it starts (ms). */
+    private static final int LEAD_MS = 250;
     private static final short[][] cache = new short[KINDS][];
 
     private CabinCheck() {}
 
     /** Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). */
+    static int level(Context c) {
+        return Math.max(0, Math.min(2, c.getSharedPreferences(PREFS, 0).getInt(K_LEVEL, 1)));
+    }
+
+    static void setLevel(Context c, int level) {
+        c.getSharedPreferences(PREFS, 0).edit().putInt(K_LEVEL, level).apply();
+    }
+
+    /** After a crash or a kill while playing: the car's volume a cabin check left raised is put back (on start). */
+    static void recover(Context c) {
+        final Context app = c.getApplicationContext();
+        final String r = app.getSharedPreferences(PREFS, 0).getString(K_RESTORE, null);
+        if (r == null) return;
+        new Thread(new Runnable() {
+            public void run() {
+                String[] p = r.split(",");
+                try {
+                    if (VolumeWatch.get(app).restoreVolume(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])))
+                        app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
+                } catch (RuntimeException e) {
+                    app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
+                }
+            }
+        }, "neevsoundstage-cabin-recover").start();
+    }
+
+    /**
+     * Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). Always at one
+     * loudness, whatever the music's volume: the track starts with a short silence, during which the car's volume of
+     * the stream playing is set to the level's step (VolumeWatch.setVolumeNow); when the sound ends it is put back
+     * (unless the knob was turned meanwhile). Where the car's volume cannot be set, it plays at the car's volume.
+     */
     static long play(Context c, final int kind, final int seat) {
         if (playing) return 0;
         short[] mono = load(c, kind);
         if (mono == null) return 0;
         playing = true;
-        final short[] pcm = place(mono, seat);
+        final Context app = c.getApplicationContext();
+        final int target = LEVEL_STEP[level(c)];
+        final short[] placed = place(mono, seat);
+        final short[] pcm = new short[placed.length + RATE * LEAD_MS / 1000 * 2];
+        System.arraycopy(placed, 0, pcm, pcm.length - placed.length, placed.length);
         Thread t = new Thread(new Runnable() {
             public void run() {
                 AudioTrack track = null;
+                int[] held = null;
                 try {
                     track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_STEREO,
                             AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
                     track.write(pcm, 0, pcm.length);
                     track.play();
-                    Thread.sleep(pcm.length / 2 * 1000L / RATE + 150);
+                    // (the stream the car names now is the one playing this; set while the lead is silent)
+                    Thread.sleep(LEAD_MS / 3);
+                    held = VolumeWatch.get(app).setVolumeNow(target);
+                    if (held != null)
+                        app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + target).apply();
+                    Thread.sleep(Math.max(0, pcm.length / 2 * 1000L / RATE - LEAD_MS / 3) + 150);
                 } catch (Exception | LinkageError e) {
                     EqLog.i("cabin check: " + e);
                 } finally {
@@ -56,6 +104,8 @@ final class CabinCheck {
                         }
                         track.release();
                     }
+                    if (held != null && VolumeWatch.get(app).restoreVolume(held[0], held[1], target))
+                        app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
                     playing = false;
                 }
             }

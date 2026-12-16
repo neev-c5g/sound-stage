@@ -30,6 +30,9 @@
     <!-- 1.0.12: the easter egg (the toy box tab) -->
     <string name="egg_title">Control del aire</string>
     <string name="egg_hint">Toque un asiento para empezar</string>
+    <string name="egg_weak">Suave</string>
+    <string name="egg_medium">Medio</string>
+    <string name="egg_strong">Fuerte</string>
     <string name="egg_driver">Conductor</string>
     <string name="egg_passenger">Acompañante</string>
     <string name="egg_rear_left">Trasero izquierdo</string>
