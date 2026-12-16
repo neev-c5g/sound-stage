@@ -165,6 +165,8 @@ final class SeatMap extends View {
             {"3", "M 138 274 L 162 274 C 166 274 168 276 168 280 L 168 296 C 168 300 166 302 162 302 L 138 302 C 134 302 132 300 132 296 L 132 280 C 132 276 134 274 138 274 Z"},
             {"3", "M 196 272 L 226 272 C 230 272 232 274 232 278 L 232 296 C 232 300 230 302 226 302 L 196 302 C 192 302 190 300 190 296 L 190 278 C 190 274 192 272 196 272 Z"},
     };
+    /** The seats a touch smaller than traced, about the middle of the cabin. */
+    static final float SHRINK = 0.92f;
     private android.graphics.Path[] cabin;
     private int[] cabinKind;
 
@@ -192,8 +194,8 @@ final class SeatMap extends View {
             int need = cmd == 'C' ? 6 : cmd == 'Z' ? 0 : 2;
             for (int k = 0; k < need; k += 2) {
                 float x = Float.parseFloat(t[i++]), y = Float.parseFloat(t[i++]);
-                v[k] = -90 + 2.2f * (mirror ? 300 - x : x);
-                v[k + 1] = 2 * y;
+                v[k] = 240 + SHRINK * (-330 + 2.2f * (mirror ? 300 - x : x));
+                v[k + 1] = 310 + SHRINK * (2 * y - 310);
             }
             if (cmd == 'M') out.moveTo(v[0], v[1]);
             else if (cmd == 'L') out.lineTo(v[0], v[1]);
