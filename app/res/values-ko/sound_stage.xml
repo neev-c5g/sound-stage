@@ -27,16 +27,16 @@
     <string name="loud_custom">사용자</string>
     <string name="loud_now_preamp">프리앰프 %1$s</string>
     <string name="loud_freq_title">음량 %1$s에서 더해지는 양</string>
-    <!-- 1.0.12: the easter egg (tap the app name five times) -->
-    <string name="egg_title">비밀 모드: 뿡뿡</string>
-    <string name="egg_hint">자리를 누르세요</string>
+    <!-- 1.0.12: the easter egg (the toy box tab) -->
+    <string name="egg_title">실내 공기 점검</string>
+    <string name="egg_hint">좌석을 누르면 점검을 시작해요</string>
     <string name="egg_driver">운전석</string>
     <string name="egg_passenger">조수석</string>
     <string name="egg_rear_left">운전석 뒷자리</string>
     <string name="egg_rear_right">조수석 뒷자리</string>
-    <string name="egg_short">짧게 뿌왁</string>
-    <string name="egg_long">길게 뿌우왁</string>
-    <string name="egg_squeaky">삑삑 새는 소리</string>
-    <string name="egg_rumble">우르르 천둥</string>
-    <string name="egg_triple">뿡뿡뿡 연발</string>
+    <string name="egg_ping">짧은 신호</string>
+    <string name="egg_hello">수줍은 인사</string>
+    <string name="egg_goodbye">긴 여운</string>
+    <string name="egg_oink">꿀꿀 트럼펫</string>
+    <string name="egg_pony">조랑말 부스터</string>
 </resources>

@@ -65,12 +65,12 @@ final class SeatMap extends View {
 
     /** The quarter's centre. */
     private float qx(int k) {
-        boolean right = k == Whoopee.PASSENGER || k == Whoopee.REAR_RIGHT;
+        boolean right = k == CabinCheck.PASSENGER || k == CabinCheck.REAR_RIGHT;
         return car.left + (right ? 0.75f : 0.25f) * car.width();
     }
 
     private float qy(int k) {
-        boolean rear = k >= Whoopee.REAR_LEFT;
+        boolean rear = k >= CabinCheck.REAR_LEFT;
         return car.top + (rear ? (MID_Y + 1) / 2f : (TOP + MID_Y) / 2f) * car.height();
     }
 
@@ -78,7 +78,7 @@ final class SeatMap extends View {
     private int seatAt(float x, float y) {
         if (!car.contains(x, y) || y < car.top + TOP * car.height() * 0.6f) return -1;
         boolean right = x > car.left + MID_X * car.width(), rear = y > car.top + MID_Y * car.height();
-        return rear ? (right ? Whoopee.REAR_RIGHT : Whoopee.REAR_LEFT) : (right ? Whoopee.PASSENGER : Whoopee.DRIVER);
+        return rear ? (right ? CabinCheck.REAR_RIGHT : CabinCheck.REAR_LEFT) : (right ? CabinCheck.PASSENGER : CabinCheck.DRIVER);
     }
 
     @Override
@@ -111,7 +111,7 @@ final class SeatMap extends View {
         // the lit or pressed quarter, a faint fill
         int on = pressed >= 0 ? pressed : lit;
         if (on >= 0) {
-            boolean right = on == Whoopee.PASSENGER || on == Whoopee.REAR_RIGHT, rear = on >= Whoopee.REAR_LEFT;
+            boolean right = on == CabinCheck.PASSENGER || on == CabinCheck.REAR_RIGHT, rear = on >= CabinCheck.REAR_LEFT;
             r.set(x0 + (right ? MID_X * w : 0.04f * w), y0 + (rear ? MID_Y * h : TOP * h),
                     x0 + (right ? 0.96f * w : MID_X * w), y0 + (rear ? h : MID_Y * h));
             p.setStyle(Paint.Style.FILL);

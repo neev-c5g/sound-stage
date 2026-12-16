@@ -3501,7 +3501,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     }
 
     /** The easter egg's chosen sound (kept while the screen is open), the toy box tab and its icon. */
-    private int eggKind = Whoopee.SHORT;
+    private int eggKind = 0;
     private TextView toyTab;
     private Ui.ToyBoxIcon toyIcon;
 
@@ -3520,7 +3520,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
                 L.s(R.string.egg_rear_left), L.s(R.string.egg_rear_right)});
         map.setListener(new SeatMap.Listener() {
             public void onSeat(int seat) {
-                map.light(seat, Whoopee.play(eggKind, seat));
+                map.light(seat, CabinCheck.play(MainActivity.this, eggKind, seat));
             }
         });
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(MATCH, MATCH);
@@ -3535,7 +3535,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         TextView hint = Ui.text(this, L.s(R.string.egg_hint), 15, Ui.ON_SURFACE_VAR, false);
         hint.setPadding(0, dp(4), 0, dp(6));
         right.addView(hint);
-        int[] names = {R.string.egg_short, R.string.egg_long, R.string.egg_squeaky, R.string.egg_rumble, R.string.egg_triple};
+        int[] names = {R.string.egg_ping, R.string.egg_hello, R.string.egg_goodbye, R.string.egg_oink, R.string.egg_pony};
         final TextView[] chips = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
             final int k = i;

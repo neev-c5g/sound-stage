@@ -27,16 +27,16 @@
     <string name="loud_custom">Custom</string>
     <string name="loud_now_preamp">preamp %1$s</string>
     <string name="loud_freq_title">Added at volume %1$s</string>
-    <!-- 1.0.12: the easter egg (tap the app name five times) -->
-    <string name="egg_title">Secret: whoopee</string>
-    <string name="egg_hint">Tap a seat</string>
+    <!-- 1.0.12: the easter egg (the toy box tab) -->
+    <string name="egg_title">Cabin air check</string>
+    <string name="egg_hint">Tap a seat to start the check</string>
     <string name="egg_driver">Driver</string>
     <string name="egg_passenger">Passenger</string>
     <string name="egg_rear_left">Rear left</string>
     <string name="egg_rear_right">Rear right</string>
-    <string name="egg_short">Bbu-wak!</string>
-    <string name="egg_long">Long bbu-waaak</string>
-    <string name="egg_squeaky">Squeaky</string>
-    <string name="egg_rumble">Rumbler</string>
-    <string name="egg_triple">Three in a row</string>
+    <string name="egg_ping">Quick ping</string>
+    <string name="egg_hello">Shy hello</string>
+    <string name="egg_goodbye">Long goodbye</string>
+    <string name="egg_oink">Oink trumpet</string>
+    <string name="egg_pony">Pony booster</string>
 </resources>
