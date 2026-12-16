@@ -154,7 +154,7 @@ final class SeatMap extends View {
     };
     /** The console and the rear bench. */
     static final String[][] CABIN_REST = {
-            {"0", "M 136 52 C 136 47 140 45 150 45 C 160 45 164 47 164 52 L 165 150 C 165 154 162 156 158 156 L 142 156 C 138 156 135 154 135 150 Z"},
+            {"0", "M 136 52 C 136 47 140 45 150 45 C 160 45 164 47 164 52 L 165 112 C 165 118 160 121 150 121 C 140 121 135 118 135 112 Z"},
             {"0", "M 52 238 L 248 238 L 248 296 C 248 303 243 306 236 306 L 64 306 C 57 306 52 303 52 296 Z"},
             {"2", "M 130 242 C 128 270 128 290 130 304 M 170 242 C 172 270 172 290 170 304"},
             {"0", "M 52 244 L 52 172 C 52 163 57 159 66 159 L 234 159 C 243 159 248 163 248 172 L 248 244 C 200 240 100 240 52 244 Z"},
@@ -271,7 +271,7 @@ final class SeatMap extends View {
         stroke(Ui.ON_SURFACE_VAR, 110, 3f);
         c.drawRoundRect(r, 40, 40, p);
         c.restore();
-        // the seats and the console (a plain pedestal back to the rear bench), traced over the car's own top view, upright
+        // the seats and the console (the armrest only, as in the car), traced over the car's own top view, upright
         // (a seat itself never lights: a sound badge sits on it)
         c.save();
         c.translate(ox, oy);
