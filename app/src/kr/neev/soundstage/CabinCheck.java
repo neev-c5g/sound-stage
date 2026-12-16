@@ -58,7 +58,7 @@ final class CabinCheck {
     /**
      * 1.0.15 (the user, 2026-12-16): while the page is open the app takes the car's sound as e-ASD's earlier versions did:
      * Android's audio focus (GAIN) makes the car's mode manager switch its source to this app, so the media playing
-     * (CarPlay, radio, Bluetooth) stops; then the car's volume of the stream it names is set to STEP. Leaving the page
+     * (CarPlay, radio, Bluetooth) stops. (1.0.16, the user: the volume is the user's; it is no longer raised.) Leaving the page
      * puts the volume back (unless the knob was turned meanwhile) and gives the focus back. Another source or a guidance
      * coming in meanwhile (the focus lost, or the car's stream changing) puts the volume back at once.
      */
@@ -75,7 +75,6 @@ final class CabinCheck {
                 public void run() {
                     if (change == AudioManager.AUDIOFOCUS_GAIN) {
                         focusHeld = true;
-                        if (wantHold && held == null) raise();
                     } else if (change < 0) {
                         focusHeld = change != AudioManager.AUDIOFOCUS_LOSS;
                         putBack("audio focus lost (" + change + ")");
@@ -104,8 +103,7 @@ final class CabinCheck {
                         Thread.sleep(400);
                     } catch (InterruptedException ignored) {
                     }
-                    raise();
-                    Q.execute(WATCH);
+                    // (1.0.16, the user: the volume is the user's own; no raising)
                 } else {
                     putBack("page left");
                     am.abandonAudioFocus(FOCUS);
