@@ -97,12 +97,12 @@ dlg_restart_title	35f8344090	5322ddbda4	6b97afe7ea	3db8e5e241
 dlg_save_logs	1f9f4a7874	143705fbe6	659c628a0a	7e466e742c
 egg_driver	b5c7d8b545	734d3d1e99	5b01687fce	b9310a5871
 egg_hint	047f6aa7a2	16f4fdbd0c	a5cb1ccc66	3ca436d396
-egg_long	f92fcf0aa3	56f6de6492	8ee6a2d34e	e0f4f96d5c
+egg_long	07cd065c42	015024a4cd	f1e508ff6b	ec450d4ada
 egg_passenger	b1b482b63a	78d85828c6	5950433e21	03404b463e
 egg_rear_left	c97611ee9d	b5002d7902	a945e0b07e	d4bb07fe1f
 egg_rear_right	30b4f2c8bf	480eab2bf5	9d61bc4405	06b8e317a6
 egg_rumble	51f065d425	4241b144ab	4a3847a47b	ca134d55d8
-egg_short	61b9f5c9d6	e3a51b602b	bb266781ca	b9457f41ed
+egg_short	7f73c1c73b	12de904668	e4c8be4471	ed3e254cc0
 egg_squeaky	808f7f9e77	45863b97b8	0a108c1067	1e0744df31
 egg_title	c2d7ff83ae	aeee146490	096079f7b4	b6c22323db
 egg_triple	6bc1f2259f	928b1cf345	d75aa49bee	55ad91df1f

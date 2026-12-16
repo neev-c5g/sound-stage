@@ -9,9 +9,10 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * 1.0.12, the easter egg's page: the car seen from above (its front at the top, the driver at the
- * front left, as in Korea), drawn here; a tap on a seat (or anywhere in its quarter of the car) plays
- * the chosen sound there, and the seat lights up while it plays.
+ * 1.0.12, the easter egg's page: the cabin outline of the car's own sound-position screen (front at
+ * the top, the driver at the front left, as in Korea), drawn here and cut into four: driver,
+ * passenger, rear left, rear right. A tap in a quarter plays the chosen sound there; the quarter
+ * shows the stock screen's blue dot with its rings while it plays.
  */
 final class SeatMap extends View {
     interface Listener {
@@ -54,25 +55,29 @@ final class SeatMap extends View {
 
     private void layoutCar() {
         float d = getResources().getDisplayMetrics().density;
-        float h = getHeight() - 16 * d, w = Math.min(getWidth() - 16 * d, h * 0.58f);
-        h = Math.min(h, w / 0.58f);
+        float w = Math.min(getWidth() - 16 * d, (getHeight() - 16 * d) * 1.35f), h = w / 1.35f;
         float x = (getWidth() - w) / 2f, y = (getHeight() - h) / 2f;
         car.set(x, y, x + w, y + h);
     }
 
-    /** The seat's rectangle (fractions of the car), front left first. */
-    private void seat(int k, RectF out) {
-        float w = car.width(), h = car.height();
-        boolean right = k == Whoopee.PASSENGER || k == Whoopee.REAR_RIGHT, rear = k >= Whoopee.REAR_LEFT;
-        float x0 = right ? 0.55f : 0.13f, y0 = rear ? 0.64f : 0.38f;
-        out.set(car.left + x0 * w, car.top + y0 * h, car.left + (x0 + 0.32f) * w, car.top + (y0 + 0.2f) * h);
+    /** Where the cabin is cut (fractions of the box): the middle, and between the front and rear seats. */
+    private static final float MID_X = 0.5f, MID_Y = 0.56f, TOP = 0.14f;
+
+    /** The quarter's centre. */
+    private float qx(int k) {
+        boolean right = k == Whoopee.PASSENGER || k == Whoopee.REAR_RIGHT;
+        return car.left + (right ? 0.75f : 0.25f) * car.width();
     }
 
-    /** The seat whose quarter of the car is at (x, y), or -1 outside the car. */
+    private float qy(int k) {
+        boolean rear = k >= Whoopee.REAR_LEFT;
+        return car.top + (rear ? (MID_Y + 1) / 2f : (TOP + MID_Y) / 2f) * car.height();
+    }
+
+    /** The seat whose quarter is at (x, y), or -1 outside the cabin. */
     private int seatAt(float x, float y) {
-        if (!car.contains(x, y)) return -1;
-        boolean right = x > car.centerX(), rear = y > car.top + 0.61f * car.height();
-        if (y < car.top + 0.3f * car.height()) return -1; // (the hood and the dashboard)
+        if (!car.contains(x, y) || y < car.top + TOP * car.height() * 0.6f) return -1;
+        boolean right = x > car.left + MID_X * car.width(), rear = y > car.top + MID_Y * car.height();
         return rear ? (right ? Whoopee.REAR_RIGHT : Whoopee.REAR_LEFT) : (right ? Whoopee.PASSENGER : Whoopee.DRIVER);
     }
 
@@ -102,54 +107,71 @@ final class SeatMap extends View {
     protected void onDraw(Canvas c) {
         float d = getResources().getDisplayMetrics().density;
         layoutCar();
-        float w = car.width(), h = car.height(), sw = Math.max(2f, 2 * d);
-        // the body
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(Ui.SURFACE_HI);
-        c.drawRoundRect(car, w * 0.32f, w * 0.24f, p);
+        float w = car.width(), h = car.height(), x0 = car.left, y0 = car.top, sw = Math.max(2f, 2 * d);
+        // the lit or pressed quarter, a faint fill
+        int on = pressed >= 0 ? pressed : lit;
+        if (on >= 0) {
+            boolean right = on == Whoopee.PASSENGER || on == Whoopee.REAR_RIGHT, rear = on >= Whoopee.REAR_LEFT;
+            r.set(x0 + (right ? MID_X * w : 0.04f * w), y0 + (rear ? MID_Y * h : TOP * h),
+                    x0 + (right ? 0.96f * w : MID_X * w), y0 + (rear ? h : MID_Y * h));
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Ui.PRIMARY);
+            p.setAlpha(pressed >= 0 && lit < 0 ? 40 : 55);
+            c.drawRect(r, p);
+            p.setAlpha(255);
+        }
+        // the cabin: the dashboard's curve at the top, the sides with the mirrors, open at the back
+        android.graphics.Path o = new android.graphics.Path();
+        o.moveTo(x0 + 0.04f * w, y0 + h);
+        o.lineTo(x0 + 0.04f * w, y0 + 0.40f * h);
+        o.lineTo(x0, y0 + 0.33f * h);
+        o.lineTo(x0 + 0.04f * w, y0 + 0.27f * h);
+        o.lineTo(x0 + 0.04f * w, y0 + TOP * h);
+        o.quadTo(x0 + 0.5f * w, y0 - 0.02f * h, x0 + 0.96f * w, y0 + TOP * h);
+        o.lineTo(x0 + 0.96f * w, y0 + 0.27f * h);
+        o.lineTo(x0 + w, y0 + 0.33f * h);
+        o.lineTo(x0 + 0.96f * w, y0 + 0.40f * h);
+        o.lineTo(x0 + 0.96f * w, y0 + h);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(sw);
         p.setColor(Ui.ON_SURFACE_VAR);
-        c.drawRoundRect(car, w * 0.32f, w * 0.24f, p);
-        // windscreen and rear window (glass: a darker band), the dashboard
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(Ui.BG);
-        r.set(car.left + 0.1f * w, car.top + 0.2f * h, car.right - 0.1f * w, car.top + 0.28f * h);
-        c.drawRoundRect(r, 0.06f * w, 0.06f * w, p);
-        r.set(car.left + 0.14f * w, car.top + 0.89f * h, car.right - 0.14f * w, car.top + 0.94f * h);
-        c.drawRoundRect(r, 0.05f * w, 0.05f * w, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setColor(Ui.ON_SURFACE_VAR);
-        c.drawLine(car.left + 0.08f * w, car.top + 0.32f * h, car.right - 0.08f * w, car.top + 0.32f * h, p);
-        // mirrors
-        p.setStyle(Paint.Style.FILL);
-        r.set(car.left - 0.07f * w, car.top + 0.27f * h, car.left + 0.01f * w, car.top + 0.31f * h);
-        c.drawRoundRect(r, 0.02f * w, 0.02f * w, p);
-        r.set(car.right - 0.01f * w, car.top + 0.27f * h, car.right + 0.07f * w, car.top + 0.31f * h);
-        c.drawRoundRect(r, 0.02f * w, 0.02f * w, p);
-        // the seats
-        float rad = Ui.pleos ? 14 : 8 * d;
+        c.drawPath(o, p);
+        // the four quarters
+        p.setStrokeWidth(Math.max(1f, d));
+        p.setPathEffect(new android.graphics.DashPathEffect(new float[] {6 * d, 6 * d}, 0));
+        p.setAlpha(150);
+        c.drawLine(x0 + MID_X * w, y0 + 0.08f * h, x0 + MID_X * w, y0 + h, p);
+        c.drawLine(x0 + 0.04f * w, y0 + MID_Y * h, x0 + 0.96f * w, y0 + MID_Y * h, p);
+        p.setPathEffect(null);
+        p.setAlpha(255);
         for (int k = 0; k < 4; k++) {
-            seat(k, r);
-            boolean on = k == lit || k == pressed;
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(on ? Ui.PRIMARY : Ui.SURFACE_TOP);
-            c.drawRoundRect(r, rad, rad, p);
-            // the seat back: a bar at the seat's rear
-            RectF back = new RectF(r.left + 0.08f * r.width(), r.bottom - 0.2f * r.height(), r.right - 0.08f * r.width(), r.bottom - 0.06f * r.height());
-            p.setColor(on ? Ui.PRIMARY_PRESSED : Ui.OUTLINE);
-            c.drawRoundRect(back, back.height() / 2, back.height() / 2, p);
-            float size = Ui.fitSize(pText, names[k], 17 * d, r.width() - 10 * d);
+            float cx = qx(k), cy = qy(k) - 10 * d, dr = 15 * d;
+            boolean lt = k == on;
+            if (lt) {
+                // the stock screen's dot: blue, two rings around it, a cross through it
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, 1.5f * d));
+                p.setColor(Ui.PRIMARY);
+                for (int ring = 1; ring <= 2; ring++) {
+                    p.setAlpha(ring == 1 ? 170 : 90);
+                    c.drawCircle(cx, cy, dr * (1 + 0.65f * ring), p);
+                }
+                p.setAlpha(120);
+                c.drawLine(cx - dr * 2.6f, cy, cx + dr * 2.6f, cy, p);
+                c.drawLine(cx, cy - dr * 2.6f, cx, cy + dr * 2.6f, p);
+                p.setAlpha(255);
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx, cy, dr, p);
+            } else {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, 1.5f * d));
+                p.setColor(Ui.ON_SURFACE_VAR);
+                c.drawCircle(cx, cy, dr * 0.7f, p);
+            }
+            float size = Ui.fitSize(pText, names[k], 18 * d, w * 0.42f);
             pText.setTextSize(size);
-            pText.setColor(on ? Ui.ON_PRIMARY : Ui.ON_SURFACE);
-            c.drawText(names[k], r.centerX(), r.top + 0.42f * r.height() + size * 0.36f, pText);
+            pText.setColor(lt ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
+            c.drawText(names[k], cx, cy + dr * 2.9f + size * 0.5f, pText);
         }
-        // the steering wheel, in front of the driver
-        seat(Whoopee.DRIVER, r);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(sw * 1.3f);
-        p.setColor(Ui.ON_SURFACE);
-        float wr = 0.09f * w, wy = car.top + 0.32f * h;
-        c.drawArc(new RectF(r.centerX() - wr, wy - wr * 0.55f, r.centerX() + wr, wy + wr * 0.55f), 180, 180, false, p);
     }
 }
