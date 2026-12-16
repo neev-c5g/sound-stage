@@ -27,4 +27,16 @@
     <string name="loud_custom">Propio</string>
     <string name="loud_now_preamp">preamplificador %1$s</string>
     <string name="loud_freq_title">Añadido con volumen %1$s</string>
+    <!-- 1.0.12: the easter egg (tap the app name five times) -->
+    <string name="egg_title">Secreto: pedorreta</string>
+    <string name="egg_hint">Toque un asiento</string>
+    <string name="egg_driver">Conductor</string>
+    <string name="egg_passenger">Acompañante</string>
+    <string name="egg_rear_left">Trasero izquierdo</string>
+    <string name="egg_rear_right">Trasero derecho</string>
+    <string name="egg_short">Rápida</string>
+    <string name="egg_long">Larga y orgullosa</string>
+    <string name="egg_squeaky">Chirriante</string>
+    <string name="egg_rumble">Estruendo</string>
+    <string name="egg_triple">Tres seguidas</string>
 </resources>

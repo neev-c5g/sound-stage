@@ -27,4 +27,16 @@
     <string name="loud_custom">Perso</string>
     <string name="loud_now_preamp">préampli %1$s</string>
     <string name="loud_freq_title">Ajouté au volume %1$s</string>
+    <!-- 1.0.12: the easter egg (tap the app name five times) -->
+    <string name="egg_title">Secret : prout</string>
+    <string name="egg_hint">Touchez une place</string>
+    <string name="egg_driver">Conducteur</string>
+    <string name="egg_passenger">Passager</string>
+    <string name="egg_rear_left">Arrière gauche</string>
+    <string name="egg_rear_right">Arrière droite</string>
+    <string name="egg_short">Petit prout</string>
+    <string name="egg_long">Long et fier</string>
+    <string name="egg_squeaky">Qui couine</string>
+    <string name="egg_rumble">Le tonnerre</string>
+    <string name="egg_triple">Trois d\'affilée</string>
 </resources>

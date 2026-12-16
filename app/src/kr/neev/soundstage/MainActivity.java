@@ -48,7 +48,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity implements Engine.Listener, EqPanel.Listener, NavRail.Listener,
         CarView.Listener, HSlider.Listener, XPanel.Listener, WSlider.Listener, LoudGraph.Listener {
-    static final String VERSION = "1.0.11";
+    static final String VERSION = "1.0.12";
     private static final String ACT = "sh /data/neev-soundstage/bin/act.sh";
     private static final String STATE = BootStatus.STATE_DIR;
     private static final String LAB = "/data/neev-soundstage/lab";
@@ -181,6 +181,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         engine = Engine.get(this);
         s = engine.settings().copy();
         L.init(this, s.lang);
+        Ui.style(this);
         EqLog.i("NEEV Soundstage " + VERSION + " screen opened (" + Build.DISPLAY + "; language " + L.code() + ", the head unit's is "
                 + Locale.getDefault() + (s.lang.length() > 0 ? ", chosen" : "") + ")");
         buildUi();
@@ -261,6 +262,16 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         autoLive();
         updatePoll();
         handler.post(uiTick);
+        // 1.0.12: the ccNC or Pleos look, as chosen in the split screen's settings (made again when it changed)
+        Ui.checkStyle(this, new Runnable() {
+            public void run() {
+                if (!isFinishing()) {
+                    EqLog.i("look: " + (Ui.pleos ? "ccNC" : "Pleos") + " was chosen: the screen is made again");
+                    openAt = page;
+                    recreate();
+                }
+            }
+        });
         // the operations that are running, also ones another screen started; the ones that ended meanwhile
         for (Op o : shownOps) if (!ops.contains(o)) overlay.drop(o);
         shownOps.retainAll(ops);
@@ -1803,7 +1814,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         });
         top.addView(swLoud, lp(dp(150), dp(46), 0));
         LinearLayout chips = new LinearLayout(this);
-        chips.setBackground(Ui.round(Ui.SURFACE_HI, dp(10)));
+        chips.setBackground(Ui.round(Ui.SURFACE_HI, Ui.smallR(this, 10)));
         chips.setPadding(dp(4), dp(4), dp(4), dp(4));
         for (int i = 0; i < liftPresetChips.length; i++) {
             final int p = i;
@@ -3411,7 +3422,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
 
     private void buildUi() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Ui.BG);
+        root.setBackground(Ui.screen());
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.VERTICAL);
         rail = new NavRail(this);
@@ -3419,7 +3430,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(4), dp(18), dp(4));
-        bar.setBackgroundColor(Ui.RAIL);
+        if (!Ui.pleos) bar.setBackgroundColor(Ui.RAIL); // (Pleos: the screen's slate goes on under the tabs)
         // 1.0.11: the app's name with the EQ's line under it (was a header on each page: the room goes to the pages)
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
@@ -3445,6 +3456,21 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             // 1.0.11: Status is part of Settings (its log has a page of its own, opened from there)
             if (i == NavRail.POSITION || i == NavRail.STATUS) topTabs[i].setVisibility(View.GONE);
         }
+        // 1.0.12: the toy box at the right end of the tabs opens the easter egg
+        TextView toy = Ui.chip(this, "", new View.OnClickListener() {
+            public void onClick(View v) {
+                showEgg();
+            }
+        });
+        Ui.ToyBoxIcon toyIcon = new Ui.ToyBoxIcon(Ui.ON_SURFACE, Math.max(2, dp(1.8f)));
+        int ts = dp(28);
+        toyIcon.setBounds(0, 0, ts, ts);
+        toy.setCompoundDrawables(toyIcon, null, null, null);
+        toy.setPadding((dp(64) - ts) / 2, 0, 0, 0);
+        toy.setContentDescription(L.s(R.string.egg_title));
+        LinearLayout.LayoutParams tl = lp(dp(64), dp(42), 0);
+        tl.setMargins(dp(3), 0, 0, 0);
+        bar.addView(toy, tl);
         main.addView(bar, lp(MATCH, dp(60), 0));
         FrameLayout content = new FrameLayout(this);
         main.addView(content, lp(MATCH, 0, 1f));
@@ -3460,6 +3486,91 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         pages[DIAG] = buildDiagPage();
         for (View p : pages) content.addView(p, new FrameLayout.LayoutParams(MATCH, MATCH));
         setContentView(root);
+    }
+
+    /** The easter egg's chosen sound (kept while the screen is open). */
+    private int eggKind = Whoopee.SHORT;
+
+    /**
+     * 1.0.12: the easter egg: the four seats as a car seen from above (the driver at the front left),
+     * and the five sounds under them; a tap on a seat plays the chosen one there.
+     */
+    private void showEgg() {
+        EqLog.i("easter egg opened");
+        logSoundSettings();
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.round(Ui.SURFACE_HI, Ui.panelR(this, 24)));
+        card.setPadding(dp(24), dp(20), dp(24), dp(20));
+        card.addView(Ui.text(this, L.s(R.string.egg_title), 22, Ui.ON_SURFACE, true));
+        TextView hint = Ui.text(this, L.s(R.string.egg_hint), 16, Ui.ON_SURFACE_VAR, false);
+        hint.setPadding(0, dp(6), 0, dp(12));
+        card.addView(hint);
+        int[][] seats = {{Whoopee.DRIVER, R.string.egg_driver, Whoopee.PASSENGER, R.string.egg_passenger},
+                {Whoopee.REAR_LEFT, R.string.egg_rear_left, Whoopee.REAR_RIGHT, R.string.egg_rear_right}};
+        for (int[] rowSeats : seats) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int k = 0; k < 2; k++) {
+                final int seat = rowSeats[k * 2];
+                TextView b = Ui.button(this, L.s(rowSeats[k * 2 + 1]), Ui.TONAL, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        Whoopee.play(eggKind, seat);
+                    }
+                });
+                b.setSingleLine(true);
+                LinearLayout.LayoutParams sl = lp(0, dp(64), 1f);
+                sl.setMargins(k == 0 ? 0 : dp(10), 0, 0, dp(10));
+                row.addView(b, sl);
+            }
+            card.addView(row);
+        }
+        LinearLayout kinds = new FitRow(this);
+        kinds.setOrientation(LinearLayout.HORIZONTAL);
+        int[] names = {R.string.egg_short, R.string.egg_long, R.string.egg_squeaky, R.string.egg_rumble, R.string.egg_triple};
+        final TextView[] chips = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            chips[i] = Ui.chip(this, L.s(names[i]), new View.OnClickListener() {
+                public void onClick(View v) {
+                    eggKind = k;
+                    for (int j = 0; j < chips.length; j++) Ui.chipSelected(chips[j], j == k);
+                }
+            });
+            chips[i].setSingleLine(true);
+            chips[i].setPadding(dp(6), 0, dp(6), 0);
+            Ui.chipSelected(chips[i], i == eggKind);
+            LinearLayout.LayoutParams cl = lp(0, dp(46), 1f);
+            if (i > 0) cl.setMargins(dp(6), 0, 0, 0);
+            kinds.addView(chips[i], cl);
+        }
+        LinearLayout.LayoutParams kl = lp(MATCH, WRAP, 0);
+        kl.setMargins(0, dp(6), 0, 0);
+        card.addView(kinds, kl);
+        overlay.custom(card, dp(720));
+    }
+
+    /**
+     * For a later version that moves the sound front or rear with the car's fader: the head unit's
+     * sound settings as it reads them (the fader and balance among them), to learn their numbers.
+     * Only reads; nothing is changed.
+     */
+    private void logSoundSettings() {
+        final android.content.Context app = getApplicationContext();
+        Bg.run(new Runnable() {
+            public void run() {
+                try {
+                    Class<?> k = Class.forName("com.hkmc.media.MicomAudioManager");
+                    Object m = k.getConstructor(android.content.Context.class).newInstance(app);
+                    java.lang.reflect.Method get = k.getMethod("getSoundSetting", int.class);
+                    StringBuilder b = new StringBuilder("sound settings:");
+                    for (int t = 0; t <= 12; t++) b.append(' ').append(t).append('=').append(get.invoke(m, t));
+                    EqLog.i(b.toString());
+                } catch (Throwable e) {
+                    EqLog.i("sound settings: not read (" + e + ")");
+                }
+            }
+        });
     }
 
     private LinearLayout pageLayout() {
@@ -3574,7 +3685,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         FrameLayout faces = new FrameLayout(this);
         // Easy: the live layer (meter, live view) behind the sliders, Undo at the top right
         FrameLayout face = new FrameLayout(this);
-        face.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        face.setBackground(Ui.panel(this, Ui.SURFACE, 16));
         panel = new EqPanel(this);
         panel.setListener(this);
         live = new LiveLayer(this, panel);
@@ -3589,7 +3700,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         LinearLayout xrow = new LinearLayout(this);
         xrow.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout left = new FrameLayout(this);
-        left.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        left.setBackground(Ui.panel(this, Ui.SURFACE, 16));
         xpanel = new XPanel(this, dp(BAND_CARD_DP + CARD_GAP_DP));
         xpanel.setListener(this);
         liveX = new LiveLayer(this, xpanel);
@@ -3610,7 +3721,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         // clip guard), Live view, one under another, each a button that lights up while on
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        col.setBackground(Ui.panel(this, Ui.SURFACE, 16));
         col.setPadding(dp(10), dp(10), dp(10), dp(10));
         eqSwitch = colSwitch(col, L.s(R.string.eq_switch), new MSwitch.Listener() {
             public void onSwitch(MSwitch sw, boolean on) {
@@ -3736,10 +3847,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     /** A chip-shaped action: filled with the accent, or outlined in white (Delete band: plainly an action, not red). */
     private TextView chipButton(String label, boolean filled, View.OnClickListener l) {
         TextView t = Ui.text(this, label, 17, filled ? Ui.ON_PRIMARY : Ui.ON_SURFACE, false);
-        float r = dp(10);
+        float r = Ui.smallR(this, 10);
         int sw = Math.max(2, dp(1.5f));
         if (filled) {
-            t.setBackground(Ui.states(Ui.round(Ui.PRIMARY, r), Ui.round(Color.rgb(130, 214, 250), r), null, Ui.round(Ui.SURFACE_TOP, r)));
+            t.setBackground(Ui.states(Ui.round(Ui.PRIMARY, r), Ui.round(Ui.PRIMARY_PRESSED, r), null, Ui.round(Ui.SURFACE_TOP, r)));
         } else {
             t.setBackground(Ui.states(Ui.outlined(Color.TRANSPARENT, Ui.ON_SURFACE, sw, r), Ui.outlined(Ui.SURFACE_HI, Ui.ON_SURFACE, sw, r),
                     null, Ui.outlined(Color.TRANSPARENT, Ui.OUTLINE, sw, r)));
@@ -3765,7 +3876,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
     private View buildBandCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE, dp(16)));
+        card.setBackground(Ui.panel(this, Ui.SURFACE, 16));
         card.setPadding(dp(14), dp(14), dp(14), dp(14));
         // row 1: the previous band, "Band 3 of 7", the next band
         LinearLayout r1 = new FitRow(this);

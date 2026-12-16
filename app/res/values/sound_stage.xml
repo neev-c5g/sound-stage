@@ -27,4 +27,16 @@
     <string name="loud_custom">Custom</string>
     <string name="loud_now_preamp">preamp %1$s</string>
     <string name="loud_freq_title">Added at volume %1$s</string>
+    <!-- 1.0.12: the easter egg (tap the app name five times) -->
+    <string name="egg_title">Secret: whoopee</string>
+    <string name="egg_hint">Tap a seat</string>
+    <string name="egg_driver">Driver</string>
+    <string name="egg_passenger">Passenger</string>
+    <string name="egg_rear_left">Rear left</string>
+    <string name="egg_rear_right">Rear right</string>
+    <string name="egg_short">Quick toot</string>
+    <string name="egg_long">Long and proud</string>
+    <string name="egg_squeaky">Squeaky</string>
+    <string name="egg_rumble">Rumbler</string>
+    <string name="egg_triple">Three in a row</string>
 </resources>

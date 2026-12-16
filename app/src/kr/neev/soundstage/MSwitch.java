@@ -78,6 +78,10 @@ final class MSwitch extends View {
         float d = getResources().getDisplayMetrics().density;
         boolean en = isEnabled(), lit = on && en;
         float w = getWidth(), h = getHeight(), rad = 8 * d;
+        if (Ui.pleos) {
+            drawPleos(c, d, en, w, h);
+            return;
+        }
         // the button
         r.set(d, d, w - d, h - d);
         p.setStyle(Paint.Style.FILL);
@@ -109,6 +113,54 @@ final class MSwitch extends View {
         // the label
         if (label != null) {
             float room = barRight - barW - 30 * d;
+            float size = Ui.fitSize(pText, label, Math.min(19 * d * getResources().getConfiguration().fontScale, h * 0.42f), room);
+            pText.setTextSize(size);
+            pText.setColor(en ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
+            pText.setTextAlign(Paint.Align.LEFT);
+            c.drawText(label, 16 * d, h / 2f + size * 0.36f, pText);
+        }
+    }
+
+    /**
+     * 1.0.12, the Pleos look: a glass button (with a label) holding the car's own toggle at its
+     * right: a rounded track, Pleos blue while on, with a pale rounded-square knob; without a label
+     * only the toggle.
+     */
+    private void drawPleos(Canvas c, float d, boolean en, float w, float h) {
+        boolean lit = on && en;
+        float tw, th, right;
+        p.setStyle(Paint.Style.FILL);
+        if (label != null) {
+            float rad = h >= 60 * d ? 24 : 14;
+            r.set(d, d, w - d, h - d);
+            p.setColor(isPressed() ? Ui.SURFACE_TOP : Ui.SURFACE_HI);
+            c.drawRoundRect(r, rad, rad, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, d));
+            p.setColor(Ui.BTN_EDGE);
+            c.drawRoundRect(r, rad, rad, p);
+            p.setStyle(Paint.Style.FILL);
+            th = Math.min(30 * d, h * 0.5f);
+            tw = th * 1.75f;
+            right = w - 14 * d;
+        } else {
+            th = Math.min(h * 0.78f, w / 1.75f);
+            tw = th * 1.75f;
+            right = (w + tw) / 2f;
+        }
+        float top = (h - th) / 2f, tr = th * 0.34f;
+        r.set(right - tw, top, right, top + th);
+        p.setColor(lit ? (isPressed() ? Ui.PRIMARY_PRESSED : Ui.PRIMARY) : android.graphics.Color.rgb(0x6b, 0x6e, 0x7e));
+        if (!en) p.setAlpha(110);
+        c.drawRoundRect(r, tr, tr, p);
+        float in = th * 0.13f, ks = th - 2 * in, kx = on ? right - in - ks : right - tw + in;
+        r.set(kx, top + in, kx + ks, top + in + ks);
+        p.setColor(android.graphics.Color.rgb(0xe8, 0xeb, 0xf0));
+        if (!en) p.setAlpha(150);
+        c.drawRoundRect(r, ks * 0.3f, ks * 0.3f, p);
+        p.setAlpha(255);
+        if (label != null) {
+            float room = right - tw - 30 * d;
             float size = Ui.fitSize(pText, label, Math.min(19 * d * getResources().getConfiguration().fontScale, h * 0.42f), room);
             pText.setTextSize(size);
             pText.setColor(en ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);

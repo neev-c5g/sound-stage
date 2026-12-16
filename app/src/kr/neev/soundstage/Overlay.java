@@ -139,7 +139,7 @@ final class Overlay extends FrameLayout {
         c.view = new LinearLayout(getContext());
         c.view.setOrientation(LinearLayout.HORIZONTAL);
         c.view.setGravity(Gravity.CENTER_VERTICAL);
-        c.view.setBackground(Ui.outlined(Ui.SURFACE_TOP, Ui.OUTLINE, dp(1), dp(12)));
+        c.view.setBackground(Ui.outlined(Ui.SURFACE_TOP, Ui.OUTLINE, dp(1), Ui.panelR(getContext(), 12)));
         c.view.setPadding(dp(14), dp(12), dp(18), dp(12));
         c.bar = new View(getContext());
         c.bar.setBackground(Ui.round(accent, dp(2)));
@@ -260,7 +260,7 @@ final class Overlay extends FrameLayout {
         scrim.setClickable(true);
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE_HI, dp(24)));
+        card.setBackground(Ui.round(Ui.SURFACE_HI, Ui.panelR(getContext(), 24)));
         card.setPadding(dp(24), dp(22), dp(16), dp(14));
         card.setClickable(true);
         card.addView(Ui.text(getContext(), title, 24, Ui.ON_SURFACE, true));
@@ -339,7 +339,7 @@ final class Overlay extends FrameLayout {
         scrim.setClickable(true);
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE_HI, dp(24)));
+        card.setBackground(Ui.round(Ui.SURFACE_HI, Ui.panelR(getContext(), 24)));
         card.setPadding(dp(24), dp(20), dp(24), dp(20));
         card.setClickable(true);
         TextView t = Ui.text(getContext(), title, 22, Ui.ON_SURFACE, true);
@@ -401,7 +401,7 @@ final class Overlay extends FrameLayout {
         scrim.setClickable(true);
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE_HI, dp(24)));
+        card.setBackground(Ui.round(Ui.SURFACE_HI, Ui.panelR(getContext(), 24)));
         card.setPadding(dp(24), dp(22), dp(16), dp(14));
         card.setClickable(true);
         card.addView(Ui.text(getContext(), title, 24, Ui.ON_SURFACE, true));
@@ -418,7 +418,7 @@ final class Overlay extends FrameLayout {
         field.setImeOptions(EditorInfo.IME_ACTION_DONE);
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         field.setTextColor(Ui.ON_SURFACE);
-        field.setBackground(Ui.outlined(Ui.SURFACE, Ui.PRIMARY, dp(2), dp(10)));
+        field.setBackground(Ui.outlined(Ui.SURFACE, Ui.PRIMARY, dp(2), Ui.smallR(getContext(), 10)));
         field.setPadding(dp(14), dp(10), dp(14), dp(10));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -488,6 +488,23 @@ final class Overlay extends FrameLayout {
             if (r != null) r.run();
         }
         removeView(scrim);
+    }
+
+    /** 1.0.12: a card of the caller's own (the easter egg), centred over a dimmed screen; a tap outside or Back closes it. */
+    void custom(View card, int widthPx) {
+        replaceDialog();
+        final FrameLayout scrim = new FrameLayout(getContext());
+        scrim.setBackgroundColor(Color.argb(150, 0, 0, 0));
+        scrim.setClickable(true);
+        card.setClickable(true);
+        scrim.addView(card, new LayoutParams(widthPx, LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        scrim.setOnClickListener(new OnClickListener() {
+            public void onClick(View v) {
+                closeDialog(scrim);
+            }
+        });
+        addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        dialog = scrim;
     }
 
     /** Back closes an open dialog first. */
