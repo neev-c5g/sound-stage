@@ -25,13 +25,13 @@ final class SeatMap extends View {
     }
 
     // drawn upright (front at the top, the driver at the left): the box W0..W1 across, CX0..CX1 down
-    private static final float W0 = 40, W1 = 520, CX0 = 160, CX1 = 890, BW = W1 - W0, BH = CX1 - CX0;
+    private static final float W0 = 40, W1 = 520, CX0 = 160, CX1 = 810, BW = W1 - W0, BH = CX1 - CX0;
     // the cabin's inside walls
     private static final float T = 60, B = 500;
     // the line between the sides (y) and between front and rear (x)
-    private static final float MID = (T + B) / 2f, SPLIT = 470;
+    private static final float MID = (T + B) / 2f, SPLIT = 485;
     // seats: front row and rear bench (x from, to), the sides' places (y from, to)
-    private static final float FX0 = 190, FX1 = 430, RX0 = 540, RX1 = 860;
+    private static final float FX0 = 190, FX1 = 430, RX0 = 540, RX1 = 780; // (the rear places the same size as the front seats)
     private static final float TOP0 = 100, TOP1 = 246, BOT0 = 314, BOT1 = 460;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -215,7 +215,7 @@ final class SeatMap extends View {
         // the seats
         for (int k = 0; k < 4; k++) {
             boolean bottom = driverSide(k), back = rear(k);
-            seat(c, back ? RX0 : FX0, back ? RX1 : FX1, bottom ? BOT0 : TOP0, bottom ? BOT1 : TOP1, k == on, back);
+            seat(c, back ? RX0 : FX0, back ? RX1 : FX1, bottom ? BOT0 : TOP0, bottom ? BOT1 : TOP1, k == on, false);
         }
         long now = SystemClock.uptimeMillis();
         for (int k = 0; k < 4; k++) speaker(c, k, k == lit, now);
