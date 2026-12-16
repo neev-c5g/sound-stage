@@ -78,6 +78,8 @@ final class CabinCheck {
                 boolean mixed = false;
                 try {
                     // (the car's own way to sound over the source playing, as its sound settings' preview does)
+                    // (the car's stream before the preview, e.g. CarPlay's 14: the preview plays at that volume group)
+                    int before = VolumeWatch.get(app).curStreamNow();
                     mixed = Mixer.start(app);
                     if (mixed) Thread.sleep(100);
                     track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_STEREO,
@@ -86,7 +88,7 @@ final class CabinCheck {
                     track.play();
                     // (the stream the car names now is the one playing this; set while the lead is silent)
                     Thread.sleep(LEAD_MS / 3);
-                    held = VolumeWatch.get(app).setVolumeNow(target, mixed ? Mixer.MICOM_STREAM : -1);
+                    held = VolumeWatch.get(app).setVolumeNow(target, mixed && before != Integer.MIN_VALUE ? before : -1);
                     if (held != null)
                         app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + target).apply();
                     // (another source or a guidance coming in meanwhile: the volume and the channel go back at once)
@@ -202,9 +204,10 @@ final class CabinCheck {
             try {
                 int focus = ((AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).requestAudioFocus(FOCUS,
                         AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+                // (preparePreviewAudio starts PREVIEWAUDIO itself; a startAudio(28) on top became PREVIEWAUDIOTTS on
+                // the car, 1.0.13, 2026-12-16, which mutes the main sound and sends it to the TTS input: not heard)
                 mPrepare.invoke(mam);
-                Object ok = mStart.invoke(mam, MICOM_STREAM);
-                EqLog.i("cabin check: focus " + focus + ", preparePreviewAudio, startAudio(" + MICOM_STREAM + ") " + ok);
+                EqLog.i("cabin check: focus " + focus + ", preparePreviewAudio");
                 return true;
             } catch (Throwable t) {
                 EqLog.i("cabin check: preview start failed: " + t);
@@ -216,9 +219,8 @@ final class CabinCheck {
         static void end(Context c) {
             if (!find(c)) return;
             try {
-                Object ok = mEnd.invoke(mam, MICOM_STREAM);
                 mExit.invoke(mam);
-                EqLog.i("cabin check: endAudio(" + MICOM_STREAM + ") " + ok + ", exitPreviewAudio");
+                EqLog.i("cabin check: exitPreviewAudio");
             } catch (Throwable t) {
                 EqLog.i("cabin check: preview end failed: " + t);
             }
