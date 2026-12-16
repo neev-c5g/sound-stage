@@ -138,53 +138,89 @@ final class SeatMap extends View {
         c.drawRoundRect(r, rad, rad, p);
     }
 
-    /**
-     * The parts of one seat from above, after the car's own top-down seat picture, facing the front (fx 0 is
-     * the front edge, fy 0..1 across): {fx0, fx1, fy0, fy1, radius, kind}; kind 0 = shell (edged in the accent
-     * while it plays), 1 = bolster (a lighter pad), 2 = seam panel, 3 = headrest.
+    /*
+     * The seats, traced (1.0.12) over the car's own top view, front up as on the screen: paths (M, L, C, Z only) in that
+     * picture's pixels, 300 x 310 with the side walls at x 50 and 250, each with its kind: 0 shell, 2 seam, 3 headrest,
+     * 4 inset. Drawn at X = -90 + 2.2 x, Y = 2 y in the upright units (0..BW across, 0..BH along); the front seat is the
+     * driver's, mirrored at x 150 for the passenger's. The same in the simulator (CABIN_FRONT, CABIN_REST).
      */
-    static final float[][] PARTS = {
-            {0.00f, 0.56f, 0.08f, 0.92f, 44, 0}, // cushion, its front well rounded
-            {0.05f, 0.50f, 0.12f, 0.27f, 16, 1}, // its side bolsters
-            {0.05f, 0.50f, 0.73f, 0.88f, 16, 1},
-            {0.06f, 0.50f, 0.27f, 0.73f, 18, 2}, // its middle insert
-            {0.47f, 1.00f, 0.00f, 1.00f, 38, 0}, // backrest with the headrest built in (as in the car)
-            {0.53f, 0.95f, 0.10f, 0.90f, 30, 1}, // its padded face
-            {0.60f, 0.90f, 0.30f, 0.70f, 16, 2}, // its middle seam
+    /** The driver's seat (and, mirrored, the passenger's). */
+    static final String[][] CABIN_FRONT = {
+            {"0", "M 50 84 L 130 84 C 132 100 131 118 126 134 C 121 145 114 149 104 149 L 74 149 C 60 149 50 140 49 124 C 48 110 49 96 50 84 Z"},
+            {"2", "M 54 92 C 56 116 62 128 76 130 L 106 130 C 118 128 124 116 127 92"},
+            {"0", "M 50 86 L 50 22 C 50 10 58 5 70 5 L 110 5 C 122 5 130 10 130 22 L 130 86 C 110 90 70 90 50 86 Z"},
+            {"4", "M 62 12 L 120 12 L 120 64 C 120 76 112 82 100 82 L 82 82 C 70 82 62 76 62 64 Z"},
+            {"3", "M 74 120 L 100 120 C 104 120 106 122 106 126 L 106 138 C 106 142 104 144 100 144 L 74 144 C 70 144 68 142 68 138 L 68 126 C 68 122 70 120 74 120 Z"},
     };
-
-    /** The rear bench, one piece across both places and the middle (fy 0..1 across TOP0..BOT1). */
-    static final float[][] BENCH = {
-            {0.00f, 0.56f, 0.02f, 0.98f, 36, 0}, // cushion
-            {0.06f, 0.50f, 0.08f, 0.36f, 16, 2}, // the three places' inserts
-            {0.06f, 0.50f, 0.43f, 0.57f, 12, 2},
-            {0.06f, 0.50f, 0.64f, 0.92f, 16, 2},
-            {0.48f, 1.00f, 0.00f, 1.00f, 34, 0}, // backrest
-            {0.54f, 0.93f, 0.05f, 0.39f, 24, 1}, // its padded faces (60:40 with the middle)
-            {0.54f, 0.93f, 0.42f, 0.58f, 14, 1},
-            {0.54f, 0.93f, 0.61f, 0.95f, 24, 1},
+    /** The console and the rear bench. */
+    static final String[][] CABIN_REST = {
+            {"0", "M 136 52 C 136 47 140 45 150 45 C 160 45 164 47 164 52 L 165 150 C 165 154 162 156 158 156 L 142 156 C 138 156 135 154 135 150 Z"},
+            {"0", "M 52 238 L 248 238 L 248 296 C 248 303 243 306 236 306 L 64 306 C 57 306 52 303 52 296 Z"},
+            {"2", "M 130 242 C 128 270 128 290 130 304 M 170 242 C 172 270 172 290 170 304"},
+            {"0", "M 52 244 L 52 172 C 52 163 57 159 66 159 L 234 159 C 243 159 248 163 248 172 L 248 244 C 200 240 100 240 52 244 Z"},
+            {"4", "M 60 166 L 118 166 L 118 220 C 118 231 111 236 100 236 L 78 236 C 67 236 60 231 60 220 Z"},
+            {"4", "M 182 166 L 240 166 L 240 220 C 240 231 233 236 222 236 L 200 236 C 189 236 182 231 182 220 Z"},
+            {"2", "M 126 166 L 126 238 M 174 166 L 174 238"},
+            {"3", "M 74 272 L 104 272 C 108 272 110 274 110 278 L 110 296 C 110 300 108 302 104 302 L 74 302 C 70 302 68 300 68 296 L 68 278 C 68 274 70 272 74 272 Z"},
+            {"3", "M 138 274 L 162 274 C 166 274 168 276 168 280 L 168 296 C 168 300 166 302 162 302 L 138 302 C 134 302 132 300 132 296 L 132 280 C 132 276 134 274 138 274 Z"},
+            {"3", "M 196 272 L 226 272 C 230 272 232 274 232 278 L 232 296 C 232 300 230 302 226 302 L 196 302 C 192 302 190 300 190 296 L 190 278 C 190 274 192 272 196 272 Z"},
     };
+    private android.graphics.Path[] cabin;
+    private int[] cabinKind;
 
-    /** One seat from above, facing left, in the box x0..x1, y0..y1 (the rear places drawn like the front seats). */
-    private void seat(Canvas c, float x0, float x1, float y0, float y1, boolean on, boolean bench) {
-        float w = x1 - x0, h = y1 - y0;
-        int edge = on ? Ui.PRIMARY : Ui.OUTLINE;
-        for (float[] q : bench ? BENCH : PARTS) {
-            float l = x0 + q[0] * w, rr = x0 + q[1] * w, t = y0 + q[2] * h, b = y0 + q[3] * h;
-            int kind = (int) q[5];
-            if (kind == 0 || kind == 3) {
-                box(c, l, t, rr, b, q[4], kind == 0 ? Ui.SURFACE_HI : Ui.SURFACE_TOP, edge);
-            } else if (kind == 1) {
-                r.set(l, t, rr, b);
-                fill(Ui.SURFACE_TOP, 255);
-                c.drawRoundRect(r, q[4], q[4], p);
-                stroke(Ui.ON_SURFACE_VAR, 50, 2f);
-                c.drawRoundRect(r, q[4], q[4], p);
-            } else {
-                r.set(l, t, rr, b);
-                stroke(Ui.ON_SURFACE_VAR, 60, 2f);
-                c.drawRoundRect(r, q[4], q[4], p);
+    /** The traced paths, built once in the upright units. */
+    private void buildCabin() {
+        int n = CABIN_FRONT.length * 2 + CABIN_REST.length, i = 0;
+        cabin = new android.graphics.Path[n];
+        cabinKind = new int[n];
+        for (int m = 0; m < 3; m++) {
+            String[][] list = m == 2 ? CABIN_REST : CABIN_FRONT;
+            for (String[] q : list) {
+                cabinKind[i] = Integer.parseInt(q[0]);
+                cabin[i++] = parse(q[1], m == 1);
             }
+        }
+    }
+
+    /** One path (M, L, C, Z, absolute) from the picture's pixels to the upright units; mirrored at x 150 when asked. */
+    static android.graphics.Path parse(String d, boolean mirror) {
+        android.graphics.Path out = new android.graphics.Path();
+        String[] t = d.trim().split("\\s+");
+        float[] v = new float[6];
+        for (int i = 0; i < t.length;) {
+            char cmd = t[i++].charAt(0);
+            int need = cmd == 'C' ? 6 : cmd == 'Z' ? 0 : 2;
+            for (int k = 0; k < need; k += 2) {
+                float x = Float.parseFloat(t[i++]), y = Float.parseFloat(t[i++]);
+                v[k] = -90 + 2.2f * (mirror ? 300 - x : x);
+                v[k + 1] = 2 * y;
+            }
+            if (cmd == 'M') out.moveTo(v[0], v[1]);
+            else if (cmd == 'L') out.lineTo(v[0], v[1]);
+            else if (cmd == 'C') out.cubicTo(v[0], v[1], v[2], v[3], v[4], v[5]);
+            else out.close();
+        }
+        return out;
+    }
+
+    /** The seats and the console, in the upright units (the canvas already at ox, oy and scale). */
+    private void drawCabin(Canvas c) {
+        if (cabin == null) buildCabin();
+        p.setStrokeJoin(Paint.Join.ROUND);
+        for (int i = 0; i < cabin.length; i++) {
+            int k = cabinKind[i];
+            if (k == 0 || k == 3) {
+                fill(k == 0 ? Ui.SURFACE_HI : Ui.SURFACE_TOP, 255);
+                c.drawPath(cabin[i], p);
+                stroke(Ui.OUTLINE, 255, 3.5f);
+            } else if (k == 4) {
+                fill(Ui.ON_SURFACE_VAR, 26);
+                c.drawPath(cabin[i], p);
+                stroke(Ui.ON_SURFACE_VAR, 56, 2f);
+            } else {
+                stroke(Ui.ON_SURFACE_VAR, 60, 2f);
+            }
+            c.drawPath(cabin[i], p);
         }
     }
 
@@ -234,13 +270,23 @@ final class SeatMap extends View {
         c.drawRoundRect(r, 40, 40, p);
         stroke(Ui.ON_SURFACE_VAR, 110, 3f);
         c.drawRoundRect(r, 40, 40, p);
-        // the console between the front seats, a plain pedestal running back to the rear bench (no cup holders)
-        box(c, FX0 + 10, MID - 28, RX0 - 8, MID + 28, 18, Ui.SURFACE, Ui.OUTLINE);
-        // the seats, after the car's own top view: the two front seats, the rear bench in one piece
+        c.restore();
+        // the seats and the console (a plain pedestal back to the rear bench), traced over the car's own top view, upright
         // (a seat itself never lights: a sound badge sits on it)
-        seat(c, FX0, FX1, TOP0, TOP1, false, false);
-        seat(c, FX0, FX1, BOT0, BOT1, false, false);
-        seat(c, RX0, RX1, TOP0, BOT1, false, true);
+        c.save();
+        c.translate(ox, oy);
+        c.scale(scale, scale);
+        c.clipRect(0, 0, BW, BH);
+        drawCabin(c);
+        c.restore();
+        // the speakers in the walls, over the seats
+        c.save();
+        c.translate(ox, oy);
+        c.scale(scale, scale);
+        c.translate(W1, 0);
+        c.rotate(90);
+        c.translate(-CX0, 0);
+        c.clipRect(CX0, W0, CX1, W1);
         long now = SystemClock.uptimeMillis();
         for (int k = 0; k < 4; k++) speaker(c, k, k == lit, now);
         if (lit >= 0) postInvalidateDelayed(33);
