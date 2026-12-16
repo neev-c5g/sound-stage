@@ -104,32 +104,32 @@ final class Ui {
             return;
         }
         if (light) {
-            // Pleos white: a pale cool grey screen, white cards with a faint dark edge, dark ink,
-            // Pleos blue for what is on, a darker slate for what is chosen
-            BG = Color.rgb(0xee, 0xf1, 0xf6);
-            RAIL = Color.rgb(0xe6, 0xea, 0xf1);
-            SURFACE = Color.rgb(0xff, 0xff, 0xff);
-            SURFACE_HI = Color.rgb(0xe4, 0xe8, 0xef);
-            SURFACE_TOP = Color.rgb(0xd3, 0xd9, 0xe3);
-            OUTLINE = Color.rgb(0xcf, 0xd5, 0xdf);
-            PRIMARY = Color.rgb(0x1a, 0x9b, 0xe8);
-            PRIMARY_PRESSED = Color.rgb(0x4f, 0xb3, 0xee);
+            // Pleos white (colours from a Pleos screen): a very pale sky-white screen, near-white cards with a
+            // faint edge, pale sky slider boxes and buttons, cyan for what is chosen and for accent text
+            BG = Color.rgb(0xf2, 0xf7, 0xfa);
+            RAIL = Color.rgb(0xf2, 0xf7, 0xfa);
+            SURFACE = Color.rgb(0xfb, 0xfd, 0xfe);
+            SURFACE_HI = Color.rgb(0xe6, 0xef, 0xf3);
+            SURFACE_TOP = Color.rgb(0xcd, 0xe9, 0xf1);
+            OUTLINE = Color.rgb(0xdb, 0xe6, 0xec);
+            PRIMARY = Color.rgb(0x00, 0xc3, 0xe6);
+            PRIMARY_PRESSED = Color.rgb(0x4f, 0xd6, 0xee);
             ON_PRIMARY = Color.WHITE;
-            ON_SURFACE = Color.rgb(0x1b, 0x22, 0x30);
-            ON_SURFACE_VAR = Color.rgb(0x5e, 0x68, 0x78);
+            ON_SURFACE = Color.rgb(0x1d, 0x2a, 0x33);
+            ON_SURFACE_VAR = Color.rgb(0x66, 0x75, 0x7f);
             TOGGLE_ON = SURFACE_HI;
-            TOGGLE_ON_PRESSED = SURFACE_TOP;
-            TOGGLE_EDGE = Color.argb(40, 0, 0, 0);
+            TOGGLE_ON_PRESSED = Color.rgb(0xd7, 0xe4, 0xea);
+            TOGGLE_EDGE = Color.rgb(0xdb, 0xe6, 0xec);
             WARN_CONTAINER = Color.rgb(0xfb, 0xe3, 0xd3);
-            BTN_EDGE = Color.argb(30, 0, 0, 0);
-            CHOSEN = Color.rgb(0x5d, 0x6b, 0x84);
+            BTN_EDGE = Color.rgb(0xdb, 0xe6, 0xec);
+            CHOSEN = Color.rgb(0x00, 0xd2, 0xf0);
             ON_CHOSEN = Color.WHITE;
             THUMB = Color.WHITE;
-            GRID_FAINT = Color.rgb(0xe2, 0xe6, 0xed);
-            SHADE = Color.rgb(0xf0, 0xf2, 0xf6);
-            TOGGLE_OFF = Color.rgb(0xc3, 0xc9, 0xd4);
+            GRID_FAINT = Color.rgb(0xe2, 0xeb, 0xf0);
+            SHADE = Color.rgb(0xec, 0xf4, 0xf7);
+            TOGGLE_OFF = Color.rgb(0xc6, 0xd3, 0xda);
             KNOB = Color.WHITE;
-            GLASS_EDGE = Color.argb(22, 0, 0, 0);
+            GLASS_EDGE = Color.rgb(0xe1, 0xea, 0xef);
             SHADOW = Color.argb(50, 0, 0, 0);
             PRIMARY_CONTAINER = SURFACE_HI;
             ON_PRIMARY_CONTAINER = ON_SURFACE;
@@ -159,27 +159,28 @@ final class Ui {
             CHOSEN = PRIMARY;
             ON_CHOSEN = ON_PRIMARY;
         } else {
-            // Pleos (dark): a near-black screen (131417), dark grey cards (313236) with a thin grey edge (444549),
-            // grey buttons (44464e); colours taken from a Pleos screen (no blur on Android 4.4: the glass is drawn as
-            // the colour it shows over this background), white ink, Pleos blue for what is on
-            BG = Color.rgb(0x13, 0x14, 0x17);
-            RAIL = Color.rgb(0x13, 0x14, 0x17);
-            SURFACE = Color.rgb(0x31, 0x32, 0x36);
-            SURFACE_HI = Color.rgb(0x44, 0x46, 0x4e);
-            SURFACE_TOP = Color.rgb(0x55, 0x57, 0x5f);
-            OUTLINE = Color.rgb(0x44, 0x45, 0x49);
-            PRIMARY = Color.rgb(0x1a, 0xa6, 0xf0);
-            PRIMARY_PRESSED = Color.rgb(0x52, 0xbc, 0xf5);
-            ON_PRIMARY = Color.WHITE;
+            // Pleos (dark), colours from Pleos screens: a navy-black screen, slightly lighter navy-grey panels with a
+            // thin edge, grey-blue buttons, white ink; Pleos cyan for what is on and chosen (navy text on the cyan)
+            BG = Color.rgb(0x15, 0x1b, 0x22);
+            RAIL = Color.rgb(0x15, 0x1b, 0x22);
+            SURFACE = Color.rgb(0x22, 0x2a, 0x35);
+            SURFACE_HI = Color.rgb(0x3a, 0x45, 0x55);
+            SURFACE_TOP = Color.rgb(0x4b, 0x57, 0x68);
+            OUTLINE = Color.rgb(0x32, 0x3c, 0x4a);
+            PRIMARY = Color.rgb(0x00, 0xc8, 0xf0);
+            PRIMARY_PRESSED = Color.rgb(0x5c, 0xdc, 0xf6);
+            ON_PRIMARY = Color.rgb(0x0e, 0x1a, 0x26);
             ON_SURFACE = Color.rgb(0xf4, 0xf5, 0xf8);
-            ON_SURFACE_VAR = Color.rgb(0x9e, 0x9f, 0xa4);
-            TOGGLE_ON = Color.rgb(0x44, 0x46, 0x4e);
-            TOGGLE_ON_PRESSED = Color.rgb(0x55, 0x57, 0x5f);
+            ON_SURFACE_VAR = Color.rgb(0x9a, 0xa5, 0xb4);
+            TOGGLE_ON = Color.rgb(0x3a, 0x45, 0x55);
+            TOGGLE_ON_PRESSED = Color.rgb(0x4b, 0x57, 0x68);
             TOGGLE_EDGE = Color.argb(60, 255, 255, 255);
             WARN_CONTAINER = Color.rgb(0x5a, 0x45, 0x3a);
             BTN_EDGE = Color.argb(46, 255, 255, 255);
-            CHOSEN = Color.rgb(0x6e, 0x70, 0x79);
-            ON_CHOSEN = Color.WHITE;
+            CHOSEN = Color.rgb(0x00, 0xd4, 0xf5);
+            ON_CHOSEN = Color.rgb(0x0e, 0x1a, 0x26);
+            TOGGLE_OFF = Color.rgb(0x4f, 0x5a, 0x6a);
+            GLASS_EDGE = Color.rgb(0x32, 0x3c, 0x4a);
         }
         PRIMARY_CONTAINER = SURFACE_HI;
         ON_PRIMARY_CONTAINER = ON_SURFACE;
@@ -261,19 +262,19 @@ final class Ui {
     static Drawable panel(Context c, int ccncColor, float ccncDp) {
         if (!pleos) return round(ccncColor, dp(c, ccncDp));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                light ? new int[] {Color.WHITE, Color.rgb(0xf6, 0xf8, 0xfb)}
-                        : new int[] {Color.rgb(0x33, 0x34, 0x38), Color.rgb(0x2f, 0x30, 0x34)});
+                light ? new int[] {Color.WHITE, Color.rgb(0xf6, 0xfa, 0xfc)}
+                        : new int[] {Color.rgb(0x26, 0x2f, 0x3b), Color.rgb(0x20, 0x28, 0x33)});
         g.setCornerRadius(24);
         g.setStroke(Math.max(1, dp(c, 1)), GLASS_EDGE);
         return g;
     }
 
-    /** The screen's background: flat in ccNC, the flat near-black in Pleos dark, a soft pale grey in Pleos white. */
+    /** The screen's background: flat in ccNC, the navy-black in Pleos dark, a soft pale grey in Pleos white. */
     static Drawable screen() {
         if (!pleos) return new android.graphics.drawable.ColorDrawable(BG);
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                light ? new int[] {Color.rgb(0xec, 0xef, 0xf4), Color.rgb(0xf3, 0xf5, 0xf9), Color.rgb(0xe9, 0xed, 0xf3)}
-                        : new int[] {Color.rgb(0x13, 0x14, 0x17), Color.rgb(0x13, 0x14, 0x17), Color.rgb(0x13, 0x14, 0x17)});
+                light ? new int[] {Color.rgb(0xee, 0xf5, 0xf8), Color.rgb(0xf4, 0xf9, 0xfb), Color.rgb(0xed, 0xf4, 0xf7)}
+                        : new int[] {Color.rgb(0x15, 0x1b, 0x22), Color.rgb(0x17, 0x1e, 0x26), Color.rgb(0x14, 0x1a, 0x21)});
     }
 
     private Ui() {}
