@@ -66,9 +66,9 @@ final class Ui {
         THUMB = Color.rgb(0xf1, 0xf5, 0xf8);
         GRID_FAINT = Color.rgb(0x24, 0x2a, 0x33);
         SHADE = Color.rgb(0x1c, 0x22, 0x2a);
-        TOGGLE_OFF = Color.rgb(0x66, 0x71, 0x8a);
+        TOGGLE_OFF = Color.rgb(0x5a, 0x5c, 0x64);
         KNOB = Color.rgb(0xe8, 0xeb, 0xf0);
-        GLASS_EDGE = Color.argb(26, 255, 255, 255);
+        GLASS_EDGE = Color.rgb(0x44, 0x45, 0x49);
         SHADOW = Color.argb(110, 0, 0, 0);
         if (light && !p) {
             // ccNC white (its day look): pale grey screen, off-white panels, white buttons, a deep teal accent
@@ -159,25 +159,26 @@ final class Ui {
             CHOSEN = PRIMARY;
             ON_CHOSEN = ON_PRIMARY;
         } else {
-            // Pleos (dark): the blue slate of the Pleos screen behind frosted glass (no blur on Android 4.4: the glass is drawn as
+            // Pleos (dark): a near-black screen (131417), dark grey cards (313236) with a thin grey edge (444549),
+            // grey buttons (44464e); colours taken from a Pleos screen (no blur on Android 4.4: the glass is drawn as
             // the colour it shows over this background), white ink, Pleos blue for what is on
-            BG = Color.rgb(0x2b, 0x34, 0x46);
-            RAIL = Color.rgb(0x2e, 0x37, 0x49);
-            SURFACE = Color.rgb(0x36, 0x41, 0x56);
-            SURFACE_HI = Color.rgb(0x4b, 0x58, 0x6f);
-            SURFACE_TOP = Color.rgb(0x5e, 0x6b, 0x83);
-            OUTLINE = Color.rgb(0x4b, 0x57, 0x6d);
+            BG = Color.rgb(0x13, 0x14, 0x17);
+            RAIL = Color.rgb(0x13, 0x14, 0x17);
+            SURFACE = Color.rgb(0x31, 0x32, 0x36);
+            SURFACE_HI = Color.rgb(0x44, 0x46, 0x4e);
+            SURFACE_TOP = Color.rgb(0x55, 0x57, 0x5f);
+            OUTLINE = Color.rgb(0x44, 0x45, 0x49);
             PRIMARY = Color.rgb(0x1a, 0xa6, 0xf0);
             PRIMARY_PRESSED = Color.rgb(0x52, 0xbc, 0xf5);
             ON_PRIMARY = Color.WHITE;
             ON_SURFACE = Color.rgb(0xf4, 0xf5, 0xf8);
-            ON_SURFACE_VAR = Color.rgb(0xa7, 0xb0, 0xc2);
-            TOGGLE_ON = Color.rgb(0x4b, 0x58, 0x6f);
-            TOGGLE_ON_PRESSED = Color.rgb(0x5e, 0x6b, 0x83);
+            ON_SURFACE_VAR = Color.rgb(0x9e, 0x9f, 0xa4);
+            TOGGLE_ON = Color.rgb(0x44, 0x46, 0x4e);
+            TOGGLE_ON_PRESSED = Color.rgb(0x55, 0x57, 0x5f);
             TOGGLE_EDGE = Color.argb(60, 255, 255, 255);
             WARN_CONTAINER = Color.rgb(0x5a, 0x45, 0x3a);
             BTN_EDGE = Color.argb(46, 255, 255, 255);
-            CHOSEN = Color.rgb(0x8d, 0x9a, 0xb3);
+            CHOSEN = Color.rgb(0x6e, 0x70, 0x79);
             ON_CHOSEN = Color.WHITE;
         }
         PRIMARY_CONTAINER = SURFACE_HI;
@@ -261,18 +262,18 @@ final class Ui {
         if (!pleos) return round(ccncColor, dp(c, ccncDp));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 light ? new int[] {Color.WHITE, Color.rgb(0xf6, 0xf8, 0xfb)}
-                        : new int[] {Color.rgb(0x40, 0x4c, 0x62), Color.rgb(0x35, 0x40, 0x55)});
+                        : new int[] {Color.rgb(0x33, 0x34, 0x38), Color.rgb(0x2f, 0x30, 0x34)});
         g.setCornerRadius(24);
         g.setStroke(Math.max(1, dp(c, 1)), GLASS_EDGE);
         return g;
     }
 
-    /** The screen's background: flat in ccNC, the Pleos blue slate in Pleos (a little lighter in the middle). */
+    /** The screen's background: flat in ccNC, the flat near-black in Pleos dark, a soft pale grey in Pleos white. */
     static Drawable screen() {
         if (!pleos) return new android.graphics.drawable.ColorDrawable(BG);
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 light ? new int[] {Color.rgb(0xec, 0xef, 0xf4), Color.rgb(0xf3, 0xf5, 0xf9), Color.rgb(0xe9, 0xed, 0xf3)}
-                        : new int[] {Color.rgb(0x29, 0x32, 0x44), Color.rgb(0x30, 0x3a, 0x4e), Color.rgb(0x27, 0x30, 0x41)});
+                        : new int[] {Color.rgb(0x13, 0x14, 0x17), Color.rgb(0x13, 0x14, 0x17), Color.rgb(0x13, 0x14, 0x17)});
     }
 
     private Ui() {}
