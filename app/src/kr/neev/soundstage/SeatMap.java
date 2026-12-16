@@ -3,7 +3,6 @@ package kr.neev.soundstage;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.SystemClock;
@@ -11,32 +10,24 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * 1.0.12, the easter egg's page: the four seats seen from above (cushion, backrest, headrest), front at
- * the top, the driver at the front left; only the cabin, cropped close (no dashboard, no boot) and large,
- * the seats close to the doors. A speaker at the front of each door, a little behind the seat's front
- * edge. A tap on a seat (or anywhere in its quarter) plays the chosen sound there; while it plays,
- * chevrons flow from that door's speaker to the seat. Drawn in units of a 584 x 730 box scaled to the view.
+ * 1.0.12, the easter egg's page: the cabin outline of the car's own sound-position screen (front at
+ * the top, the driver at the front left, as in Korea), drawn here and cut into four: driver,
+ * passenger, rear left, rear right. A tap in a quarter plays the chosen sound there; the quarter
+ * shows the stock screen's blue dot with its rings while it plays, and chevrons flow to it from the
+ * speaker at the front of that seat's door. (1.0.12, as first made: centred in its panel.)
  */
 final class SeatMap extends View {
     interface Listener {
         void onSeat(int seat);
     }
 
-    private static final float BW = 584, BH = 730;
-    /** the door walls, the seat columns (centres), a seat's half width and height, the rows (tops) */
-    private static final float WALL_L = 20, WALL_R = 564, HW = 112, SH = 280;
-    private static final float LEFT = WALL_L + 24 + HW, RIGHT = WALL_R - 24 - HW, FRONT = 20, REAR = 380;
-    /** the speakers' tops, a little behind each seat's front (headrest) edge */
-    private static final float SPK_DROP = 34;
-
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pText = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF r = new RectF();
-    private final Path path = new Path();
+    private final RectF r = new RectF(), car = new RectF();
+    private final android.graphics.Path path = new android.graphics.Path();
     private final String[] names;
     private Listener listener;
     private int lit = -1, pressed = -1;
-    private float scale = 1, ox, oy;
     private final Runnable unlight = new Runnable() {
         public void run() {
             lit = -1;
@@ -65,35 +56,32 @@ final class SeatMap extends View {
         postDelayed(unlight, ms);
     }
 
-    private void fit() {
-        scale = Math.min(getWidth() / BW, getHeight() / BH);
-        ox = (getWidth() - BW * scale) / 2f;
-        oy = (getHeight() - BH * scale) / 2f;
+    private void layoutCar() {
+        float d = getResources().getDisplayMetrics().density;
+        float w = Math.min(getWidth() - 16 * d, (getHeight() - 16 * d) * 1.35f), h = w / 1.35f;
+        float x = (getWidth() - w) / 2f, y = (getHeight() - h) / 2f;
+        car.set(x, y, x + w, y + h);
     }
 
-    private static boolean leftSide(int k) {
-        return k == CabinCheck.DRIVER || k == CabinCheck.REAR_LEFT;
+    /** Where the cabin is cut (fractions of the box): the middle, and between the front and rear seats. */
+    private static final float MID_X = 0.5f, MID_Y = 0.56f, TOP = 0.14f;
+
+    /** The quarter's centre. */
+    private float qx(int k) {
+        boolean right = k == CabinCheck.PASSENGER || k == CabinCheck.REAR_RIGHT;
+        return car.left + (right ? 0.75f : 0.25f) * car.width();
     }
 
-    private static boolean rear(int k) {
-        return k >= CabinCheck.REAR_LEFT;
+    private float qy(int k) {
+        boolean rear = k >= CabinCheck.REAR_LEFT;
+        return car.top + (rear ? (MID_Y + 1) / 2f : (TOP + MID_Y) / 2f) * car.height();
     }
 
-    private static float cx(int k) {
-        return leftSide(k) ? LEFT : RIGHT;
-    }
-
-    private static float top(int k) {
-        return rear(k) ? REAR : FRONT;
-    }
-
-    /** The seat whose quarter is at (x, y), or -1. */
+    /** The seat whose quarter is at (x, y), or -1 outside the cabin. */
     private int seatAt(float x, float y) {
-        fit();
-        float ux = (x - ox) / scale, uy = (y - oy) / scale;
-        if (ux < 0 || ux > BW || uy < 0 || uy > BH) return -1;
-        boolean right = ux > BW / 2f, back = uy > REAR - 20;
-        return back ? (right ? CabinCheck.REAR_RIGHT : CabinCheck.REAR_LEFT) : (right ? CabinCheck.PASSENGER : CabinCheck.DRIVER);
+        if (!car.contains(x, y) || y < car.top + TOP * car.height() * 0.6f) return -1;
+        boolean right = x > car.left + MID_X * car.width(), rear = y > car.top + MID_Y * car.height();
+        return rear ? (right ? CabinCheck.REAR_RIGHT : CabinCheck.REAR_LEFT) : (right ? CabinCheck.PASSENGER : CabinCheck.DRIVER);
     }
 
     @Override
@@ -118,99 +106,118 @@ final class SeatMap extends View {
         }
     }
 
-    private void fill(int color, int alpha) {
-        p.setShader(null);
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(color);
-        p.setAlpha(alpha);
-    }
-
-    private void stroke(int color, int alpha, float w) {
-        p.setShader(null);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(w);
-        p.setColor(color);
-        p.setAlpha(alpha);
-    }
-
-    /** A rounded box, filled and edged. */
-    private void box(Canvas c, float l, float t, float rr, float b, float rad, int fillColor, int edge, float ew) {
-        r.set(l, t, rr, b);
-        fill(fillColor, 255);
-        c.drawRoundRect(r, rad, rad, p);
-        stroke(edge, 255, ew);
-        c.drawRoundRect(r, rad, rad, p);
-    }
-
-    /** One seat from above, facing up: the cushion, the backrest behind it, the headrest at the back (the page's own flat style). */
-    private void seat(Canvas c, int k, boolean on) {
-        float x = cx(k), y = top(k), back = y + SH * 0.6f;
-        int f = Ui.SURFACE_HI, edge = on ? Ui.PRIMARY : Ui.OUTLINE;
-        float ew = 3.5f; // (the same on or off: only the colour changes)
-        box(c, x - HW + 8, y, x + HW - 8, back + 12, 34, f, edge, ew);
-        r.set(x - HW + 30, y + 20, x + HW - 30, back - 14);
-        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
-        c.drawRoundRect(r, 22, 22, p);
-        box(c, x - HW, back, x + HW, y + SH * 0.88f, 28, f, edge, ew);
-        r.set(x - HW + 24, back + 14, x + HW - 24, y + SH * 0.88f - 14);
-        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
-        c.drawRoundRect(r, 16, 16, p);
-        box(c, x - HW * 0.5f, y + SH * 0.86f, x + HW * 0.5f, y + SH, 16, Ui.SURFACE_TOP, edge, ew);
-    }
-
-    /** The speaker at the front of the door beside seat k; while it plays, chevrons flowing from it to the seat's dot. */
-    private void speaker(Canvas c, int k, boolean playing, long now) {
-        boolean left = leftSide(k);
-        float x = left ? WALL_L : WALL_R, y = top(k) + SPK_DROP;
-        r.set(x - 14, y, x + 14, y + 84);
-        fill(playing ? Ui.PRIMARY : Ui.SURFACE_TOP, 255);
-        c.drawRoundRect(r, 14, 14, p);
-        fill(playing ? Ui.ON_PRIMARY : Ui.ON_SURFACE_VAR, playing ? 200 : 150);
-        for (int i = 0; i < 5; i++) c.drawCircle(x, y + 14 + i * 14, 4, p);
-        if (!playing) return;
-        float sx = x, sy = y + 42, tx = cx(k), ty = top(k) + SH * 0.36f;
-        float dx = tx - sx, dy = ty - sy, len = (float) Math.sqrt(dx * dx + dy * dy);
-        dx /= len;
-        dy /= len;
-        float nx = -dy, ny = dx, phase = (now % 700) / 700f, run = len - 50;
-        p.setStrokeCap(Paint.Cap.ROUND);
-        p.setStrokeJoin(Paint.Join.ROUND);
-        for (int i = 0; i < 3; i++) {
-            float t = (i + phase) / 3f, px = sx + dx * (20 + t * run), py = sy + dy * (20 + t * run);
-            stroke(Ui.PRIMARY, (int) (255 * Math.sin(Math.PI * t)), 12f);
-            path.reset();
-            path.moveTo(px - dx * 16 + nx * 28, py - dy * 16 + ny * 28);
-            path.lineTo(px + dx * 10, py + dy * 10);
-            path.lineTo(px - dx * 16 - nx * 28, py - dy * 16 - ny * 28);
-            c.drawPath(path, p);
-        }
-        p.setStrokeCap(Paint.Cap.BUTT);
-    }
-
     @Override
     protected void onDraw(Canvas c) {
-        fit();
-        c.save();
-        c.translate(ox, oy);
-        c.scale(scale, scale);
+        float d = getResources().getDisplayMetrics().density;
+        layoutCar();
+        float w = car.width(), h = car.height(), x0 = car.left, y0 = car.top, sw = Math.max(2f, 2 * d);
+        // the lit or pressed quarter, a faint fill
         int on = pressed >= 0 ? pressed : lit;
-        // the cabin floor between the doors, a shade darker than the card, a thin edge
-        r.set(WALL_L, 0, WALL_R, BH);
-        fill(Ui.BG, 255);
-        c.drawRoundRect(r, 30, 30, p);
-        stroke(Ui.ON_SURFACE_VAR, 110, 3f);
-        c.drawRoundRect(r, 30, 30, p);
-        for (int k = 0; k < 4; k++) seat(c, k, k == on);
-        // the names under the seats
+        if (on >= 0) {
+            boolean right = on == CabinCheck.PASSENGER || on == CabinCheck.REAR_RIGHT, rear = on >= CabinCheck.REAR_LEFT;
+            r.set(x0 + (right ? MID_X * w : 0.04f * w), y0 + (rear ? MID_Y * h : TOP * h),
+                    x0 + (right ? 0.96f * w : MID_X * w), y0 + (rear ? h : MID_Y * h));
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Ui.PRIMARY);
+            p.setAlpha(pressed >= 0 && lit < 0 ? 40 : 55);
+            c.drawRect(r, p);
+            p.setAlpha(255);
+        }
+        // the cabin: the dashboard's curve at the top, the sides with the mirrors, open at the back
+        android.graphics.Path o = new android.graphics.Path();
+        o.moveTo(x0 + 0.04f * w, y0 + h);
+        o.lineTo(x0 + 0.04f * w, y0 + 0.40f * h);
+        o.lineTo(x0, y0 + 0.33f * h);
+        o.lineTo(x0 + 0.04f * w, y0 + 0.27f * h);
+        o.lineTo(x0 + 0.04f * w, y0 + TOP * h);
+        o.quadTo(x0 + 0.5f * w, y0 - 0.02f * h, x0 + 0.96f * w, y0 + TOP * h);
+        o.lineTo(x0 + 0.96f * w, y0 + 0.27f * h);
+        o.lineTo(x0 + w, y0 + 0.33f * h);
+        o.lineTo(x0 + 0.96f * w, y0 + 0.40f * h);
+        o.lineTo(x0 + 0.96f * w, y0 + h);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(sw);
+        p.setColor(Ui.ON_SURFACE_VAR);
+        c.drawPath(o, p);
+        // the four quarters
+        p.setStrokeWidth(Math.max(1f, d));
+        p.setPathEffect(new android.graphics.DashPathEffect(new float[] {6 * d, 6 * d}, 0));
+        p.setAlpha(150);
+        c.drawLine(x0 + MID_X * w, y0 + 0.08f * h, x0 + MID_X * w, y0 + h, p);
+        c.drawLine(x0 + 0.04f * w, y0 + MID_Y * h, x0 + 0.96f * w, y0 + MID_Y * h, p);
+        p.setPathEffect(null);
+        p.setAlpha(255);
         for (int k = 0; k < 4; k++) {
-            float size = Ui.fitSize(pText, names[k], 40, 2 * HW + 20);
+            float cx = qx(k), cy = qy(k) - 10 * d, dr = 15 * d;
+            boolean lt = k == on;
+            if (lt) {
+                // the stock screen's dot: blue, two rings around it, a cross through it
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, 1.5f * d));
+                p.setColor(Ui.PRIMARY);
+                for (int ring = 1; ring <= 2; ring++) {
+                    p.setAlpha(ring == 1 ? 170 : 90);
+                    c.drawCircle(cx, cy, dr * (1 + 0.65f * ring), p);
+                }
+                p.setAlpha(120);
+                c.drawLine(cx - dr * 2.6f, cy, cx + dr * 2.6f, cy, p);
+                c.drawLine(cx, cy - dr * 2.6f, cx, cy + dr * 2.6f, p);
+                p.setAlpha(255);
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx, cy, dr, p);
+            } else {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1f, 1.5f * d));
+                p.setColor(Ui.ON_SURFACE_VAR);
+                c.drawCircle(cx, cy, dr * 0.7f, p);
+            }
+            float size = Ui.fitSize(pText, names[k], 18 * d, w * 0.42f);
             pText.setTextSize(size);
-            pText.setColor(k == on ? Ui.PRIMARY : Ui.ON_SURFACE);
-            c.drawText(names[k], cx(k), top(k) + SH + 16 + size * 0.8f, pText);
+            pText.setColor(lt ? Ui.ON_SURFACE : Ui.ON_SURFACE_VAR);
+            c.drawText(names[k], cx, cy + dr * 2.9f + size * 0.5f, pText);
         }
         long now = SystemClock.uptimeMillis();
-        for (int k = 0; k < 4; k++) speaker(c, k, k == lit, now);
+        for (int k = 0; k < 4; k++) speaker(c, d, k, k == lit, now);
         if (lit >= 0) postInvalidateDelayed(33);
-        c.restore();
+    }
+
+    /** Where the speaker at the front of seat k's door sits: on the side wall, a little behind the door's front edge. */
+    private float spkY(int k) {
+        return car.top + (k >= CabinCheck.REAR_LEFT ? MID_Y + 0.07f : 0.45f) * car.height();
+    }
+
+    /** The door speaker beside seat k (a small grille on the wall); while it plays, chevrons flowing from it to the dot. */
+    private void speaker(Canvas c, float d, int k, boolean playing, long now) {
+        boolean right = k == CabinCheck.PASSENGER || k == CabinCheck.REAR_RIGHT;
+        float x = car.left + (right ? 0.96f : 0.04f) * car.width(), y = spkY(k), hh = 18 * d, hw = 5 * d;
+        r.set(x - hw, y - hh, x + hw, y + hh);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(playing ? Ui.PRIMARY : Ui.SURFACE_TOP);
+        c.drawRoundRect(r, hw, hw, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, d));
+        p.setColor(playing ? Ui.PRIMARY : Ui.ON_SURFACE_VAR);
+        c.drawRoundRect(r, hw, hw, p);
+        if (!playing) return;
+        float tx = qx(k), ty = qy(k) - 10 * d;
+        float dx = tx - x, dy = ty - y, len = (float) Math.sqrt(dx * dx + dy * dy);
+        dx /= len;
+        dy /= len;
+        float nx = -dy, ny = dx, phase = (now % 700) / 700f, run = len - 54 * d, a = 9 * d, b = 6 * d;
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(3.5f * d);
+        for (int i = 0; i < 3; i++) {
+            float t = (i + phase) / 3f, px = x + dx * (14 * d + t * run), py = y + dy * (14 * d + t * run);
+            p.setColor(Ui.PRIMARY);
+            p.setAlpha((int) (255 * Math.sin(Math.PI * t)));
+            path.reset();
+            path.moveTo(px - dx * b + nx * a, py - dy * b + ny * a);
+            path.lineTo(px + dx * b * 0.6f, py + dy * b * 0.6f);
+            path.lineTo(px - dx * b - nx * a, py - dy * b - ny * a);
+            c.drawPath(path, p);
+        }
+        p.setAlpha(255);
+        p.setStrokeCap(Paint.Cap.BUTT);
     }
 }
