@@ -139,26 +139,43 @@ final class SeatMap extends View {
     }
 
     /**
-     * One seat from above, facing left, in the box x0..x1, y0..y1: the cushion, the backrest with its
-     * bolsters behind it, the headrest at the back. The edge is in the accent while it is pressed or playing.
+     * The parts of one seat from above, after the car's own top-down seat picture, facing the front (fx 0 is
+     * the front edge, fy 0..1 across): {fx0, fx1, fy0, fy1, radius, kind}; kind 0 = shell (edged in the accent
+     * while it plays), 1 = bolster (a lighter pad), 2 = seam panel, 3 = headrest.
      */
+    static final float[][] PARTS = {
+            {0.00f, 0.58f, 0.07f, 0.93f, 36, 0}, // cushion
+            {0.05f, 0.54f, 0.10f, 0.27f, 16, 1}, // its side bolsters
+            {0.05f, 0.54f, 0.73f, 0.90f, 16, 1},
+            {0.09f, 0.50f, 0.32f, 0.68f, 14, 2}, // its middle panel
+            {0.50f, 0.86f, 0.00f, 1.00f, 30, 0}, // backrest
+            {0.54f, 0.83f, 0.03f, 0.21f, 14, 1}, // its shoulder wings
+            {0.54f, 0.83f, 0.79f, 0.97f, 14, 1},
+            {0.59f, 0.80f, 0.28f, 0.72f, 12, 2}, // its middle panel
+            {0.85f, 1.00f, 0.27f, 0.73f, 14, 3}, // headrest
+    };
+
+    /** One seat from above, facing left, in the box x0..x1, y0..y1 (the rear places drawn like the front seats). */
     private void seat(Canvas c, float x0, float x1, float y0, float y1, boolean on, boolean bench) {
         float w = x1 - x0, h = y1 - y0;
-        int f = Ui.SURFACE_HI, edge = on ? Ui.PRIMARY : Ui.OUTLINE, top = Ui.SURFACE_TOP;
-        float back = x0 + w * 0.62f;
-        // cushion (with side bolsters as a softer inner panel)
-        box(c, x0, y0 + h * 0.06f, back + 10, y1 - h * 0.06f, 30, f, edge);
-        r.set(x0 + 18, y0 + h * 0.2f, back - 12, y1 - h * 0.2f);
-        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
-        c.drawRoundRect(r, 20, 20, p);
-        // backrest
-        box(c, back, y0, x1 - w * 0.12f, y1, 26, f, edge);
-        r.set(back + 14, y0 + h * 0.18f, x1 - w * 0.12f - 14, y1 - h * 0.18f);
-        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
-        c.drawRoundRect(r, 16, 16, p);
-        // headrest
-        if (!bench) box(c, x1 - w * 0.14f, y0 + h * 0.26f, x1, y1 - h * 0.26f, 14, top, edge);
-        else box(c, x1 - w * 0.14f, y0 + h * 0.3f, x1, y1 - h * 0.3f, 14, top, edge);
+        int edge = on ? Ui.PRIMARY : Ui.OUTLINE;
+        for (float[] q : PARTS) {
+            float l = x0 + q[0] * w, rr = x0 + q[1] * w, t = y0 + q[2] * h, b = y0 + q[3] * h;
+            int kind = (int) q[5];
+            if (kind == 0 || kind == 3) {
+                box(c, l, t, rr, b, q[4], kind == 0 ? Ui.SURFACE_HI : Ui.SURFACE_TOP, edge);
+            } else if (kind == 1) {
+                r.set(l, t, rr, b);
+                fill(Ui.SURFACE_TOP, 255);
+                c.drawRoundRect(r, q[4], q[4], p);
+                stroke(Ui.ON_SURFACE_VAR, 50, 2f);
+                c.drawRoundRect(r, q[4], q[4], p);
+            } else {
+                r.set(l, t, rr, b);
+                stroke(Ui.ON_SURFACE_VAR, 60, 2f);
+                c.drawRoundRect(r, q[4], q[4], p);
+            }
+        }
     }
 
     /** The speaker in the wall beside seat k; while it plays, chevrons flowing from it toward the seat. */
