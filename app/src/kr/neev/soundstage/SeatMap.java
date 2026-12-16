@@ -146,7 +146,7 @@ final class SeatMap extends View {
     private void seat(Canvas c, int k, boolean on) {
         float x = cx(k), y = top(k), back = y + SH * 0.6f;
         int f = Ui.SURFACE_HI, edge = on ? Ui.PRIMARY : Ui.OUTLINE;
-        float ew = on ? 5 : 2.5f;
+        float ew = 3.5f; // (the same on or off: only the colour changes)
         box(c, x - HW + 8, y, x + HW - 8, back + 12, 34, f, edge, ew);
         r.set(x - HW + 30, y + 20, x + HW - 30, back - 14);
         stroke(Ui.ON_SURFACE_VAR, 60, 2f);

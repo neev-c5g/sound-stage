@@ -169,6 +169,9 @@ loud_t_none	6eef664840	f5f0e674ae	e09c380668	aa9c0dec0b
 loud_t_treble	a6f40356eb	63b866d243	434068ac91	90c9cda5ac
 loud_title	59e6cfa4f4	50584de238	59e6cfa4f4	59e6cfa4f4
 loud_treble	f66bec21a5	97db67b5f4	5787aa110c	07db07f2f9
+mode_auto	c614ba7c45	b09fd89877	c614ba7c45	c614ba7c45
+mode_black	b406fb57b2	6f4029505c	c34fc1721f	db2448eedc
+mode_white	37619fc130	11e4cecd22	f03e5122d4	954773cf25
 msg_16k_peak	b7691e3daa	c78238885d	b928462de8	a9a208fc84
 msg_16k_shelf	22838f5398	995f29d977	f87e81582d	5a95a516a3
 msg_31_peak	c1fd8cb9c9	42350e2e97	0ae0178bc0	36fd87bdfb
@@ -490,6 +493,7 @@ set_factory_sub	6987e3443a	03370571b8	6c58aa79c7	ed4c812fe2
 set_language	89b86ab0e6	1a723e1dbb	6619264a4b	0094338860
 set_language_auto	d30eebbbe6	6c7b28362d	98839f9184	ec70fa3ce8
 set_master_sub	b4e9cb2d6c	f077c9aede	a4e4af3bde	8846c82118
+set_mode	3ff68701ec	dd9a9c5418	ec302d44b2	552067b02c
 set_rate48	92718be10a	9ba0b3debc	b7d14ce9cd	56b8e704fd
 set_rate48_44k_switches	26db195d08	92e7e81bb6	26441a3182	24c83a78e0
 set_rate48_at48	15469656dd	6f1766507e	ed284fb23e	188e7e1c35
@@ -507,6 +511,8 @@ set_rate48_unmeasured	58accbedd0	f813207179	20d19f3892	63cc7b8c9c
 set_restart	45c9777ecb	841e7dce0e	72f2375b18	7517943753
 set_restart_button	b134bd555a	f0c84f8555	cc714f46af	8e25a0e369
 set_restart_sub	bbc6adafe5	4543115636	7da7e2f058	10aad0e529
+set_style	99a0efc6cf	a782502e47	99a0efc6cf	1d784b43ec
+set_style_sub	14e85a2cf9	266517a615	9cb1ba70b6	f5397e61bb
 set_title	c7f73bb54d	c14a567ea9	00d63297ec	9751f876e9
 set_usb_open	cf9b77061f	e5637183e6	42c0774775	bf763df731
 set_usb_sub	39c5b27994	e7b9f57226	13b227ec89	675c31083b

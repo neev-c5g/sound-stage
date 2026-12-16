@@ -39,4 +39,10 @@
     <string name="egg_goodbye">긴 여운</string>
     <string name="egg_oink">꿀꿀 트럼펫</string>
     <string name="egg_pony">조랑말 부스터</string>
+    <string name="set_style">스타일</string>
+    <string name="set_style_sub">분할화면·테마와 함께 바뀌어요</string>
+    <string name="set_mode">화면 모드</string>
+    <string name="mode_auto">자동</string>
+    <string name="mode_black">블랙</string>
+    <string name="mode_white">화이트</string>
 </resources>

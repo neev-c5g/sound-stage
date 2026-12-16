@@ -39,4 +39,10 @@
     <string name="egg_goodbye">Long goodbye</string>
     <string name="egg_oink">Oink trumpet</string>
     <string name="egg_pony">Pony booster</string>
+    <string name="set_style">Style</string>
+    <string name="set_style_sub">Shared with the split screen and the theme</string>
+    <string name="set_mode">Screen mode</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_black">Black</string>
+    <string name="mode_white">White</string>
 </resources>

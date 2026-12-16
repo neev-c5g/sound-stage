@@ -4204,6 +4204,31 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         });
         list.addView(wideToggle(L.s(R.string.app_name), L.s(R.string.set_master_sub), swMaster, null), gapBelow());
+        // 1.0.12: the look, shared with the split screen and the theme (only the colour of a choice changes)
+        final Runnable remake = new Runnable() {
+            public void run() {
+                recreate();
+            }
+        };
+        Ui.Seg styleSeg = new Ui.Seg(this, new String[] {"ccNC", "Pleos"}, new Ui.Seg.Listener() {
+            public void onPick(int i) {
+                if ((i == 1) == Ui.pleos) return;
+                Ui.setShared(MainActivity.this, "style", i == 1 ? "pleos" : "ccnc", remake);
+            }
+        });
+        styleSeg.select(Ui.pleos ? 1 : 0);
+        list.addView(Ui.actionRow(this, L.s(R.string.set_style), L.s(R.string.set_style_sub), styleSeg));
+        final String[] modes = {"auto", "black", "white"};
+        Ui.Seg screenSeg = new Ui.Seg(this, new String[] {L.s(R.string.mode_auto), L.s(R.string.mode_black), L.s(R.string.mode_white)},
+                new Ui.Seg.Listener() {
+                    public void onPick(int i) {
+                        if (modes[i].equals(Ui.mode(MainActivity.this))) return;
+                        Ui.setShared(MainActivity.this, "mode", modes[i], remake);
+                    }
+                });
+        screenSeg.select(java.util.Arrays.asList(modes).indexOf(Ui.mode(this)));
+        list.addView(Ui.actionRow(this, L.s(R.string.set_mode), null, screenSeg));
+        list.addView(Ui.divider(this));
         // the converter: three chips with its status underneath
         LinearLayout chips = new FitRow(this);
         chips.setGravity(Gravity.CENTER_VERTICAL);

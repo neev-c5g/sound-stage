@@ -247,7 +247,44 @@ final class Ui {
             } catch (RuntimeException ignored) {
             }
         }
+        // a choice made in this app that the split mod would not take (not installed, or too old) wins
+        android.content.SharedPreferences sp = c.getSharedPreferences(STYLE_PREFS, 0);
+        style = sp.getString("own-style", style);
+        mode = sp.getString("own-mode", mode);
         return new String[] {style == null ? "ccnc" : style, mode == null ? "black" : mode};
+    }
+
+    /** The mode kept here: "auto", "black" or "white". */
+    static String mode(Context c) {
+        return c.getSharedPreferences(STYLE_PREFS, 0).getString("mode", "black");
+    }
+
+    /**
+     * 1.0.12, from Settings: sets "style" (ccnc|pleos) or "mode" (auto|black|white) for everyone through the
+     * split mod's set_ui (1.0.10+ lets this app); without it, keeps it for this app alone. Then runs done.
+     */
+    static void setShared(Context c, final String key, final String value, final Runnable done) {
+        final Context app = c.getApplicationContext();
+        Bg.run(new Runnable() {
+            public void run() {
+                boolean shared;
+                try {
+                    android.os.Bundle e = new android.os.Bundle();
+                    e.putString(key, value);
+                    app.getContentResolver().call(SPLIT_CONFIG, "set_ui", null, e);
+                    shared = true;
+                } catch (RuntimeException notAllowedOrAbsent) {
+                    shared = false;
+                }
+                android.content.SharedPreferences.Editor ed = app.getSharedPreferences(STYLE_PREFS, 0).edit();
+                if (shared) ed.remove("own-" + key);
+                else ed.putString("own-" + key, value);
+                if ("style".equals(key)) ed.putBoolean("pleos", "pleos".equals(value));
+                else ed.putString("mode", value);
+                ed.commit();
+                Bg.main(done);
+            }
+        });
     }
 
     /** Corner radius of a window, panel or large button: 24 px in Pleos, else ccncDp. */
@@ -397,7 +434,7 @@ final class Ui {
         float r = smallR(c, 6);
         int sw = dp(c, 1);
         t.setTag(secondary ? "secondary" : null);
-        t.setBackground(states(outlined(SURFACE_HI, BTN_EDGE, sw, r), round(SURFACE_TOP, r), outlined(CHOSEN, BTN_EDGE, sw, r), null));
+        t.setBackground(states(outlined(SURFACE_HI, BTN_EDGE, sw, r), outlined(SURFACE_TOP, BTN_EDGE, sw, r), outlined(CHOSEN, BTN_EDGE, sw, r), null));
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(c, 16), 0, dp(c, 16), 0);
         if (L.longer()) t.setSingleLine(true);
@@ -414,13 +451,12 @@ final class Ui {
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    v.animate().cancel();
-                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start();
-                    break;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    // 1.0.12: no shrink on press any more: a button keeps its size, only its colour changes
                     v.animate().cancel();
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(130).start();
+                    v.setScaleX(1f);
+                    v.setScaleY(1f);
                     break;
                 default:
                     break;

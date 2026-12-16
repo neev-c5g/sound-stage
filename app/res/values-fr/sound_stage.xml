@@ -39,4 +39,10 @@
     <string name="egg_goodbye">Long adieu</string>
     <string name="egg_oink">Trompette du cochon</string>
     <string name="egg_pony">Turbo poney</string>
+    <string name="set_style">Style</string>
+    <string name="set_style_sub">Partagé avec l\'écran partagé et le thème</string>
+    <string name="set_mode">Mode d\'écran</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_black">Noir</string>
+    <string name="mode_white">Blanc</string>
 </resources>

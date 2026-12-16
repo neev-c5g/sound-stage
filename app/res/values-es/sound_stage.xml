@@ -39,4 +39,10 @@
     <string name="egg_goodbye">Largo adiós</string>
     <string name="egg_oink">Trompeta de cerdito</string>
     <string name="egg_pony">Turbo poni</string>
+    <string name="set_style">Estilo</string>
+    <string name="set_style_sub">Compartido con la pantalla dividida y el tema</string>
+    <string name="set_mode">Modo de pantalla</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_black">Negro</string>
+    <string name="mode_white">Blanco</string>
 </resources>
