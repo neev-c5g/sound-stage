@@ -89,7 +89,18 @@ final class CabinCheck {
                     held = VolumeWatch.get(app).setVolumeNow(target, mixed ? Mixer.MICOM_STREAM : -1);
                     if (held != null)
                         app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + target).apply();
-                    Thread.sleep(Math.max(0, pcm.length / 2 * 1000L / RATE - LEAD_MS / 3) + 150);
+                    // (another source or a guidance coming in meanwhile: the volume and the channel go back at once)
+                    VolumeWatch vw = VolumeWatch.get(app);
+                    int s0 = vw.curStreamNow();
+                    long end = android.os.SystemClock.uptimeMillis() + Math.max(0, pcm.length / 2 * 1000L / RATE - LEAD_MS / 3) + 150;
+                    while (android.os.SystemClock.uptimeMillis() < end) {
+                        Thread.sleep(100);
+                        int now = vw.curStreamNow();
+                        if (s0 != Integer.MIN_VALUE && now != Integer.MIN_VALUE && now != s0) {
+                            EqLog.i("cabin check: the car's stream " + s0 + " -> " + now + ": stopping, giving back");
+                            break;
+                        }
+                    }
                 } catch (Exception | LinkageError e) {
                     EqLog.i("cabin check: " + e);
                 } finally {

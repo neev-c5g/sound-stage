@@ -575,6 +575,21 @@ final class VolumeWatch {
         return out[0];
     }
 
+    /** The car's stream now (Integer.MIN_VALUE when it cannot be read). */
+    int curStreamNow() {
+        final int[] out = {Integer.MIN_VALUE};
+        onWatch(new Runnable() {
+            public void run() {
+                if (!setter()) return;
+                try {
+                    out[0] = (Integer) mCurStream.invoke(svc);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+        return out[0];
+    }
+
     /** Puts stream's volume back to before, unless the knob moved it off target meanwhile; true when it is back (or left). */
     boolean restoreVolume(final int stream, final int before, final int target) {
         final boolean[] ok = new boolean[1];
