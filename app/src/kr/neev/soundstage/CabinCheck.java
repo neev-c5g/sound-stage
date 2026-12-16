@@ -27,8 +27,8 @@ final class CabinCheck {
     static final int DRIVER = 0, PASSENGER = 1, REAR_LEFT = 2, REAR_RIGHT = 3;
     private static final int RATE = 44100;
     private static volatile boolean playing;
-    /** The car's volume step it always plays at (the screen's steps; the car has shown up to 38). */
-    static final int STEP = 18;
+    /** The car's volume step it always plays at: the top one (this unit's scale is 0..45, "NewVolumeStep45" in its log). */
+    static final int STEP = 45;
     static final String PREFS = "cabin-check", K_RESTORE = "restore";
     /** Silence before the sound, so the car's volume is set before it starts (ms). */
     private static final int LEAD_MS = 250;
