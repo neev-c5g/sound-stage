@@ -34,6 +34,9 @@ final class Ui {
     static int WARN_CONTAINER, ON_SECONDARY_CONTAINER, CURVE;
     /** 1.0.12: the fill of a chosen choice (tab, preset, Easy|Expert): the sky in ccNC, a brighter glass in Pleos */
     static int CHOSEN, ON_CHOSEN;
+    /** 1.0.12: drawn parts that were fixed dark colours: slider thumbs, faint grid lines, the shade of an idle range,
+     *  the toggle track when off, its knob, the edge of a glass card, a soft shadow */
+    static int THUMB, GRID_FAINT, SHADE, TOGGLE_OFF, KNOB, GLASS_EDGE, SHADOW;
     static final int OK = Color.rgb(108, 214, 140);
     static final int WARN = Color.rgb(255, 203, 107);
     static final int ERROR = Color.rgb(255, 138, 128);
@@ -44,6 +47,8 @@ final class Ui {
      * "neev_ui_style" as a fallback. It is kept here too, so the screen opens in it at once.
      */
     static boolean pleos;
+    /** 1.0.12: the white look (ccNC's day look, Pleos white), from the shared screen mode black / white / auto. */
+    static boolean light;
     private static final String STYLE_PREFS = "ui-style";
     private static final android.net.Uri SPLIT_CONFIG = android.net.Uri.parse("content://kr.blackr.customsplit.config");
 
@@ -52,7 +57,88 @@ final class Ui {
     }
 
     private static void palette(boolean p) {
+        palette(p, false);
+    }
+
+    private static void palette(boolean p, boolean white) {
         pleos = p;
+        light = white;
+        THUMB = Color.rgb(0xf1, 0xf5, 0xf8);
+        GRID_FAINT = Color.rgb(0x24, 0x2a, 0x33);
+        SHADE = Color.rgb(0x1c, 0x22, 0x2a);
+        TOGGLE_OFF = Color.rgb(0x66, 0x71, 0x8a);
+        KNOB = Color.rgb(0xe8, 0xeb, 0xf0);
+        GLASS_EDGE = Color.argb(26, 255, 255, 255);
+        SHADOW = Color.argb(110, 0, 0, 0);
+        if (light && !p) {
+            // ccNC white (its day look): pale grey screen, off-white panels, white buttons, a deep teal accent
+            BG = Color.rgb(0xe5, 0xea, 0xed);
+            RAIL = Color.rgb(0xf3, 0xf4, 0xf1);
+            SURFACE = Color.rgb(0xf3, 0xf4, 0xf1);
+            SURFACE_HI = Color.WHITE;
+            SURFACE_TOP = Color.rgb(0xd6, 0xdd, 0xe1);
+            OUTLINE = Color.rgb(0xcc, 0xd0, 0xd3);
+            PRIMARY = Color.rgb(0x17, 0x61, 0x7a);
+            PRIMARY_PRESSED = Color.rgb(0x2a, 0x7f, 0x9b);
+            ON_PRIMARY = Color.WHITE;
+            ON_SURFACE = Color.rgb(0x21, 0x2b, 0x2e);
+            ON_SURFACE_VAR = Color.rgb(0x50, 0x61, 0x6d);
+            TOGGLE_ON = Color.rgb(0xdc, 0xeb, 0xf1);
+            TOGGLE_ON_PRESSED = Color.rgb(0xcf, 0xe2, 0xea);
+            TOGGLE_EDGE = Color.argb(115, 0x17, 0x61, 0x7a);
+            WARN_CONTAINER = Color.rgb(0xfb, 0xe3, 0xd3);
+            BTN_EDGE = Color.argb(26, 0x21, 0x2b, 0x2e);
+            CHOSEN = PRIMARY;
+            ON_CHOSEN = ON_PRIMARY;
+            THUMB = Color.WHITE;
+            GRID_FAINT = Color.rgb(0xe2, 0xe6, 0xe9);
+            SHADE = Color.rgb(0xec, 0xef, 0xf1);
+            KNOB = Color.WHITE;
+            SHADOW = Color.argb(50, 0, 0, 0);
+            PRIMARY_CONTAINER = SURFACE_HI;
+            ON_PRIMARY_CONTAINER = ON_SURFACE;
+            SECONDARY = Color.rgb(0xc0, 0x62, 0x2f);
+            SECONDARY_CONTAINER = PRIMARY;
+            ON_SECONDARY_CONTAINER = ON_PRIMARY;
+            CURVE = SECONDARY;
+            return;
+        }
+        if (light) {
+            // Pleos white: a pale cool grey screen, white cards with a faint dark edge, dark ink,
+            // Pleos blue for what is on, a darker slate for what is chosen
+            BG = Color.rgb(0xee, 0xf1, 0xf6);
+            RAIL = Color.rgb(0xe6, 0xea, 0xf1);
+            SURFACE = Color.rgb(0xff, 0xff, 0xff);
+            SURFACE_HI = Color.rgb(0xe4, 0xe8, 0xef);
+            SURFACE_TOP = Color.rgb(0xd3, 0xd9, 0xe3);
+            OUTLINE = Color.rgb(0xcf, 0xd5, 0xdf);
+            PRIMARY = Color.rgb(0x1a, 0x9b, 0xe8);
+            PRIMARY_PRESSED = Color.rgb(0x4f, 0xb3, 0xee);
+            ON_PRIMARY = Color.WHITE;
+            ON_SURFACE = Color.rgb(0x1b, 0x22, 0x30);
+            ON_SURFACE_VAR = Color.rgb(0x5e, 0x68, 0x78);
+            TOGGLE_ON = SURFACE_HI;
+            TOGGLE_ON_PRESSED = SURFACE_TOP;
+            TOGGLE_EDGE = Color.argb(40, 0, 0, 0);
+            WARN_CONTAINER = Color.rgb(0xfb, 0xe3, 0xd3);
+            BTN_EDGE = Color.argb(30, 0, 0, 0);
+            CHOSEN = Color.rgb(0x5d, 0x6b, 0x84);
+            ON_CHOSEN = Color.WHITE;
+            THUMB = Color.WHITE;
+            GRID_FAINT = Color.rgb(0xe2, 0xe6, 0xed);
+            SHADE = Color.rgb(0xf0, 0xf2, 0xf6);
+            TOGGLE_OFF = Color.rgb(0xc3, 0xc9, 0xd4);
+            KNOB = Color.WHITE;
+            GLASS_EDGE = Color.argb(22, 0, 0, 0);
+            SHADOW = Color.argb(50, 0, 0, 0);
+            PRIMARY_CONTAINER = SURFACE_HI;
+            ON_PRIMARY_CONTAINER = ON_SURFACE;
+            SECONDARY = Color.rgb(0xd9, 0x69, 0x2f);
+            SECONDARY_CONTAINER = PRIMARY;
+            ON_SECONDARY_CONTAINER = ON_PRIMARY;
+            CURVE = SECONDARY;
+            return;
+        }
         if (!p) {
             BG = Color.rgb(0x12, 0x16, 0x19);
             RAIL = Color.rgb(0x1b, 0x22, 0x25);
@@ -102,40 +188,62 @@ final class Ui {
         CURVE = SECONDARY;
     }
 
-    /** Before the screen is made: the look last seen (read again by checkStyle). */
+    /** Before the screen is made: the look last seen (read again by checkStyle), the mode resolved now. */
     static void style(Context c) {
-        palette(c.getSharedPreferences(STYLE_PREFS, 0).getBoolean("pleos", false));
+        android.content.SharedPreferences sp = c.getSharedPreferences(STYLE_PREFS, 0);
+        palette(sp.getBoolean("pleos", false), white(c, sp.getString("mode", "black")));
     }
 
-    /** Reads the shared choice off the screen's thread; when it is not the look on screen, keeps it and runs changed. */
+    /** "white", "black" or "auto" (the car's day/night setting: day is white). */
+    private static boolean white(Context c, String mode) {
+        if ("white".equals(mode)) return true;
+        if (!"auto".equals(mode)) return false;
+        int night = c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_NO;
+    }
+
+    /**
+     * Reads the shared choice off the screen's thread; when it is not the look on screen, keeps it and runs
+     * changed. (A day/night change in auto remakes the screen by itself: uiMode is not in configChanges.)
+     */
     static void checkStyle(final Context c, final Runnable changed) {
         final Context app = c.getApplicationContext();
-        final boolean shown = pleos;
+        final boolean shownPleos = pleos, shownLight = light;
         Bg.run(new Runnable() {
             public void run() {
-                Boolean p = readStyle(app);
-                if (p == null || p == shown) return;
-                app.getSharedPreferences(STYLE_PREFS, 0).edit().putBoolean("pleos", p).commit();
+                String[] sm = readStyle(app);
+                boolean p = "pleos".equals(sm[0]);
+                boolean w = white(c, sm[1]);
+                if (p == shownPleos && w == shownLight) return;
+                app.getSharedPreferences(STYLE_PREFS, 0).edit().putBoolean("pleos", p).putString("mode", sm[1]).commit();
                 Bg.main(changed);
             }
         });
     }
 
-    /** true: Pleos, false: ccNC (also when nothing says). */
-    private static Boolean readStyle(Context c) {
+    /**
+     * {style, mode}: the custom split mod's "voice_skin" call ("style" ccnc|pleos, "mode" auto|black|white,
+     * its own default auto), with the theme's Settings.System "neev_ui_style" as a fallback for the style.
+     * Nothing says: ccNC (as the theme does), black (the look before the mode existed).
+     */
+    private static String[] readStyle(Context c) {
+        String style = null, mode = null;
         try {
             android.os.Bundle b = c.getContentResolver().call(SPLIT_CONFIG, "voice_skin", null, null);
-            String v = b == null ? null : b.getString("style");
-            if (v != null) return "pleos".equals(v);
+            if (b != null) {
+                style = b.getString("style");
+                mode = b.getString("mode");
+            }
         } catch (RuntimeException noSplitMod) {
             // not installed, or an older one
         }
-        try {
-            String v = android.provider.Settings.System.getString(c.getContentResolver(), "neev_ui_style");
-            if (v != null) return "pleos".equals(v);
-        } catch (RuntimeException ignored) {
+        if (style == null) {
+            try {
+                style = android.provider.Settings.System.getString(c.getContentResolver(), "neev_ui_style");
+            } catch (RuntimeException ignored) {
+            }
         }
-        return false; // (no split mod: ccNC, as the theme does)
+        return new String[] {style == null ? "ccnc" : style, mode == null ? "black" : mode};
     }
 
     /** Corner radius of a window, panel or large button: 24 px in Pleos, else ccncDp. */
@@ -152,9 +260,10 @@ final class Ui {
     static Drawable panel(Context c, int ccncColor, float ccncDp) {
         if (!pleos) return round(ccncColor, dp(c, ccncDp));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {Color.rgb(0x40, 0x4c, 0x62), Color.rgb(0x35, 0x40, 0x55)});
+                light ? new int[] {Color.WHITE, Color.rgb(0xf6, 0xf8, 0xfb)}
+                        : new int[] {Color.rgb(0x40, 0x4c, 0x62), Color.rgb(0x35, 0x40, 0x55)});
         g.setCornerRadius(24);
-        g.setStroke(Math.max(1, dp(c, 1)), Color.argb(26, 255, 255, 255));
+        g.setStroke(Math.max(1, dp(c, 1)), GLASS_EDGE);
         return g;
     }
 
@@ -162,7 +271,8 @@ final class Ui {
     static Drawable screen() {
         if (!pleos) return new android.graphics.drawable.ColorDrawable(BG);
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {Color.rgb(0x29, 0x32, 0x44), Color.rgb(0x30, 0x3a, 0x4e), Color.rgb(0x27, 0x30, 0x41)});
+                light ? new int[] {Color.rgb(0xec, 0xef, 0xf4), Color.rgb(0xf3, 0xf5, 0xf9), Color.rgb(0xe9, 0xed, 0xf3)}
+                        : new int[] {Color.rgb(0x29, 0x32, 0x44), Color.rgb(0x30, 0x3a, 0x4e), Color.rgb(0x27, 0x30, 0x41)});
     }
 
     private Ui() {}

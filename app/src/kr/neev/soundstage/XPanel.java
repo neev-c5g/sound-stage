@@ -117,8 +117,8 @@ final class XPanel extends View implements LiveLayer.Geometry {
         sSide = L.s(R.string.xpanel_side);
         pTrack.setColor(Ui.SURFACE_TOP);
         pFill.setColor(Ui.PRIMARY);
-        pThumb.setColor(Ui.ON_SURFACE);
-        pShadow.setColor(Color.argb(110, 0, 0, 0));
+        pThumb.setColor(Ui.THUMB);
+        pShadow.setColor(Ui.SHADOW);
         pGrid.setColor(Ui.OUTLINE);
         pGrid.setStrokeWidth(1.5f);
         pText.setColor(Ui.ON_SURFACE);
@@ -478,7 +478,7 @@ final class XPanel extends View implements LiveLayer.Geometry {
         boolean active = mode == 1;
         r.set(cx - tw / 2, yv - thumbH / 2 + lift, cx + tw / 2, yv + thumbH / 2 + lift);
         c.drawRoundRect(r, thumbH / 2, thumbH / 2, pShadow);
-        pThumb.setColor(active ? Ui.PRIMARY : Ui.ON_SURFACE);
+        pThumb.setColor(active ? Ui.PRIMARY : Ui.THUMB);
         pThumb.setAlpha(eqOn ? 255 : 110); // (with the EQ off it does not play)
         r.set(cx - tw / 2, yv - thumbH / 2, cx + tw / 2, yv + thumbH / 2);
         c.drawRoundRect(r, thumbH / 2, thumbH / 2, pThumb);

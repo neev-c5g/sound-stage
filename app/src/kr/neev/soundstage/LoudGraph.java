@@ -132,7 +132,7 @@ final class LoudGraph extends View {
         // the range where it acts, while loudness is off (the tint of the live view's strip when on, below)
         p.setStyle(Paint.Style.FILL);
         if (!on) {
-            p.setColor(0xff1c222a);
+            p.setColor(Ui.SHADE);
             c.drawRect(x0, y0, x(normal), y1, p);
         }
         // grid and scales
@@ -142,7 +142,7 @@ final class LoudGraph extends View {
         t.setTextAlign(Paint.Align.RIGHT);
         for (int db = 0; db <= dbMax(); db += 3) {
             float yy = y(db * 100);
-            p.setColor(db == 0 ? Ui.OUTLINE : 0xff242a33);
+            p.setColor(db == 0 ? Ui.OUTLINE : Ui.GRID_FAINT);
             c.drawLine(x0, yy, x1, yy, p);
             c.drawText(db == 0 ? "0" : "+" + db, x0 - 8 * d, yy + 5 * d, t);
         }
@@ -151,7 +151,7 @@ final class LoudGraph extends View {
         for (int v = 0; v <= Loudness.VOL_MAX; v += 5) {
             if (v % 10 != 0 && v != Loudness.VOL_MAX) continue;
             float xx = x(v);
-            p.setColor(0xff242a33);
+            p.setColor(Ui.GRID_FAINT);
             c.drawLine(xx, y0, xx, y1, p);
             c.drawText(String.valueOf(v), xx, y1 + 20 * d, t);
         }

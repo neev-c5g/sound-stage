@@ -158,7 +158,7 @@ final class CarView extends View {
         trapezoid(c, 0.19f, 0.29f, 0.66f, 0.84f);
         trapezoid(c, 0.84f, 0.91f, 0.82f, 0.66f);
         // dashboard and console
-        p.setColor(Color.rgb(28, 33, 41));
+        p.setColor(Ui.light ? Ui.SURFACE_TOP : Color.rgb(28, 33, 41));
         r.set(cx - 0.44f * W, top + 0.29f * H, cx + 0.44f * W, top + 0.33f * H);
         c.drawRoundRect(r, 3 * d, 3 * d, p);
         r.set(cx - 0.055f * W, top + 0.36f * H, cx + 0.055f * W, top + 0.56f * H);
