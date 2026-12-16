@@ -3524,9 +3524,10 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             }
         });
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(MATCH, MATCH);
-        ml.setMargins(dp(12), dp(10), dp(12), dp(10));
+        ml.setMargins(dp(8), dp(8), dp(8), dp(8));
         left.addView(map, ml);
-        body.addView(left, lp(0, MATCH, 1f));
+        // (the seats stand upright: a narrow panel just wide enough for them, the list of sounds takes the rest)
+        body.addView(left, lp(dp(300), MATCH, 0));
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
         right.setBackground(Ui.panel(this, Ui.SURFACE, 16));
@@ -3551,7 +3552,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             cl.setMargins(0, dp(6), 0, 0);
             right.addView(chips[i], cl);
         }
-        LinearLayout.LayoutParams rl = lp(dp(300), MATCH, 0);
+        LinearLayout.LayoutParams rl = lp(0, MATCH, 1f);
         rl.setMargins(dp(CARD_GAP_DP), 0, 0, 0);
         body.addView(right, rl);
         pg.addView(body, lp(MATCH, 0, 1f));
