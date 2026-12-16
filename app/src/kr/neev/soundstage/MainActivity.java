@@ -264,6 +264,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         liveAuto = true;
         autoLive();
         updatePoll();
+        CabinCheck.hold(this, page == EGG);
         handler.post(uiTick);
         // 1.0.12: the ccNC or Pleos look, as chosen in the split screen's settings (made again when it changed)
         Ui.checkStyle(this, new Runnable() {
@@ -375,6 +376,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
         }
         engine.setPoll(Engine.POLL_STATS);
         engine.setLoudPage(false, false);
+        CabinCheck.hold(this, false);
         s.saveAsync(this);
         super.onPause();
     }
@@ -414,6 +416,7 @@ public class MainActivity extends Activity implements Engine.Listener, EqPanel.L
             toyIcon.setColor(p == EGG ? Ui.ON_CHOSEN : Ui.ON_SURFACE);
         }
         if (p == EGG) logSoundSettings();
+        CabinCheck.hold(this, resumed && page == EGG);
         updatePoll();
         applyViews();
         refresh();

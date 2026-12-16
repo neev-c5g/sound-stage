@@ -56,53 +56,122 @@ final class CabinCheck {
     }
 
     /**
-     * Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). Always at one
-     * loudness, whatever the music's volume: the track starts with a short silence, during which the car's volume of
-     * the stream playing is set to STEP (VolumeWatch.setVolumeNow); when the sound ends it is put back
-     * (unless the knob was turned meanwhile). Where the car's volume cannot be set, it plays at the car's volume.
+     * 1.0.15 (the user, 2026-12-16): while the page is open the app takes the car's sound as e-ASD's earlier versions did:
+     * Android's audio focus (GAIN) makes the car's mode manager switch its source to this app, so the media playing
+     * (CarPlay, radio, Bluetooth) stops; then the car's volume of the stream it names is set to STEP. Leaving the page
+     * puts the volume back (unless the knob was turned meanwhile) and gives the focus back. Another source or a guidance
+     * coming in meanwhile (the focus lost, or the car's stream changing) puts the volume back at once.
+     */
+    private static final java.util.concurrent.ExecutorService Q = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static Context held_app;
+    /** Held: the stream, its volume before, and the car's stream right after taking. */
+    private static int[] held;
+    private static int heldStream = Integer.MIN_VALUE;
+    private static boolean wantHold, focusHeld;
+    private static final AudioManager.OnAudioFocusChangeListener FOCUS = new AudioManager.OnAudioFocusChangeListener() {
+        public void onAudioFocusChange(final int change) {
+            EqLog.i("cabin check: audio focus " + change);
+            Q.execute(new Runnable() {
+                public void run() {
+                    if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                        focusHeld = true;
+                        if (wantHold && held == null) raise();
+                    } else if (change < 0) {
+                        focusHeld = change != AudioManager.AUDIOFOCUS_LOSS;
+                        putBack("audio focus lost (" + change + ")");
+                    }
+                }
+            });
+        }
+    };
+
+    /** The page opened (true) or left (false). */
+    static void hold(Context c, final boolean on) {
+        final Context app = c.getApplicationContext();
+        Q.execute(new Runnable() {
+            public void run() {
+                if (on == wantHold) return;
+                wantHold = on;
+                held_app = app;
+                AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+                if (on) {
+                    int r = am.requestAudioFocus(FOCUS, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+                    focusHeld = r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+                    EqLog.i("cabin check: page open, audio focus " + r);
+                    if (!focusHeld) return;
+                    // (the mode manager switches the source to this app meanwhile)
+                    try {
+                        Thread.sleep(400);
+                    } catch (InterruptedException ignored) {
+                    }
+                    raise();
+                    Q.execute(WATCH);
+                } else {
+                    putBack("page left");
+                    am.abandonAudioFocus(FOCUS);
+                    focusHeld = false;
+                    EqLog.i("cabin check: page left, audio focus given back");
+                }
+            }
+        });
+    }
+
+    private static void raise() {
+        VolumeWatch vw = VolumeWatch.get(held_app);
+        held = vw.setVolumeNow(STEP, -1);
+        heldStream = vw.curStreamNow();
+        if (held != null)
+            held_app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + STEP).apply();
+    }
+
+    private static void putBack(String why) {
+        if (held == null) return;
+        EqLog.i("cabin check: " + why + ": volume back");
+        if (VolumeWatch.get(held_app).restoreVolume(held[0], held[1], STEP))
+            held_app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
+        held = null;
+        heldStream = Integer.MIN_VALUE;
+    }
+
+    /** While held: the car's stream changing (another source or a guidance) puts the volume back at once. */
+    private static final Runnable WATCH = new Runnable() {
+        public void run() {
+            if (!wantHold || held == null) return;
+            int now = VolumeWatch.get(held_app).curStreamNow();
+            if (heldStream != Integer.MIN_VALUE && now != Integer.MIN_VALUE && now != heldStream) {
+                putBack("the car's stream " + heldStream + " -> " + now);
+                return;
+            }
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                public void run() {
+                    Q.execute(WATCH);
+                }
+            }, 300);
+        }
+    };
+
+    /**
+     * Plays kind at seat (nothing while one is playing); returns how long it plays, in ms (0: none). The page holds
+     * the car's sound and its volume (hold); this plays on the music stream.
      */
     static long play(Context c, final int kind, final int seat) {
         if (playing) return 0;
         short[] mono = load(c, kind);
         if (mono == null) return 0;
         playing = true;
-        final Context app = c.getApplicationContext();
-        final int target = STEP;
         final short[] placed = place(mono, seat);
         final short[] pcm = new short[placed.length + RATE * LEAD_MS / 1000 * 2];
         System.arraycopy(placed, 0, pcm, pcm.length - placed.length, placed.length);
         Thread t = new Thread(new Runnable() {
             public void run() {
                 AudioTrack track = null;
-                int[] held = null;
-                boolean mixed = false;
                 try {
-                    // (the car's own way to sound over the source playing, as its sound settings' preview does)
-                    // (the car's stream before the preview, e.g. CarPlay's 14: the preview plays at that volume group)
-                    int before = VolumeWatch.get(app).curStreamNow();
-                    mixed = Mixer.start(app);
-                    if (mixed) Thread.sleep(100);
                     track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_STEREO,
                                 AudioFormat.ENCODING_PCM_16BIT, pcm.length * 2, AudioTrack.MODE_STATIC);
                     track.write(pcm, 0, pcm.length);
                     track.play();
-                    // (the stream the car names now is the one playing this; set while the lead is silent)
-                    Thread.sleep(LEAD_MS / 3);
-                    held = VolumeWatch.get(app).setVolumeNow(target, mixed && before != Integer.MIN_VALUE ? before : -1);
-                    if (held != null)
-                        app.getSharedPreferences(PREFS, 0).edit().putString(K_RESTORE, held[0] + "," + held[1] + "," + target).apply();
-                    // (another source or a guidance coming in meanwhile: the volume and the channel go back at once)
-                    VolumeWatch vw = VolumeWatch.get(app);
-                    int s0 = vw.curStreamNow();
-                    long end = android.os.SystemClock.uptimeMillis() + Math.max(0, pcm.length / 2 * 1000L / RATE - LEAD_MS / 3) + 150;
-                    while (android.os.SystemClock.uptimeMillis() < end) {
-                        Thread.sleep(100);
-                        int now = vw.curStreamNow();
-                        if (s0 != Integer.MIN_VALUE && now != Integer.MIN_VALUE && now != s0) {
-                            EqLog.i("cabin check: the car's stream " + s0 + " -> " + now + ": stopping, giving back");
-                            break;
-                        }
-                    }
+                    EqLog.i("cabin check: playing (focus " + focusHeld + ", volume held " + (held != null) + ")");
+                    Thread.sleep(pcm.length / 2 * 1000L / RATE + 150);
                 } catch (Exception | LinkageError e) {
                     EqLog.i("cabin check: " + e);
                 } finally {
@@ -113,9 +182,6 @@ final class CabinCheck {
                         }
                         track.release();
                     }
-                    if (held != null && VolumeWatch.get(app).restoreVolume(held[0], held[1], target))
-                        app.getSharedPreferences(PREFS, 0).edit().remove(K_RESTORE).apply();
-                    if (mixed) Mixer.end(app);
                     playing = false;
                 }
             }
@@ -161,70 +227,5 @@ final class CabinCheck {
             out[2 * i + 1] = (short) Math.round(x * (right ? near : far));
         }
         return out;
-    }
-
-    /**
-     * 1.0.12 (the car, 2026-12-16): the music stream's sound was not heard while CarPlay played (the car's source,
-     * stream 14, carries only the phone's sound). The car's own sound settings play their preview over any source,
-     * through every speaker with the balance and fader applied: Android's audio focus (transient),
-     * MicomAudioManager.preparePreviewAudio() and startAudio(28, PREVIEWAUDIO), the sound on the music stream, then
-     * endAudio(28), exitPreviewAudio() and the focus given back. (Not the navigation's effects channel: that one is
-     * the front speakers' only.) Its volume is held at STEP on stream 28 while it plays.
-     */
-    static final class Mixer {
-        static final int MICOM_STREAM = 28;
-        private static Object mam;
-        private static java.lang.reflect.Method mPrepare, mExit, mStart, mEnd;
-        private static final AudioManager.OnAudioFocusChangeListener FOCUS = new AudioManager.OnAudioFocusChangeListener() {
-            public void onAudioFocusChange(int change) {
-                EqLog.i("cabin check: audio focus " + change);
-            }
-        };
-
-        private static synchronized boolean find(Context c) {
-            if (mam != null) return true;
-            try {
-                Class<?> k = Class.forName("com.hkmc.media.MicomAudioManager");
-                mam = k.getConstructor(Context.class).newInstance(c);
-                mPrepare = k.getMethod("preparePreviewAudio");
-                mExit = k.getMethod("exitPreviewAudio");
-                mStart = k.getMethod("startAudio", int.class);
-                mEnd = k.getMethod("endAudio", int.class);
-                return true;
-            } catch (Throwable t) {
-                mam = null;
-                EqLog.i("cabin check: MicomAudioManager not usable: " + t);
-                return false;
-            }
-        }
-
-        @SuppressWarnings("deprecation")
-        static boolean start(Context c) {
-            if (!find(c)) return false;
-            try {
-                int focus = ((AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).requestAudioFocus(FOCUS,
-                        AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-                // (preparePreviewAudio starts PREVIEWAUDIO itself; a startAudio(28) on top became PREVIEWAUDIOTTS on
-                // the car, 1.0.13, 2026-12-16, which mutes the main sound and sends it to the TTS input: not heard)
-                mPrepare.invoke(mam);
-                EqLog.i("cabin check: focus " + focus + ", preparePreviewAudio");
-                return true;
-            } catch (Throwable t) {
-                EqLog.i("cabin check: preview start failed: " + t);
-                return false;
-            }
-        }
-
-        @SuppressWarnings("deprecation")
-        static void end(Context c) {
-            if (!find(c)) return;
-            try {
-                mExit.invoke(mam);
-                EqLog.i("cabin check: exitPreviewAudio");
-            } catch (Throwable t) {
-                EqLog.i("cabin check: preview end failed: " + t);
-            }
-            ((AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).abandonAudioFocus(FOCUS);
-        }
     }
 }
