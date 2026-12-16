@@ -73,25 +73,25 @@ final class Ui {
             CHOSEN = PRIMARY;
             ON_CHOSEN = ON_PRIMARY;
         } else {
-            // Pleos: a dark slate behind frosted glass (no blur on Android 4.4: the glass is drawn as
+            // Pleos (dark): the blue slate of the Pleos screen behind frosted glass (no blur on Android 4.4: the glass is drawn as
             // the colour it shows over this background), white ink, Pleos blue for what is on
-            BG = Color.rgb(0x24, 0x27, 0x30);
-            RAIL = Color.rgb(0x27, 0x2a, 0x34);
-            SURFACE = Color.rgb(0x31, 0x34, 0x3f);
-            SURFACE_HI = Color.rgb(0x4a, 0x4d, 0x5c);
-            SURFACE_TOP = Color.rgb(0x5d, 0x60, 0x71);
-            OUTLINE = Color.rgb(0x4a, 0x4e, 0x5c);
+            BG = Color.rgb(0x2b, 0x34, 0x46);
+            RAIL = Color.rgb(0x2e, 0x37, 0x49);
+            SURFACE = Color.rgb(0x36, 0x41, 0x56);
+            SURFACE_HI = Color.rgb(0x4b, 0x58, 0x6f);
+            SURFACE_TOP = Color.rgb(0x5e, 0x6b, 0x83);
+            OUTLINE = Color.rgb(0x4b, 0x57, 0x6d);
             PRIMARY = Color.rgb(0x1a, 0xa6, 0xf0);
             PRIMARY_PRESSED = Color.rgb(0x52, 0xbc, 0xf5);
             ON_PRIMARY = Color.WHITE;
             ON_SURFACE = Color.rgb(0xf4, 0xf5, 0xf8);
-            ON_SURFACE_VAR = Color.rgb(0xa9, 0xad, 0xba);
-            TOGGLE_ON = Color.rgb(0x4a, 0x4d, 0x5c);
-            TOGGLE_ON_PRESSED = Color.rgb(0x5d, 0x60, 0x71);
+            ON_SURFACE_VAR = Color.rgb(0xa7, 0xb0, 0xc2);
+            TOGGLE_ON = Color.rgb(0x4b, 0x58, 0x6f);
+            TOGGLE_ON_PRESSED = Color.rgb(0x5e, 0x6b, 0x83);
             TOGGLE_EDGE = Color.argb(60, 255, 255, 255);
             WARN_CONTAINER = Color.rgb(0x5a, 0x45, 0x3a);
             BTN_EDGE = Color.argb(46, 255, 255, 255);
-            CHOSEN = Color.rgb(0x8f, 0x92, 0xa6);
+            CHOSEN = Color.rgb(0x8d, 0x9a, 0xb3);
             ON_CHOSEN = Color.WHITE;
         }
         PRIMARY_CONTAINER = SURFACE_HI;
@@ -152,17 +152,17 @@ final class Ui {
     static Drawable panel(Context c, int ccncColor, float ccncDp) {
         if (!pleos) return round(ccncColor, dp(c, ccncDp));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {Color.rgb(0x3b, 0x3e, 0x4b), Color.rgb(0x30, 0x33, 0x3e)});
+                new int[] {Color.rgb(0x40, 0x4c, 0x62), Color.rgb(0x35, 0x40, 0x55)});
         g.setCornerRadius(24);
         g.setStroke(Math.max(1, dp(c, 1)), Color.argb(26, 255, 255, 255));
         return g;
     }
 
-    /** The screen's background: flat in ccNC, Pleos' dark slate with a faint violet light in Pleos. */
+    /** The screen's background: flat in ccNC, the Pleos blue slate in Pleos (a little lighter in the middle). */
     static Drawable screen() {
         if (!pleos) return new android.graphics.drawable.ColorDrawable(BG);
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {Color.rgb(0x22, 0x2a, 0x33), Color.rgb(0x2a, 0x2a, 0x37), Color.rgb(0x22, 0x24, 0x2c)});
+                new int[] {Color.rgb(0x29, 0x32, 0x44), Color.rgb(0x30, 0x3a, 0x4e), Color.rgb(0x27, 0x30, 0x41)});
     }
 
     private Ui() {}

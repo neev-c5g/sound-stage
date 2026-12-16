@@ -150,7 +150,7 @@ final class MSwitch extends View {
         }
         float top = (h - th) / 2f, tr = th * 0.34f;
         r.set(right - tw, top, right, top + th);
-        p.setColor(lit ? (isPressed() ? Ui.PRIMARY_PRESSED : Ui.PRIMARY) : android.graphics.Color.rgb(0x6b, 0x6e, 0x7e));
+        p.setColor(lit ? (isPressed() ? Ui.PRIMARY_PRESSED : Ui.PRIMARY) : android.graphics.Color.rgb(0x66, 0x71, 0x8a));
         if (!en) p.setAlpha(110);
         c.drawRoundRect(r, tr, tr, p);
         float in = th * 0.13f, ks = th - 2 * in, kx = on ? right - in - ks : right - tw + in;
