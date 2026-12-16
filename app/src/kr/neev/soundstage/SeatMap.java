@@ -2,20 +2,17 @@ package kr.neev.soundstage;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * 1.0.12, the easter egg's page: the four seats in the style of the car's own seat screen (light seats
- * seen from above and a little behind: headrest, backrest, cushion, a small accent dot), front at the
- * top, the driver at the front left; only the cabin, cropped close (no dashboard, no boot) and large,
+ * 1.0.12, the easter egg's page: the four seats seen from above (cushion, backrest, headrest), front at
+ * the top, the driver at the front left; only the cabin, cropped close (no dashboard, no boot) and large,
  * the seats close to the doors. A speaker at the front of each door, a little behind the seat's front
  * edge. A tap on a seat (or anywhere in its quarter) plays the chosen sound there; while it plays,
  * chevrons flow from that door's speaker to the seat. Drawn in units of a 584 x 730 box scaled to the view.
@@ -136,43 +133,29 @@ final class SeatMap extends View {
         p.setAlpha(alpha);
     }
 
-    /** A rounded part with a soft vertical gradient (light at the top) and an edge. */
-    private void part(Canvas c, float l, float t, float rr, float b, float rad, int light, int dark, int edge, float ew) {
+    /** A rounded box, filled and edged. */
+    private void box(Canvas c, float l, float t, float rr, float b, float rad, int fillColor, int edge, float ew) {
         r.set(l, t, rr, b);
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(0xff000000);
-        p.setShader(new LinearGradient(0, t, 0, b, light, dark, Shader.TileMode.CLAMP));
+        fill(fillColor, 255);
         c.drawRoundRect(r, rad, rad, p);
         stroke(edge, 255, ew);
         c.drawRoundRect(r, rad, rad, p);
     }
 
-    /** One seat, seen from above and a little behind: headrest, backrest, cushion with bolsters, the accent dot. */
-    private void seat(Canvas c, int k, boolean on, boolean playing) {
-        float x = cx(k), y = top(k), v = SH / 250f;
-        boolean white = Ui.light;
-        int light = white ? 0xfffbfbfc : 0xfff2f3f6, mid = white ? 0xffe3e4e8 : 0xffd2d5dc;
-        int dark = white ? 0xffcfd0d5 : 0xffaeb2bc, edge = on ? Ui.PRIMARY : (white ? 0xffbfc0c6 : 0xff8d919b);
-        int inner = white ? 0xffd3d4d9 : 0xffb9bcc5;
+    /** One seat from above, facing up: the cushion, the backrest behind it, the headrest at the back (the page's own flat style). */
+    private void seat(Canvas c, int k, boolean on) {
+        float x = cx(k), y = top(k), back = y + SH * 0.6f;
+        int f = Ui.SURFACE_HI, edge = on ? Ui.PRIMARY : Ui.OUTLINE;
         float ew = on ? 5 : 2.5f;
-        // cushion first (it is lowest), its bolsters darker, a lighter centre panel
-        part(c, x - HW, y + 140 * v, x + HW, y + SH, 48, mid, dark, edge, ew);
-        part(c, x - HW + 32, y + 152 * v, x + HW - 32, y + SH - 16, 32, light, mid, inner, 2);
-        // backrest over it
-        part(c, x - HW + 6, y + 30 * v, x + HW - 6, y + 166 * v, 50, light, mid, edge, ew);
-        part(c, x - HW + 38, y + 46 * v, x + HW - 38, y + 152 * v, 34, 0xffffffff, light, inner, 2);
-        // headrest
-        part(c, x - 54, y, x + 54, y + 46 * v, 22, 0xffffffff, mid, edge, ew);
-        // the dot
-        float dy = y + 104 * v;
-        if (playing) {
-            fill(Ui.PRIMARY, 60);
-            c.drawCircle(x, dy, 32, p);
-            fill(Ui.PRIMARY, 110);
-            c.drawCircle(x, dy, 22, p);
-        }
-        fill(Ui.PRIMARY, 255);
-        c.drawCircle(x, dy, playing ? 14 : 11, p);
+        box(c, x - HW + 8, y, x + HW - 8, back + 12, 34, f, edge, ew);
+        r.set(x - HW + 30, y + 20, x + HW - 30, back - 14);
+        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
+        c.drawRoundRect(r, 22, 22, p);
+        box(c, x - HW, back, x + HW, y + SH * 0.88f, 28, f, edge, ew);
+        r.set(x - HW + 24, back + 14, x + HW - 24, y + SH * 0.88f - 14);
+        stroke(Ui.ON_SURFACE_VAR, 60, 2f);
+        c.drawRoundRect(r, 16, 16, p);
+        box(c, x - HW * 0.5f, y + SH * 0.86f, x + HW * 0.5f, y + SH, 16, Ui.SURFACE_TOP, edge, ew);
     }
 
     /** The speaker at the front of the door beside seat k; while it plays, chevrons flowing from it to the seat's dot. */
@@ -185,7 +168,7 @@ final class SeatMap extends View {
         fill(playing ? Ui.ON_PRIMARY : Ui.ON_SURFACE_VAR, playing ? 200 : 150);
         for (int i = 0; i < 5; i++) c.drawCircle(x, y + 14 + i * 14, 4, p);
         if (!playing) return;
-        float sx = x, sy = y + 42, tx = cx(k), ty = top(k) + 104 * SH / 250f;
+        float sx = x, sy = y + 42, tx = cx(k), ty = top(k) + SH * 0.36f;
         float dx = tx - sx, dy = ty - sy, len = (float) Math.sqrt(dx * dx + dy * dy);
         dx /= len;
         dy /= len;
@@ -211,11 +194,13 @@ final class SeatMap extends View {
         c.translate(ox, oy);
         c.scale(scale, scale);
         int on = pressed >= 0 ? pressed : lit;
-        // the door walls, faint
-        stroke(Ui.ON_SURFACE_VAR, 70, 3f);
-        c.drawLine(WALL_L, 6, WALL_L, BH - 6, p);
-        c.drawLine(WALL_R, 6, WALL_R, BH - 6, p);
-        for (int k = 0; k < 4; k++) seat(c, k, k == on, k == lit);
+        // the cabin floor between the doors, a shade darker than the card, a thin edge
+        r.set(WALL_L, 0, WALL_R, BH);
+        fill(Ui.BG, 255);
+        c.drawRoundRect(r, 30, 30, p);
+        stroke(Ui.ON_SURFACE_VAR, 110, 3f);
+        c.drawRoundRect(r, 30, 30, p);
+        for (int k = 0; k < 4; k++) seat(c, k, k == on);
         // the names under the seats
         for (int k = 0; k < 4; k++) {
             float size = Ui.fitSize(pText, names[k], 40, 2 * HW + 20);
