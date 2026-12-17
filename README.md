@@ -6,7 +6,7 @@
 - **설치 파일**: [릴리스](https://github.com/neev-c5g/sound-stage/releases/latest)에서 받습니다.
 - **후원하기**: <https://fairy.hada.io/@new-gen-theme-for-5w>
 
-최신 버전은 **1.0.17**입니다. 앱 화면 스타일을 앱에서 따로 고를 수 있고 기본은 Pleos 스타일입니다. 1.0.17은 차량에서 앱과 오디오 필터를 ADB로 올려 확인했고, USB(NEMESIS) 설치 경로는 이 버전으로 따로 확인하지 않았습니다. 테마와 분할 위젯은 [New Generation Theme for 5W](https://github.com/neev-c5g/new-gen-theme-for-5w)에 있습니다.
+최신 버전은 **1.0.17**입니다. 앱 화면 스타일을 앱에서 따로 고를 수 있고 기본은 Pleos 스타일입니다. 테마와 분할 위젯은 [New Generation Theme for 5W](https://github.com/neev-c5g/new-gen-theme-for-5w)에 있습니다.
 
 **설치 필요조건:** NEMESIS 1.17.3에서 동작 확인
 
@@ -29,12 +29,6 @@
 - 앱 패키지 `kr.neev.soundstage`, NEMESIS 식별자 `neev-soundstage`, 데이터 경로 `/data/neev-soundstage`를 사용합니다.
 
 이 EQ는 스테레오 신호를 처리합니다. 앞·뒤 스피커를 독립 제어하거나 후방 채널을 새로 생성하지 않습니다. 순정 EQ와 페이더도 소리에 영향을 줍니다.
-
-## 확인 상태
-
-2023년식 아이오닉 5 보스 오디오에서 1.0.5 앱과 오디오 필터를 ADB로 업데이트하고 내비게이션을 재시작했습니다. 카플레이의 새 필터가 300% 설정을 받아 처리 중인 상태를 확인했고, 사용자가 공간감과 EQ +/− 버튼이 정상 동작한다고 확인했습니다. NEMESIS 등록 패키지·부팅 서비스 표기는 1.0.1로 남아 있습니다. 전환 시 음량 변화와 다른 차량·음원 경로의 청음 결과는 추가 확인이 필요합니다. 원본과 이 포크의 검증 범위는 구별해 주세요.
-
-NEMESIS를 통한 설치가 `pm install failed`로 실패한 이력이 있습니다. 1.0.3 USB 패키지의 차량 설치 및 재부팅 후 복구는 검증되지 않았습니다. 오디오 서버 재시작은 후방 카메라 서비스에도 영향을 줄 수 있으므로 주차 중에만 수행해야 합니다. [원본 설치·복구 안내](README-UPSTREAM.md#install)를 참고하세요.
 
 ## 빌드와 출처
 
