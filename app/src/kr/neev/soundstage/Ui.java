@@ -195,7 +195,7 @@ final class Ui {
     /** Before the screen is made: the look last seen (read again by checkStyle), the mode resolved now. */
     static void style(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences(STYLE_PREFS, 0);
-        palette(sp.getBoolean("pleos", false), white(c, sp.getString("mode", "black")));
+        palette(sp.getBoolean("pleos", true), white(c, sp.getString("mode", "black")));
     }
 
     /** "white", "black" or "auto" (the car's day/night setting: day is white). */
@@ -241,17 +241,13 @@ final class Ui {
         } catch (RuntimeException noSplitMod) {
             // not installed, or an older one
         }
-        if (style == null) {
-            try {
-                style = android.provider.Settings.System.getString(c.getContentResolver(), "neev_ui_style");
-            } catch (RuntimeException ignored) {
-            }
-        }
-        // a choice made in this app that the split mod would not take (not installed, or too old) wins
+        // 1.0.17: the look is this app's own choice, Pleos unless the user picked ccNC in Settings here. It no
+        // longer follows the theme's split widget style (that default is ccNC now, and this app is to open in Pleos).
+        // The screen mode (auto / black / white) is still the shared one.
         android.content.SharedPreferences sp = c.getSharedPreferences(STYLE_PREFS, 0);
-        style = sp.getString("own-style", style);
+        style = sp.getString("own-style", "pleos");
         mode = sp.getString("own-mode", mode);
-        return new String[] {style == null ? "ccnc" : style, mode == null ? "black" : mode};
+        return new String[] {style, mode == null ? "black" : mode};
     }
 
     /** The mode kept here: "auto", "black" or "white". */
@@ -267,14 +263,17 @@ final class Ui {
         final Context app = c.getApplicationContext();
         Bg.run(new Runnable() {
             public void run() {
-                boolean shared;
-                try {
-                    android.os.Bundle e = new android.os.Bundle();
-                    e.putString(key, value);
-                    app.getContentResolver().call(SPLIT_CONFIG, "set_ui", null, e);
-                    shared = true;
-                } catch (RuntimeException notAllowedOrAbsent) {
-                    shared = false;
+                boolean shared = false;
+                // the style is kept for this app alone (1.0.17); only the screen mode is shared
+                if (!"style".equals(key)) {
+                    try {
+                        android.os.Bundle e = new android.os.Bundle();
+                        e.putString(key, value);
+                        app.getContentResolver().call(SPLIT_CONFIG, "set_ui", null, e);
+                        shared = true;
+                    } catch (RuntimeException notAllowedOrAbsent) {
+                        shared = false;
+                    }
                 }
                 android.content.SharedPreferences.Editor ed = app.getSharedPreferences(STYLE_PREFS, 0).edit();
                 if (shared) ed.remove("own-" + key);

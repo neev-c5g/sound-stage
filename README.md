@@ -6,7 +6,7 @@
 - **설치 파일**: [릴리스](https://github.com/neev-c5g/sound-stage/releases/latest)에서 받습니다.
 - **후원하기**: <https://fairy.hada.io/@new-gen-theme-for-5w>
 
-소스는 1.0.16까지 올라와 있습니다. 1.0.12 이후 버전은 차량에서 확인이 끝나지 않아 설치 파일로는 아직 배포하지 않았습니다.
+최신 버전은 **1.0.17**입니다. 앱 화면 스타일을 앱에서 따로 고를 수 있고 기본은 Pleos 스타일입니다. 1.0.17은 차량에서 앱과 오디오 필터를 ADB로 올려 확인했고, USB(NEMESIS) 설치 경로는 이 버전으로 따로 확인하지 않았습니다. 테마와 분할 위젯은 [New Generation Theme for 5W](https://github.com/neev-c5g/new-gen-theme-for-5w)에 있습니다.
 
 이 프로젝트는 [alexkozler/Gen5W-EQ-Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)의 **포크 및 수정본**입니다. 원본의 0.8.5, 커밋 `6066d382043917066bed16240673ff49cb5e4c73`을 바탕으로 작업했습니다. 원본의 기능, 오디오 엔진, 설치·복구 구조와 제3자 코드를 사용합니다. 원본 설명은 [README-UPSTREAM.md](README-UPSTREAM.md), 원본 변경 이력은 [CHANGELOG.md](CHANGELOG.md)에 보존했습니다.
 
