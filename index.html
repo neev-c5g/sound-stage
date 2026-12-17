@@ -266,7 +266,7 @@ body { margin: 0; background: #0b0f11; color: #ddd; font-family: -apple-system, 
 <div class="tool">
   <b>사운드 스테이지 UI 시뮬레이터</b> <span>1920×720 (차량 화면)</span>
   <label>화면 모드 <select id="mode"><option value="night">블랙</option><option value="day">화이트</option><option value="auto">자동 (주야간)</option></select></label>
-  <label>스타일 <select id="uistyle"><option value="ccnc">ccNC</option><option value="pleos">Pleos</option></select></label>
+  <label>스타일 <select id="uistyle"><option value="ccnc">ccNC</option><option value="pleos" selected>Pleos</option></select></label>
   <label>강조색 <select id="accent">
     <option value="ccnc">ccNC 스카이 (기본)</option>
     <option value="#8edcf4">ccNC 라이트 스카이</option>
@@ -669,7 +669,7 @@ function loudGraphs(lo,hi){
   const segRow=(name,sub,opts,sel,pick)=>{const r=el("div","usb");r.append(el("div","k",sub?`${name}<small>${sub}</small>`:name));const g=el("div","seg");
     const bs=opts.map(([t,v])=>{const b=el("div","b",t);b.dataset.v=v;b.onclick=()=>{pick(v);sync()};g.append(b);return b});
     const sync=()=>bs.forEach(b=>b.classList.toggle("on",b.dataset.v===sel()));sync();r.sync=sync;r.append(g);ls.append(r);return r};
-  const rs=segRow("스타일","분할화면·테마와 함께 바뀌어요",[["ccNC","ccnc"],["Pleos","pleos"]],()=>$("uistyle").value,v=>{$("uistyle").value=v;setCls();render()});
+  const rs=segRow("스타일","이 앱에서만 쓰는 스타일이에요",[["ccNC","ccnc"],["Pleos","pleos"]],()=>$("uistyle").value,v=>{$("uistyle").value=v;setCls();render()});
   const rm=segRow("화면 모드","",[["자동","auto"],["블랙","night"],["화이트","day"]],()=>$("mode").value,v=>{$("mode").value=v;setCls();render()});
   $("uistyle").addEventListener("change",()=>rs.sync());$("mode").addEventListener("change",()=>rm.sync());window.syncLook=()=>{rs.sync();rm.sync()};
   const cv=el("div","usb");cv.append(el("div","k","오디오 변환기<small>48 kHz 출력일 때 다른 샘플레이트를 바꾸는 품질</small>"));
@@ -774,7 +774,7 @@ $("zoom").onchange=fit;window.onresize=fit;
 $("reset").onclick=()=>location.reload();
 const q=new URLSearchParams(location.search);
 if(q.get("mode")){$("mode").value=q.get("mode");setCls()}
-if(q.get("style")){$("uistyle").value=q.get("style");setCls()}
+if(q.get("style")){$("uistyle").value=q.get("style");setCls()}else{setCls()}
 if(window.syncLook)syncLook();
 if(q.get("egg")==="1")page=3;
 if(q.get("accent")){$("accent").value="#"+q.get("accent");frame.style.setProperty("--accent","#"+q.get("accent"))}
