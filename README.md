@@ -2,6 +2,12 @@
 
 아이오닉 5 Gen5W에서 EQ와 공간감을 조절하기 위해 만든 개인용 NEMESIS 패키지입니다.
 
+- **웹 시뮬레이터**: <https://neev-c5g.github.io/sound-stage/> 에서 설치 전에 화면을 직접 눌러 볼 수 있습니다.
+- **설치 파일**: [릴리스](https://github.com/neev-c5g/sound-stage/releases/latest)에서 받습니다.
+- **후원하기**: <https://fairy.hada.io/@new-gen-theme-for-5w>
+
+소스는 1.0.16까지 올라와 있습니다. 1.0.12 이후 버전은 차량에서 확인이 끝나지 않아 설치 파일로는 아직 배포하지 않았습니다.
+
 이 프로젝트는 [alexkozler/Gen5W-EQ-Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)의 **포크 및 수정본**입니다. 원본의 0.8.5, 커밋 `6066d382043917066bed16240673ff49cb5e4c73`을 바탕으로 작업했습니다. 원본의 기능, 오디오 엔진, 설치·복구 구조와 제3자 코드를 사용합니다. 원본 설명은 [README-UPSTREAM.md](README-UPSTREAM.md), 원본 변경 이력은 [CHANGELOG.md](CHANGELOG.md)에 보존했습니다.
 
 ## 개인 변경 사항
