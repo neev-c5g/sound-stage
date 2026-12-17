@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사운드 스테이지 UI 시뮬레이터</title>
+<meta name="claude:search" content="현대차 ccNC 순정 스타일의 차량용 이퀄라이저 화면 시뮬레이터입니다. 10밴드 EQ를 +/− 버튼과 드래그로 0.5 dB씩 조절하고, 전문가 모드에서 밴드를 추가해 주파수·게인·대역폭을 정하며, 가짜 음악으로 실시간 스펙트럼을 봅니다. 라우드니스 강도별 보정값과 1920×720 화면의 야간·주간 모드를 확인할 수 있습니다.">
+<style>
+/* 1920x720 Gen5W screen; the app area is under the car's 90 px status bar. All sizes in car pixels. */
+:root { --accent: #63d6f6; }
+body { margin: 0; background: #0b0f11; color: #ddd; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+.tool { display: flex; gap: 18px; align-items: center; padding: 10px 16px; font-size: 14px; flex-wrap: wrap; }
+.tool b { color: #fff; }
+.tool select, .tool button { font: inherit; padding: 4px 8px; }
+.stage { padding: 0 16px 16px; }
+.frame { width: 1920px; height: 720px; transform-origin: 0 0; position: relative; overflow: hidden; border-radius: 6px; }
+.scaler { overflow: hidden; }
+
+/* palettes: the ccNC theme's own values (HD_NV/ccnc-theme-for-5w: panels 212B2E/26343E/30383B, ink F1F5F8, sky 63D6F6; day ink 212B2E, sky 17617A) */
+.frame.night { --accent:#63d6f6; --bg:#121619; --panel:#1b2225; --panel2:#212b2e; --btn:#283236; --btn-hi:#30383b; --btn-edge:rgba(255,255,255,.07);
+  --ink:#f1f5f8; --ink2:#9eafb7; --ink3:#66777f; --line:#30383b; --track:#0c1012; --shadow:0 2px 0 rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.35);
+  --bar:linear-gradient(105deg,#263744,#293039 64%,#242e37); --barink:#f4f5ec; --on-ink:#0f1a1f; --tog-on:#2c4550; --knob:#f1f5f8; --warm:#ffb181; }
+.frame.day { --accent:#17617a; --bg:#e5eaed; --panel:#f3f4f1; --panel2:#ecf1f3; --btn:#ffffff; --btn-hi:#f5f6f4; --btn-edge:rgba(33,43,46,.10);
+  --ink:#212b2e; --ink2:#50616d; --ink3:#8a979e; --line:#ccd0d3; --track:#d6dde1; --shadow:0 2px 0 rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.08);
+  --bar:#f1f5f8; --barink:#212b2e; --on-ink:#ffffff; --tog-on:#dcebf1; --knob:#ffffff; --warm:#c0622f; }
+.frame { background: var(--bg); color: var(--ink); }
+
+/* car status bar */
+.status { height: 90px; background: var(--bar); color: var(--barink); display: flex; align-items: center; position: relative; }
+.status .ic { width: 180px; text-align: center; font-size: 44px; opacity: .85; }
+.status .clock { position: absolute; left: 50%; transform: translateX(-50%); font-size: 60px; font-weight: 600; letter-spacing: 1px; }
+.status .clock small { font-size: 26px; font-weight: 500; margin-left: 6px; }
+.status .date { position: absolute; left: 1130px; font-size: 40px; }
+
+.app { position: absolute; top: 90px; left: 0; right: 0; bottom: 0; padding: 12px 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+
+/* raised buttons; "on" = the button itself lights up in the ccNC sky */
+.b { background: var(--btn); color: var(--ink); border: 1px solid var(--btn-edge); border-radius: 12px; box-shadow: var(--shadow);
+  font-size: 27px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; user-select: none;
+  position: relative; box-sizing: border-box; white-space: nowrap; }
+.b:active, .b.press { background: var(--btn-hi); } /* 1.0.12: pressing changes the colour only, never the size or place */
+/* (no change of weight or border width when on: a button keeps its size) */
+.b.on { background: var(--accent); color: var(--on-ink); border-color: var(--accent); }
+.b.on .led { background: #fff; opacity: 1; height: 8px; width: 40px; border-radius: 4px; box-shadow: 0 0 6px #fff, 0 0 14px rgba(255,255,255,.8); }
+.b .led { flex: none; width: 40px; height: 8px; border-radius: 4px; background: var(--ink3); opacity: .45; }
+/* the label keeps one weight on and off, so the button never changes size (Surround Audio grew when it went bold) */
+.b.tog, .b.tog.on { justify-content: space-between; padding: 0 16px; gap: 8px; font-size: 24px; font-weight: 700; min-width: 0; overflow: hidden; }
+.b.tog span:first-child { overflow: hidden; text-overflow: ellipsis; }
+/* on/off buttons (ccNC style): on = a slightly lighter navy and the bar at the right glowing sky blue;
+   choices (tabs, presets, Flat, users, Easy|Expert) stay filled with the sky */
+.b.tog.on { background: var(--tog-on); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.b.tog.on .led { background: var(--accent); box-shadow: 0 0 6px var(--accent), 0 0 16px var(--accent); }
+.b.dim { opacity: .45; }
+.b.off { opacity: .35; pointer-events: none; }
+
+/* top row: title + tabs */
+.top { display: flex; align-items: center; height: 66px; gap: 14px; }
+.title { width: 330px; }
+.title h1 { margin: 0; font-size: 34px; font-weight: 700; }
+.title .sub { font-size: 20px; color: var(--ink2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { flex: 1; display: flex; gap: 10px; height: 64px; }
+.tabs .b { flex: 1; font-size: 28px; }
+
+.mid { flex: 1; display: flex; gap: 16px; min-height: 0; }
+.card { background: var(--panel); border-radius: 18px; }
+.eq, .xwrap { flex: 1; position: relative; }
+.xwrap { display: none; gap: 0; }
+.expert .eq { display: none; }
+.expert .xwrap { display: flex; }
+.side { width: 310px; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; }
+.toggles { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.toggles .b { flex: 1; }
+.mid { position: relative; }
+/* Undo: an icon at the EQ card's top right, over the output meter's column */
+.undo { position: absolute; top: 12px; right: calc(310px + 16px + 14px); width: 80px; height: 64px; z-index: 2; }
+.expert .undo { right: calc(310px + 16px + 520px + 14px); }
+
+.bottom { display: flex; gap: 10px; height: 66px; align-items: stretch; }
+.bottom .b { padding: 0 16px; font-size: 25px; flex: none; }
+/* User 1-4 and the presets: all the same width; Flat stays small */
+.bottom .grp .b { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 23px; }
+.bottom .sep { width: 2px; background: var(--line); margin: 14px 4px; flex: none; }
+.bottom .grp { display: flex; gap: 8px; flex: 4 1 0; min-width: 0; }
+.bottom .grp + .sep + .grp { flex-grow: 5; }
+.seg { display: flex; background: var(--panel2); border-radius: 14px; padding: 5px; gap: 5px; flex: none !important; }
+.seg .b { box-shadow: none; padding: 0 22px; font-size: 25px; background: transparent; border-color: transparent; }
+.seg .b.on { background: var(--accent); box-shadow: var(--shadow); }
+/* a segment that shares its width (Loudness strengths): never wider than its card */
+.seg.fill { flex: 1 1 0 !important; min-width: 0; }
+.seg.fill .b { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+.bottom .preset { font-weight: 600; }
+
+/* Easy EQ panel geometry is set by JS */
+.eq canvas, .xg canvas { position: absolute; inset: 0; }
+.col { position: absolute; top: 0; bottom: 0; }
+.val { position: absolute; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 700; }
+.step { position: absolute; left: 8px; right: 8px; height: 54px; font-size: 40px; font-weight: 400; border-radius: 12px; }
+.lab { position: absolute; left: 0; right: 0; text-align: center; font-size: 26px; }
+.lab small { display: block; font-size: 20px; color: var(--ink3); margin-top: 2px; }
+.chip { display: inline-block; font-size: 19px; padding: 1px 12px; border-radius: 12px; border: 1px solid var(--ink3); color: var(--ink2); cursor: pointer; margin-top: 3px; }
+.chip.on { border-color: var(--accent); color: var(--accent); }
+.zone { position: absolute; left: 0; right: 0; cursor: ns-resize; touch-action: none; }
+
+/* Expert: curve editor + band card */
+.xg { flex: 1; position: relative; touch-action: none; }
+.bandcard { width: 520px; border-left: 2px solid var(--line); padding: 16px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+.bandcard h2 { margin: 0; font-size: 28px; display: flex; justify-content: space-between; align-items: center; }
+.bandcard h2 span { font-size: 21px; color: var(--ink2); font-weight: 500; }
+.xrow { display: flex; align-items: center; gap: 10px; height: 58px; }
+.xrow .k { width: 98px; font-size: 22px; color: var(--ink2); }
+.xrow .v { flex: 1; text-align: center; font-size: 26px; font-weight: 700; white-space: nowrap; }
+.xrow .b { height: 54px; min-width: 64px; font-size: 32px; padding: 0 10px; }
+.xrow .b.txt { font-size: 22px; min-width: 96px; }
+.xtype { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+.xtype .b { height: 50px; font-size: 21px; padding: 0; }
+.xempty { font-size: 23px; color: var(--ink2); line-height: 1.5; }
+
+.toast { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: rgba(20,20,20,.9); color: #fff; padding: 16px 30px; border-radius: 14px; font-size: 26px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.page { flex: 1; display: none; min-height: 0; }
+.page.show { display: flex; }
+.placeholder { flex: 1; padding: 20px 30px; font-size: 26px; color: var(--ink2); display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; gap: 14px; align-items: center; }
+.row .b { height: 62px; padding: 0 30px; }
+.row .lbl { width: 330px; color: var(--ink); font-size: 28px; }
+.row .lbl small { display: block; color: var(--ink2); font-size: 20px; margin-top: 4px; }
+
+/* Settings + status, one page: each setting is one wide button (name and what it does on the left,
+   its bar on the right); the status of the moment in the right card */
+.setwrap { flex: 1; display: flex; gap: 16px; min-height: 0; }
+.setcol { flex: 1; padding: 18px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.setcol h2 { margin: 0; font-size: 26px; flex: 1; }
+.sethd { display: flex; align-items: center; gap: 10px; flex: none; }
+.sethd .b { height: 52px; padding: 0 20px; font-size: 21px; flex: none; }
+.sethd .lang { font-size: 19px; color: var(--ink2); }
+.setlist > * { flex: none !important; }
+.setlist { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.setcol .b.tog.set { height: 74px; font-size: 25px; }
+.setcol .b.tog.set small { display: block; font-size: 18px; font-weight: 500; color: var(--ink2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setcol .usb { display: flex; gap: 10px; align-items: center; height: 70px; }
+.setcol .usb .k { flex: 1; font-size: 25px; font-weight: 600; }
+.setcol .usb .k small { display: block; font-size: 18px; font-weight: 500; color: var(--ink2); margin-top: 4px; }
+.setcol .usb .b { height: 62px; padding: 0 22px; font-size: 22px; }
+.st { display: flex; align-items: baseline; gap: 14px; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 21px; }
+.st .k { width: 190px; color: var(--ink2); flex: none; }
+.st .v { flex: 1; color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .dot { width: 12px; height: 12px; border-radius: 6px; flex: none; align-self: center; }
+
+/* Loudness editor (Expert) */
+.led-ed { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.erow { display: flex; align-items: center; gap: 10px; height: 58px; border-bottom: 1px solid var(--line); }
+.erow .k { flex: 1; font-size: 23px; font-weight: 600; }
+.erow .k small { display: block; font-size: 17px; font-weight: 500; color: var(--ink2); margin-top: 2px; }
+.erow .v { width: 170px; text-align: right; font-size: 24px; font-weight: 700; margin-right: 6px; }
+.erow .b { width: 70px; height: 48px; font-size: 30px; padding: 0; }
+
+/* Loudness page */
+.loud { flex: 1; display: flex; gap: 16px; min-height: 0; }
+.loud .lc { width: 760px; padding: 22px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+.loud .rc { flex: 1; padding: 18px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.loud h2 { margin: 0; font-size: 30px; }
+.loud .note { font-size: 19px; color: var(--ink2); line-height: 1.45; }
+.ltab { width: 100%; border-collapse: collapse; font-size: 21px; }
+.ltab th, .ltab td { padding: 3px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+.ltab th { color: var(--ink2); font-weight: 500; font-size: 19px; }
+.ltab td:first-child, .ltab th:first-child { text-align: left; color: var(--ink2); }
+.ltab td.sel { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ltab th.sel { color: var(--accent); font-weight: 700; }
+.lnow { font-size: 23px; color: var(--ink); line-height: 1.5; }
+.lnow b { color: var(--accent); }
+.graphs { flex: 1; display: flex; gap: 14px; min-height: 0; }
+.graphs > div { flex: 1; position: relative; }
+.graphs canvas { position: absolute; inset: 0; }
+
+/* 1.0.12: the Pleos look (the split screen's "ui-style" = pleos): a slate background, frosted glass
+   panels (24 px corners) and buttons (14 px), a brighter glass for what is chosen, Pleos blue for what
+   is on, and the car's own toggle (a blue track with a pale square knob) in place of the light bar */
+.frame.pleos { --accent:#35a8ed; --bg:#131417; --panel:linear-gradient(135deg,#333438,#2f3034); --panel2:#44464e; --btn:#44464e; --btn-hi:#55575f;
+  --btn-edge:rgba(255,255,255,.14); --ink:#f4f5f8; --ink2:#9e9fa4; --ink3:#74757b; --line:#444549; --track:#1b1c20; --shadow:none;
+  --on-ink:#ffffff; --tog-on:#44464e; --knob:#e8ebf0; --chosen:#35a8ed; --chosen-ink:#ffffff;
+  background: #131417; }
+.frame.pleos .card { background: var(--panel); border-radius: 24px; border: 1px solid #444549; box-sizing: border-box; }
+.frame.pleos .b { border-radius: 14px; }
+.frame.pleos .b.on { background: var(--chosen); color: var(--chosen-ink); border-color: rgba(255,255,255,.18); }
+.frame.pleos .seg { border-radius: 14px; border: 1px solid rgba(255,255,255,.18); }
+.frame.pleos .seg .b { border-radius: 12px; }
+.frame.pleos .seg .b.on { background: var(--chosen); box-shadow: none; }
+.frame.pleos .toggles .b, .frame.pleos .setcol .b.tog.set { border-radius: 24px; }
+.frame.pleos .b.tog.on { background: var(--btn); border: 1px solid var(--btn-edge); color: var(--ink); }
+.frame.pleos .b.tog .led, .frame.pleos .b.tog.on .led { width: 62px; height: 36px; border-radius: 12px; background: #5a5c64; opacity: 1; box-shadow: none; position: relative; }
+.frame.pleos .b.tog .led::after { content: ""; position: absolute; top: 5px; left: 5px; width: 26px; height: 26px; border-radius: 8px; background: var(--knob); transition: left .12s; }
+.frame.pleos .b.tog.on .led { background: var(--accent); }
+.frame.pleos .b.tog.on .led::after { left: 31px; }
+.frame.pleos .status { background: transparent; }
+.frame.pleos .bandcard { border-left-color: rgba(255,255,255,.10); }
+.frame.pleos .toast { border-radius: 24px; }
+/* 1.0.12: Pleos white (the shared screen mode "white", or "auto" in the day): white glass cards on a pale cool grey */
+.frame.pleos.day { --accent:#35a8ed; --bg:#ffffff; --panel:linear-gradient(135deg,#f2f2f5,#eeeef1); --panel2:#e4e4e8; --btn:#e4e4e8; --btn-hi:#cfd0d2;
+  --btn-edge:#dfdee2; --ink:#141414; --ink2:#656468; --ink3:#8e8d92; --line:#dfdee2; --track:#cfd0d2; --shadow:none;
+  --on-ink:#ffffff; --tog-on:#e4e4e8; --knob:#ffffff; --chosen:#35a8ed; --chosen-ink:#ffffff; --warm:#c8612c; --bar:transparent; --barink:#141414;
+  background: #ffffff; }
+.frame.pleos.day .card { border-color: #e4e4e8; }
+.frame.pleos.day .seg { border-color: #dfdee2; }
+.frame.pleos.day .b.on { border-color: transparent; }
+.frame.pleos.day .bandcard { border-left-color: #e4e4e8; }
+.frame.pleos.day .b.tog .led { background: #cfd0d2; }
+.frame.pleos.day .b.tog.on .led { background: var(--accent); }
+/* the toy box at the tabs' right end, and the easter egg's card */
+.tabs .b.toy { flex: 0 0 96px; }
+.tabs .b.toy svg { width: 42px; height: 42px; }
+/* 1.0.12: the easter egg's page: the car from above (seats to tap) and the five sounds */
+.eggpg { flex: 1; display: flex; gap: 16px; min-height: 0; }
+.eggpg .carcard { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; }
+.eggpg svg.car { height: 100%; max-width: 100%; overflow: visible; }
+.eggpg .seat { cursor: pointer; }
+.eggpg .seat .hit { fill: transparent; }
+.eggpg .floor { fill: var(--bg); stroke: var(--ink2); stroke-opacity: .43; stroke-width: 3; }
+.eggpg .con { fill: none; stroke: var(--line); stroke-width: 3.5; }
+.eggpg .sb { fill: var(--btn); stroke: var(--line); stroke-width: 3.5; }
+.eggpg .sh { fill: var(--btn-hi); stroke: var(--line); stroke-width: 3.5; }
+.eggpg .bol { fill: var(--btn-hi); stroke: var(--ink2); stroke-opacity: .2; stroke-width: 2; }
+.eggpg .cab { pointer-events: none; }
+.eggpg .ins { fill: var(--ink2); fill-opacity: .1; stroke: var(--ink2); stroke-opacity: .22; stroke-width: 2; }
+.eggpg .seam { fill: none; stroke: var(--ink2); stroke-opacity: .24; stroke-width: 2; }
+.eggpg .badge { display: none; pointer-events: none; }
+.eggpg .badge.on { display: inline; }
+.eggpg .badge .disc { fill: var(--accent); }
+.eggpg .badge .gl { fill: #fff; }
+.eggpg .badge .wv { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; }
+.eggpg .badge .pulse { fill: none; stroke: var(--accent); stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: bpulse .9s ease-out infinite; }
+@keyframes bpulse { from { transform: scale(1); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
+.eggpg .nm { fill: var(--ink); font-size: 50px; font-weight: 700; cursor: pointer; }
+.eggpg .nm.lit { fill: var(--accent); }
+.eggpg .seat.lit .nm { fill: var(--accent); }
+.eggpg .spk rect { fill: var(--btn-hi); }
+.eggpg .spk circle { fill: var(--ink2); opacity: .55; }
+.eggpg .spk.on rect { fill: var(--accent); }
+.eggpg .spk.on circle { fill: var(--on-ink); opacity: .8; }
+.eggpg .chev { display: none; fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.eggpg .spk.on .chev { display: inline; }
+.eggpg .chev path { animation: chev .7s linear infinite; opacity: 0; }
+.eggpg .chev path:nth-child(2) { animation-delay: -.233s; }
+.eggpg .chev path:nth-child(3) { animation-delay: -.467s; }
+@keyframes chev { 0% { transform: translate(0, 0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)); opacity: 0; } }
+.eggpg .side2 { flex: 0 0 450px; padding: 21px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; }
+.eggpg h2 { margin: 0; font-size: 31px; }
+.eggpg .hint { font-size: 22px; color: var(--ink2); margin-bottom: 4px; }
+.eggpg .lvl { display: flex; height: 62px; }
+.eggpg .lvl .b { flex: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
+.eggpg .kinds { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.eggpg .kinds .b { flex: 1; font-size: 25px; }
+.frame.pleos .eggpg .kinds .b.on { background: var(--chosen); color: var(--chosen-ink); }
+</style>
+</head>
+<body>
+<div class="tool">
+  <b>사운드 스테이지 UI 시뮬레이터</b> <span>1920×720 (차량 화면)</span>
+  <label>화면 모드 <select id="mode"><option value="night">블랙</option><option value="day">화이트</option><option value="auto">자동 (주야간)</option></select></label>
+  <label>스타일 <select id="uistyle"><option value="ccnc">ccNC</option><option value="pleos">Pleos</option></select></label>
+  <label>강조색 <select id="accent">
+    <option value="ccnc">ccNC 스카이 (기본)</option>
+    <option value="#8edcf4">ccNC 라이트 스카이</option>
+    <option value="#2f9fd8">현대 블루</option>
+    <option value="#4fb8a5">청록 (이전)</option>
+  </select></label>
+  <label>배율 <select id="zoom"><option value="fit">창에 맞춤</option><option value="1">100% (실제 픽셀)</option><option value="0.5">50%</option></select></label>
+  <button id="play">음악 정지</button>
+  <span id="np">♪ 가짜 음악 재생 중 (120 BPM)</span>
+  <button id="reset">초기화</button>
+  <a style="margin-left:8px;padding:6px 12px;border:1px solid #496169;border-radius:8px;background:#25343a;color:#fff;text-decoration:none;font-size:13px" href="https://github.com/neev-c5g/sound-stage/releases/latest" target="_blank" rel="noopener">설치하기</a>
+  <a style="margin-left:8px;padding:6px 12px;border:1px solid #496169;border-radius:8px;background:#25343a;color:#fff;text-decoration:none;font-size:13px" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a>
+</div>
+<div class="stage"><div class="scaler" id="scaler"><div class="frame night" id="frame">
+  <div class="status"><div class="ic">‹</div><div class="ic">⌂</div><div class="ic">≡</div>
+    <div class="clock" id="clock">2:58<small>PM</small></div><div class="date">12월 15일 (화)</div></div>
+  <div class="app">
+    <div class="top">
+      <div class="title"><h1>사운드 스테이지</h1><div class="sub" id="sub">균형</div></div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+
+    <div class="page show" data-page="0"><div class="mid" id="mid">
+      <div class="card eq" id="eq"></div>
+      <div class="card xwrap"><div class="xg" id="xg"></div><div class="bandcard" id="bandcard"></div></div>
+      <div class="card side">
+        <div class="toggles" id="toggles"></div>
+      </div>
+    </div></div>
+    <div class="page" data-page="1"><div class="loud">
+      <div class="card lc" id="loudL"></div>
+      <div class="card rc"><div class="lnow" id="lnow"></div><div class="graphs"><div id="gVol"></div><div id="gFreq"></div></div><div class="note" id="lnote"></div></div>
+    </div></div>
+    <div class="page" data-page="2"><div class="setwrap">
+      <div class="card setcol" id="setPage"></div>
+      <div class="card setcol" id="statPage"></div>
+    </div></div>
+
+    <div class="page" data-page="3"><div class="eggpg">
+      <div class="card carcard"><svg class="car" viewBox="-340 0 1160 618" id="carsvg"></svg></div>
+      <div class="card side2"><h2>실내 공기 점검</h2><div class="hint">좌석을 누르면 점검을 시작해요</div><div class="kinds" id="kinds"></div></div>
+    </div></div>
+    <div class="bottom" id="bottom"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div></div></div>
+
+<script>
+{
+const FS=48000;
+const BANDS=["31","63","125","250","500","1k","2k","4k","8k","16k"], HZ=[31.25,62.5,125,250,500,1000,2000,4000,8000,16000];
+const PRESETS=[
+  ["균형",[0,250,200,0,0,0,100,150,100,0]],
+  ["보컬",[-150,-200,-200,-100,0,300,450,350,100,0]],
+  ["리듬",[0,500,400,150,-150,-100,0,150,200,0]],
+  ["풍부한 사운드",[0,350,300,100,0,0,-50,-100,-200,-250]],
+  ["강한 사운드",[0,450,400,150,-100,0,200,300,250,50]],
+];
+/* Loudness presets, as in the app (Loudness.java): bass and treble lift in 0.01 dB, all of it at volume 3
+   and below, none from volume 12, a half cosine between; shelves at 200 Hz and 10 kHz (their midpoints). */
+const LOUD=[["약하게",200,100],["보통",350,150],["강하게",550,200]], LOW_VOL=3, NORMAL_VOL=12, BASS_HZ=200, TREBLE_HZ=10000;
+const MIN=-1200, MAX=1200, PMIN=-1200, PMAX=0, STEP=50, XMAXB=20, XRANGE=15;
+const TYPES=[["peak","피크"],["ls","로우 셸프"],["hs","하이 셸프"],["lc","로우 컷"]];
+let s={bands:PRESETS[0][1].slice(), pre:0, eq:true, surround:true, guard:true, live:true, expert:false, lowShelf:false, highShelf:false,
+  user:[null,null,null,null], undo:[], xb:[], sel:-1, loud:true, strength:1, master:true, custom:{b:350,t:150,lo:3,hi:12}, vol:6, rate48:true, cp:true, voice:false, log:false};
+let page=0, playing=true;
+const $=id=>document.getElementById(id);
+const frame=$("frame");
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)}
+function db(v){const a=Math.abs(v)/100;return (v>0?"+":v<0?"-":"")+(Number.isInteger(a)?a:a.toFixed(1))}
+function db1(v){return (v>0?"+":v<0?"−":"")+(Math.abs(v)/100).toFixed(1)}
+function hz(f){return f<1000?Math.round(f)+" Hz":(f/1000).toFixed(f<10000?2:1).replace(/\.?0+$/,"")+" kHz"}
+function snap(v){return Math.round(v/STEP)*STEP}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function snapshot(){return JSON.stringify({bands:s.bands,pre:s.pre,lowShelf:s.lowShelf,highShelf:s.highShelf,xb:s.xb,sel:s.sel})}
+function push(){s.undo.push(snapshot());if(s.undo.length>30)s.undo.shift()}
+function css(n){return getComputedStyle(frame).getPropertyValue(n).trim()}
+
+/* ---------- filters (RBJ cookbook, 48 kHz) ---------- */
+function coef(type,f,gdb,bw){
+  const A=10**(gdb/40),w0=2*Math.PI*Math.min(f,FS*.45)/FS,cs=Math.cos(w0),sn=Math.sin(w0);
+  if(type==="peak"){const al=sn*Math.sinh(Math.LN2/2*bw*w0/sn);return [1+al*A,-2*cs,1-al*A,1+al/A,-2*cs,1-al/A]}
+  if(type==="lc"){const al=sn/(2*Math.SQRT1_2);return [(1+cs)/2,-(1+cs),(1+cs)/2,1+al,-2*cs,1-al]}
+  const S=bw,al=sn/2*Math.sqrt((A+1/A)*(1/S-1)+2),k=2*Math.sqrt(A)*al;
+  if(type==="ls")return [A*((A+1)-(A-1)*cs+k),2*A*((A-1)-(A+1)*cs),A*((A+1)-(A-1)*cs-k),(A+1)+(A-1)*cs+k,-2*((A-1)+(A+1)*cs),(A+1)+(A-1)*cs-k];
+  return [A*((A+1)+(A-1)*cs+k),-2*A*((A-1)+(A+1)*cs),A*((A+1)+(A-1)*cs-k),(A+1)-(A-1)*cs+k,2*((A-1)-(A+1)*cs),(A+1)-(A-1)*cs-k];
+}
+function mag(c,f){const[b0,b1,b2,a0,a1,a2]=c,w=2*Math.PI*f/FS,c1=Math.cos(w),c2=Math.cos(2*w),s1=Math.sin(w),s2=Math.sin(2*w);
+  const nr=b0+b1*c1+b2*c2,ni=-(b1*s1+b2*s2),dr=a0+a1*c1+a2*c2,di=-(a1*s1+a2*s2);return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di))}
+function bandOne(b,f){if(b.type!=="lc"&&!b.g)return 0;return mag(coef(b.type,b.f,b.g/100,b.bw),f)}
+function easyBands(){return s.bands.map((g,i)=>({type:i===0&&s.lowShelf?"ls":i===9&&s.highShelf?"hs":"peak",f:HZ[i],g,bw:1}))}
+function curBands(){return s.expert?s.xb:easyBands()}
+function response(f){let t=0;for(const b of curBands())t+=bandOne(b,f);return t}
+/* the lift in use: a preset's, or (strength 3, set in Expert only) the user's own: [bass, treble, low vol, normal vol] */
+function lv(){const c=s.custom;return s.strength===3?[c.b,c.t,c.lo,c.hi]:[LOUD[s.strength][1],LOUD[s.strength][2],LOW_VOL,NORMAL_VOL]}
+function amt(v,lo,hi){return v<=lo?1:v>=hi?0:.5*(1+Math.cos(Math.PI*(v-lo)/(hi-lo)))}
+function loudLift(){if(!s.loud)return [0,0];const[b,tr,lo,hi]=lv(),a=amt(s.vol,lo,hi);return [Math.round(b*a/10)*10,Math.round(tr*a/10)*10]}
+function loudResp(f,lo,hi){return (lo?mag(coef("ls",BASS_HZ,lo/100,1),f):0)+(hi?mag(coef("hs",TREBLE_HZ,hi/100,1),f):0)}
+
+/* press-and-hold repeat (the app: first after 450 ms, then every 110 ms) */
+function repeat(b,fn){let t1,t2;
+  const stop=()=>{clearTimeout(t1);clearInterval(t2);b.classList.remove("press")};
+  b.onpointerdown=e=>{e.preventDefault();b.classList.add("press");fn(true);t1=setTimeout(()=>{t2=setInterval(()=>fn(false),110)},450)};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=stop;}
+
+/* toggle button: tap on, tap again off, the button itself changes colour */
+function tog(label,key,onChange){
+  const b=el("div","b tog",`<span>${label}</span><span class="led"></span>`);
+  b.onclick=()=>{s[key]=!s[key];onChange&&onChange(s[key]);render()};
+  b.sync=()=>b.classList.toggle("on",!!s[key]);
+  return b;
+}
+
+/* tabs */
+const TABS=["이퀄라이저","라우드니스","설정"];const tabBtns=[];
+TABS.forEach((t,i)=>{const b=el("div","b",t);b.onclick=()=>{page=i;render()};tabBtns.push(b);$("tabs").append(b)});
+/* 1.0.12: the toy box (the same drawing as Ui.ToyBoxIcon) opens the easter egg */
+{const toy=el("div","b toy",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="18" height="9.5" rx="1.5"/><path d="M3 15.5h18"/><path d="M21 12 15 4.5 12.5 6.5 17.5 12"/><circle cx="7.5" cy="9.5" r="2.6" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M12.2 7 12.85 8.7 14.67 8.8 13.25 9.95 13.73 11.7 12.2 10.7 10.67 11.7 11.15 9.95 9.73 8.8 11.55 8.7Z"/></svg>');
+ toy.title="실내 공기 점검";toy.onclick=()=>{page=3;render()};tabBtns.push(toy);$("tabs").append(toy)}
+
+/* right column: four switches, one under another */
+[tog("EQ","eq"),
+ tog("Surround Audio","surround",on=>toast(on?"Surround Audio 켜짐":"Surround Audio 꺼짐")),
+ tog("깨짐 방지","guard"),
+ tog("실시간 보기","live")].forEach(b=>$("toggles").append(b));
+const undo=el("div","b",`<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="되돌리기"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`);undo.title="되돌리기";undo.onclick=()=>{const u=s.undo.pop();if(u){Object.assign(s,JSON.parse(u));bcKey="";render()}};
+undo.classList.add("undo");$("mid").append(undo);
+
+/* bottom row: mode | Flat (+ add band) | user 1-4 | the five presets */
+const bottom=$("bottom");
+const seg=el("div","seg");const easyB=el("div","b","간편"),expB=el("div","b","전문가");
+easyB.onclick=()=>{s.expert=false;render()};
+expB.onclick=()=>{if(!s.expert&&!s.xb.length){s.xb=easyBands().map(b=>({...b}));s.sel=s.xb.length?0:-1}s.expert=true;render()};
+seg.append(easyB,expB);
+const flat=el("div","b","플랫");flat.onclick=()=>{push();if(s.expert)s.xb.forEach(b=>{if(b.type!=="lc")b.g=0});else s.bands=Array(10).fill(0);render()};
+const addB=el("div","b","+ 밴드 추가");addB.onclick=()=>{if(s.xb.length>=XMAXB){toast("밴드는 최대 20개");return}push();
+  const used=s.xb.map(b=>Math.log2(b.f));let best=1000,gap=-1;for(let o=Math.log2(40);o<=Math.log2(16000);o+=1/6){const d=Math.min(9,...used.map(u=>Math.abs(u-o)));if(d>gap){gap=d;best=2**o}}
+  s.xb.push({type:"peak",f:Math.round(best),g:0,bw:1});s.sel=s.xb.length-1;render()};
+const userGrp=el("div","grp");
+const userBtns=[1,2,3,4].map(n=>{const b=el("div","b","사용자 "+n);let t;
+  b.onpointerdown=()=>{t=setTimeout(()=>{s.user[n-1]=JSON.parse(snapshot());toast("사용자 "+n+"에 저장");t=null;render()},700)};
+  b.onpointerup=()=>{if(t){clearTimeout(t);const u=s.user[n-1];if(u){push();Object.assign(s,JSON.parse(JSON.stringify(u)));bcKey="";render()}else toast("사용자 "+n+" 비어 있음 · 길게 눌러 저장")}};
+  userGrp.append(b);return b});
+const presetGrp=el("div","grp");
+const presetBtns=PRESETS.map(([n,c])=>{const b=el("div","b preset",n);b.onclick=()=>{push();s.bands=c.slice();s.lowShelf=s.highShelf=false;s.eq=true;
+  if(s.expert){s.xb=easyBands().map(x=>({...x}));s.sel=0;bcKey=""}render()};presetGrp.append(b);return b});
+bottom.append(seg,flat,addB,el("div","sep"),userGrp,el("div","sep"),presetGrp);
+
+/* ---------- Easy EQ panel ---------- */
+const eq=$("eq");const cv=el("canvas");eq.append(cv);
+const cols=[];
+for(let c=0;c<=10;c++){
+  const col=el("div","col");
+  const val=el("div","val");const up=el("div","b step","+");const dn=el("div","b step","−");
+  const zone=el("div","zone");const lab=el("div","lab");
+  col.append(zone,val,up,dn,lab);eq.append(col);
+  stepBtn(up,c,1);stepBtn(dn,c,-1);drag(zone,c);
+  cols.push({col,val,up,dn,zone,lab});
+}
+let G={};
+function layout(){
+  const W=eq.clientWidth,H=eq.clientHeight;if(!W)return;
+  const pad=18, preW=118, scaleW=50;
+  const x1=pad+preW+16+scaleW, colW=(W-x1-pad-110)/10; // the right 110 px: the output meter
+  const valY=10, upTop=50, stepH=54, labH=64;
+  const trackTop=upTop+stepH+14, trackBot=H-labH-stepH-22;
+  G={W,H,pad,preW,x1,colW,trackTop,trackBot,stepH};
+  cols.forEach((o,c)=>{
+    const left=c===0?pad:x1+(c-1)*colW, w=c===0?preW:colW;
+    Object.assign(o.col.style,{left:left+"px",width:w+"px"});
+    o.val.style.top=valY+"px";o.up.style.top=upTop+"px";o.dn.style.top=(trackBot+12)+"px";
+    o.zone.style.top=(trackTop-10)+"px";o.zone.style.height=(trackBot-trackTop+20)+"px";
+    o.lab.style.top=(H-labH)+"px";
+  });
+  cv.width=W*2;cv.height=H*2;cv.style.width=W+"px";cv.style.height=H+"px";
+}
+function yFor(c,v){const lo=c===0?PMIN:MIN,hi=c===0?PMAX:MAX;const th=34;return G.trackBot-th/2-(v-lo)/(hi-lo)*(G.trackBot-G.trackTop-th)}
+function cx(c){return c===0?G.pad+G.preW/2:G.x1+(c-.5)*G.colW}
+function value(c){return c===0?s.pre:s.bands[c-1]}
+function setValue(c,v){if(c===0)s.pre=v;else s.bands[c-1]=v}
+function roundRect(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
+/* the live view's shape, drawn on either face: xOf(f) and the area top..bot */
+function drawSpectrum(g,xOf,xl,xr,top,bot,acc){
+  if(!(s.live&&playing))return;
+  g.beginPath();g.moveTo(xl,bot);
+  for(let i=0;i<NB;i++){const x=clamp(xOf(FB[i]),xl,xr);g.lineTo(x,bot-clamp((disp[i]-SPEC_BOT)/(SPEC_TOP-SPEC_BOT),0,1)*(bot-top))}
+  g.lineTo(xr,bot);g.closePath();
+  const gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,acc);gr.addColorStop(1,"transparent");
+  g.globalAlpha=.42;g.fillStyle=gr;g.fill();g.globalAlpha=.7;g.strokeStyle=acc;g.lineWidth=1.5;g.stroke();g.globalAlpha=1;
+}
+/* where the Undo button ends, in canvas c's own pixels (0 when it is not shown) */
+function undoBottom(c){const u=document.querySelector(".undo");if(!u||!u.offsetParent)return 0;
+  const ur=u.getBoundingClientRect(),cr=c.getBoundingClientRect(),sc=cr.height/c.clientHeight||1;return (ur.bottom-cr.top)/sc}
+function drawMeter(g,mx,top,bot,H,acc,ink,ink3){
+  g.fillStyle=css("--track");roundRect(g,mx-14,top,28,bot-top,14);g.fill();
+  const th=bot-top,lvl=playing?clamp((meter+36)/36,0,1):0;
+  if(lvl>0){g.fillStyle=acc;roundRect(g,mx-14,bot-th*lvl,28,th*lvl,14);g.fill()}
+  if(playing){const hy=bot-th*clamp((peakHold+36)/36,0,1);g.fillStyle=peakHold>-3?css("--warm"):ink;g.fillRect(mx-14,hy-2,28,4)}
+  g.textAlign="center";g.fillStyle=ink;g.font="22px -apple-system, sans-serif";g.fillText("출력",mx,H-44);
+  g.fillStyle=ink3;g.font="18px -apple-system, sans-serif";g.fillText(playing?meter.toFixed(0)+" dB":"무음",mx,H-18);
+}
+function draw(){
+  if(!G.W)return;
+  const g=cv.getContext("2d");
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,G.W,G.H);
+  const ink3=css("--ink3"),track=css("--track"),line=css("--line"),acc=css("--accent"),ink=css("--ink");
+  g.font="20px -apple-system, sans-serif";g.textAlign="right";g.fillStyle=ink3;
+  for(let d=-12;d<=12;d+=6){const y=yFor(1,d*100);g.strokeStyle=line;g.globalAlpha=d===0?.9:.45;g.lineWidth=1;g.beginPath();g.moveTo(G.x1-6,y);g.lineTo(G.x1+10*G.colW,y);g.stroke();g.globalAlpha=1;g.fillText((d>0?"+":"")+d,G.x1-10,y+7)}
+  const x0=G.x1+G.colW*.5,x9=G.x1+G.colW*9.5,xOf=f=>x0+Math.log2(f/31.25)/9*(x9-x0);
+  drawSpectrum(g,xOf,G.x1,G.x1+10*G.colW,G.trackTop,G.trackBot,acc);
+  if(s.eq){g.beginPath();
+    for(let x=G.x1;x<=G.x1+10*G.colW;x+=3){const f=31.25*2**((x-x0)/(x9-x0)*9);const y=yFor(1,clamp(response(f)*100,MIN,MAX));x===G.x1?g.moveTo(x,y):g.lineTo(x,y)}
+    g.strokeStyle=acc;g.globalAlpha=.9;g.lineWidth=3;g.stroke();g.lineTo(G.x1+10*G.colW,yFor(1,0));g.lineTo(G.x1,yFor(1,0));g.closePath();g.globalAlpha=.10;g.fillStyle=acc;g.fill();g.globalAlpha=1}
+  for(let c=0;c<=10;c++){const x=cx(c),v=value(c);
+    g.fillStyle=track;roundRect(g,x-6,G.trackTop,12,G.trackBot-G.trackTop,6);g.fill();
+    const y0=yFor(c,0),y=yFor(c,v);
+    g.fillStyle=acc;g.globalAlpha=s.eq?1:.35;roundRect(g,x-6,Math.min(y,y0),12,Math.abs(y-y0),6);g.fill();g.globalAlpha=1;
+    g.fillStyle=s.eq?css("--knob"):"#9aa3ab";g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=6;g.shadowOffsetY=2;
+    const kw=Math.min(78,(c===0?G.preW:G.colW)-26);roundRect(g,x-kw/2,y-17,kw,34,10);g.fill();g.shadowColor="transparent";
+    g.strokeStyle="#9aa3ab";g.lineWidth=2;g.beginPath();g.moveTo(x-kw/4,y);g.lineTo(x+kw/4,y);g.stroke();}
+  drawMeter(g,G.W-70,G.trackTop,G.trackBot,G.H,acc,ink,ink3);
+}
+
+/* +/-: 0.5 dB a press, repeating while held */
+function stepBtn(b,c,dir){let first;
+  repeat(b,start=>{if(start)first=true;const lo=c===0?PMIN:MIN,hi=c===0?PMAX:MAX;const v=clamp(snap(value(c))+dir*STEP,lo,hi);
+    if(v!==value(c)){if(first)push();first=false;setValue(c,v);render()}})}
+/* relative drag; double tap resets */
+function drag(z,c){
+  let y0,v0,last=0;
+  z.onpointerdown=e=>{const now=Date.now();if(now-last<350){push();setValue(c,0);render();last=0;return}last=now;
+    z.setPointerCapture(e.pointerId);y0=e.clientY;v0=value(c);push()};
+  z.onpointermove=e=>{if(y0==null)return;const sc=frame.getBoundingClientRect().height/720;const lo=c===0?PMIN:MIN,hi=c===0?PMAX:MAX;
+    const v=clamp(snap(v0+(y0-e.clientY)/sc/(G.trackBot-G.trackTop-34)*(hi-lo)),lo,hi);if(v!==value(c)){setValue(c,v);render()}};
+  z.onpointerup=z.onpointercancel=()=>{y0=null};
+}
+
+/* ---------- Expert: curve editor ---------- */
+const xg=$("xg"),xc=el("canvas");xg.append(xc);
+let X={};
+function xlayout(){const W=xg.clientWidth,H=xg.clientHeight;if(!W)return;
+  X={W,H,L:92,R:130,T:24,B:56};xc.width=W*2;xc.height=H*2;xc.style.width=W+"px";xc.style.height=H+"px"}
+function xx(f){return X.L+Math.log10(f/20)/3*(X.W-X.L-X.R)}
+function xf(x){return 20*1000**clamp((x-X.L)/(X.W-X.L-X.R),0,1)}
+function xy(d){return X.T+(XRANGE-d)/(2*XRANGE)*(X.H-X.T-X.B)}
+function order(){return s.xb.map((b,i)=>i).sort((a,b)=>s.xb[a].f-s.xb[b].f)}
+function xdraw(){
+  if(!X.W)return;const g=xc.getContext("2d");g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,X.W,X.H);
+  const ink=css("--ink"),ink2=css("--ink2"),ink3=css("--ink3"),line=css("--line"),acc=css("--accent"),warm=css("--warm"),xr=X.W-X.R;
+  g.font="19px -apple-system, sans-serif";
+  for(let d=-XRANGE;d<=XRANGE;d+=5){const y=xy(d);g.strokeStyle=line;g.globalAlpha=d===0?.9:.4;g.lineWidth=1;g.beginPath();g.moveTo(X.L,y);g.lineTo(xr,y);g.stroke();g.globalAlpha=1;g.fillStyle=ink3;g.textAlign="right";g.fillText((d>0?"+":"")+d,X.L-12,y+6)}
+  [20,50,100,200,500,1000,2000,5000,10000,20000].forEach(f=>{const x=xx(f);g.strokeStyle=line;g.globalAlpha=.4;g.beginPath();g.moveTo(x,X.T);g.lineTo(x,X.H-X.B);g.stroke();g.globalAlpha=1;g.fillStyle=ink3;g.textAlign="center";g.fillText(f<1000?f:f/1000+"k",x,X.H-X.B+30)});
+  drawSpectrum(g,xx,X.L,xr,X.T,X.H-X.B,acc);
+  // each band faintly, the selected one filled
+  s.xb.forEach((b,i)=>{g.beginPath();for(let x=X.L;x<=xr;x+=4){const y=xy(clamp(bandOne(b,xf(x)),-XRANGE,XRANGE));x===X.L?g.moveTo(x,y):g.lineTo(x,y)}
+    if(i===s.sel){g.lineTo(xr,xy(0));g.lineTo(X.L,xy(0));g.closePath();g.fillStyle=acc;g.globalAlpha=.16;g.fill();g.globalAlpha=1}
+    else{g.strokeStyle=ink3;g.globalAlpha=.5;g.lineWidth=1.5;g.stroke();g.globalAlpha=1}});
+  if(s.sel>=0&&s.xb[s.sel]&&s.xb[s.sel].type==="peak"){const b=s.xb[s.sel];g.setLineDash([8,8]);g.strokeStyle=acc;g.globalAlpha=.6;
+    [b.f/2**(b.bw/2),b.f*2**(b.bw/2)].forEach(f=>{const x=xx(f);g.beginPath();g.moveTo(x,X.T);g.lineTo(x,X.H-X.B);g.stroke()});g.setLineDash([]);g.globalAlpha=1}
+  // the whole EQ
+  if(s.eq){g.beginPath();for(let x=X.L;x<=xr;x+=3){const y=xy(clamp(response(xf(x)),-XRANGE,XRANGE));x===X.L?g.moveTo(x,y):g.lineTo(x,y)}
+    g.strokeStyle=warm;g.lineWidth=3.5;g.stroke()}
+  // dots, numbered by frequency
+  order().forEach((i,n)=>{const b=s.xb[i],x=xx(b.f),y=xy(b.type==="lc"?0:clamp(b.g/100,-XRANGE,XRANGE)),r=i===s.sel?24:19;
+    g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=i===s.sel?acc:css("--btn");g.fill();g.lineWidth=2;g.strokeStyle=i===s.sel?acc:ink2;g.stroke();
+    g.fillStyle=i===s.sel?css("--bg"):ink;g.font="bold 21px -apple-system, sans-serif";g.textAlign="center";g.fillText(n+1,x,y+7)});
+  if(!s.xb.length){g.fillStyle=ink2;g.font="24px -apple-system, sans-serif";g.textAlign="center";g.fillText("아래의 ‘+ 밴드 추가’를 누르세요",(X.L+xr)/2,xy(0)-20)}
+  // (the meter starts below the Undo button, which sits above it at the graph's top right)
+  drawMeter(g,X.W-62,Math.max(X.T+10,undoBottom(xc)+14),X.H-X.B-10,X.H,acc,ink,ink3);
+}
+(function(){let di=-1;
+  const pos=e=>{const r=xc.getBoundingClientRect(),sc=r.width/X.W;return [(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]};
+  xc.onpointerdown=e=>{const[x,y]=pos(e);let best=-1,bd=44;
+    s.xb.forEach((b,i)=>{const d=Math.hypot(xx(b.f)-x,xy(b.type==="lc"?0:b.g/100)-y);if(d<bd){bd=d;best=i}});
+    if(best>=0){s.sel=best;di=best;push();xc.setPointerCapture(e.pointerId);render()}};
+  xc.onpointermove=e=>{if(di<0)return;const[x,y]=pos(e),b=s.xb[di];
+    b.f=+xf(x).toPrecision(3);if(b.type!=="lc")b.g=clamp(snap((XRANGE-(y-X.T)/(X.H-X.T-X.B)*2*XRANGE)*100),-1500,1500);render()};
+  xc.onpointerup=xc.onpointercancel=()=>{di=-1};
+})();
+
+/* band card */
+const bc=$("bandcard");let bcKey="",bcVals=[];
+/* rebuilt only when the band, its type or the count changes; otherwise just the values (so a held +/- keeps its button) */
+function bandCard(){
+  const b0=s.xb[s.sel],key=[s.sel,s.xb.length,b0&&b0.type,order().indexOf(s.sel)].join();
+  if(key===bcKey){bcVals.forEach(([e,f])=>e.textContent=f());return}
+  bcKey=key;bcVals=[];
+  bc.innerHTML="";
+  const b=s.xb[s.sel];
+  const n=order().indexOf(s.sel)+1;
+  bc.append(el("h2","",b?`밴드 ${n} / ${s.xb.length}<span>${TYPES.find(t=>t[0]===b.type)[1]}</span>`:`밴드 없음<span>최대 ${XMAXB}개</span>`));
+  if(!b){bc.append(el("div","xempty","아직 밴드가 없습니다. 아래의 ‘+ 밴드 추가’를 누르세요. 밴드는 커브 위에 점으로 표시되며, 점을 드래그해 조절합니다."));preRow();return}
+  const types=el("div","xtype");TYPES.forEach(([k,n])=>{const t=el("div","b"+(b.type===k?" on":""),n);t.onclick=()=>{push();b.type=k;
+    if(k==="peak")b.bw=1;else if(k!=="lc")b.bw=1;render()};types.append(t)});bc.append(types);
+  const row=(k,val,minus,plus,txt)=>{const r=el("div","xrow");r.append(el("div","k",k));const m=el("div","b"+(txt?" txt":""),txt?txt[0]:"−"),v=el("div","v",val()),p=el("div","b"+(txt?" txt":""),txt?txt[1]:"+");
+    bcVals.push([v,val]);
+    if(minus){repeat(m,st=>{if(st)push();minus();render()})}else m.classList.add("off");
+    if(plus){repeat(p,st=>{if(st)push();plus();render()})}else p.classList.add("off");r.append(m,v,p);bc.append(r)};
+  row("주파수",()=>hz(b.f),()=>{b.f=Math.max(20,+(b.f/2**(1/12)).toPrecision(3))},()=>{b.f=Math.min(20000,+(b.f*2**(1/12)).toPrecision(3))});
+  if(b.type==="lc")row("게인",()=>"없음 (컷)",null,null);
+  else row("게인",()=>db1(b.g)+" dB",()=>{b.g=Math.max(-1500,snap(b.g)-STEP)},()=>{b.g=Math.min(1500,snap(b.g)+STEP)});
+  if(b.type==="peak")row("대역폭",()=>b.bw.toFixed(1)+" 옥타브",()=>{b.bw=Math.min(3,+(b.bw+.1).toFixed(1))},()=>{b.bw=Math.max(.1,+(b.bw-.1).toFixed(1))},["넓게","좁게"]);
+  else if(b.type==="lc")row("기울기",()=>"기울기 고정",null,null);
+  else row("기울기",()=>b.bw>=.99?"가장 평탄":"S "+b.bw.toFixed(1),()=>{b.bw=Math.max(.3,+(b.bw-.1).toFixed(1))},()=>{b.bw=Math.min(1,+(b.bw+.1).toFixed(1))},["완만하게","뾰족하게"]);
+  preRow();
+  const del=el("div","b","밴드 삭제");del.style.height="54px";del.style.fontSize="23px";del.onclick=()=>{push();s.xb.splice(s.sel,1);s.sel=Math.min(s.sel,s.xb.length-1);render()};
+  const sp=el("div");sp.style.flex="1";bc.append(sp,del);
+}
+function preRow(){const r=el("div","xrow");r.append(el("div","k","프리앰프"));
+  const m=el("div","b","−"),v=el("div","v",db1(s.pre)+" dB"),p=el("div","b","+"),a=el("div","b txt","자동");bcVals.push([v,()=>db1(s.pre)+" dB"]);
+  repeat(m,st=>{if(st)push();s.pre=Math.max(PMIN,s.pre-STEP);render()});repeat(p,st=>{if(st)push();s.pre=Math.min(PMAX,s.pre+STEP);render()});
+  a.onclick=autoPre;r.append(m,v,p,a);bc.append(r)}
+function autoPre(){push();let mx=0;for(let f=20;f<20000;f*=1.05)mx=Math.max(mx,response(f));s.pre=-Math.min(1200,Math.ceil(mx*2)*50);toast("프리앰프 자동: "+db(s.pre)+" dB");render()}
+
+/* ---------- Loudness page ---------- */
+const lL=$("loudL");
+function loudPage(){
+  lL.innerHTML="";
+  lL.append(el("h2","","라우드니스"));
+  // (Expert needs the room for its four rows: the explanation shows in Easy only)
+  if(!s.expert)lL.append(el("div","note","작은 음량에서 줄어드는 저음·고음을 음량에 따라 더해 줍니다. 직접 설정은 전문가에서."));
+  const r=el("div","row"),lt=tog("라우드니스","loud");lt.sync();r.append(lt);lt.style.width="230px";lt.style.flex="none";lt.style.height="64px";
+  const names=LOUD.map(([n])=>n);if(s.expert||s.strength===3)names.push("사용자");
+  const sg=el("div","seg fill");names.forEach((n,i)=>{const x=el("div","b"+(s.strength===i?" on":""),n);x.style.height="54px";x.onclick=()=>{s.strength=i;render()};sg.append(x)});
+  r.append(sg);lL.append(r);
+  if(s.expert){loudEditor();}else{
+  const cls=i=>i===s.strength?" class=sel":"";
+  lL.append(el("table","ltab",`<tr><th></th>${LOUD.map(([n],i)=>`<th${cls(i)}>${n}</th>`).join("")}</tr>
+    <tr><td>저음 최대 (200 Hz 아래 셸프)</td>${LOUD.map((p,i)=>`<td${cls(i)}>+${(p[1]/100).toFixed(1)} dB</td>`).join("")}</tr>
+    <tr><td>고음 최대 (10 kHz 위 셸프)</td>${LOUD.map((p,i)=>`<td${cls(i)}>+${(p[2]/100).toFixed(1)} dB</td>`).join("")}</tr>
+    <tr><td>최대 보정 적용</td>${LOUD.map((p,i)=>`<td${cls(i)}>음량 ${LOW_VOL} 이하</td>`).join("")}</tr>
+    <tr><td>보정 없음</td>${LOUD.map((p,i)=>`<td${cls(i)}>음량 ${NORMAL_VOL} 이상</td>`).join("")}</tr>
+    <tr><td>헤드룸 (프리앰프 낮춤, 최대)</td>${LOUD.map((p,i)=>`<td${cls(i)}>−${(Math.max(p[1],p[2])/100).toFixed(1)} dB</td>`).join("")}</tr>`));}
+  const[,,LV,NV]=lv();
+  $("lnote").innerHTML=(`음량 ${LV}과 ${NV} 사이에서는 반 코사인 곡선으로 줄어듭니다. 값은 앱(Loudness.java) 프리셋과 같고, 차량에서 측정한 값이 아니라 ISO 226으로 계산한 값입니다. 약하게·보통·강하게는 기준 음량보다 5·10·15 dB 작게 들을 때에 맞춘 값입니다.`);
+  const[lo,hi]=loudLift();
+  $("lnow").innerHTML=`차량 음량 <b>${s.vol}</b> (그래프를 눌러 바꾸기) · 지금 보정: 저음 <b>${db1(lo)} dB</b>, 고음 <b>${db1(hi)} dB</b>, 프리앰프 <b>${db1(-Math.max(lo,hi))} dB</b>${s.loud?"":" · 라우드니스 꺼짐"}`;
+  loudGraphs(lo,hi);
+}
+/* Expert only: the user's own lift. A change starts from the strength shown and makes it 사용자. */
+function loudEditor(){
+  const ed=el("div","led-ed");
+  const rows=[["저음 최대","200 Hz 아래 셸프","b",50,0,1500,v=>"+"+(v/100).toFixed(1)+" dB"],
+              ["고음 최대","10 kHz 위 셸프","t",50,0,1200,v=>"+"+(v/100).toFixed(1)+" dB"],
+              ["전부 보정","이 음량 이하","lo",1,0,43,v=>"음량 "+v+" 이하"],
+              ["보정 없음","이 음량 이상","hi",1,2,45,v=>"음량 "+v+" 이상"]];
+  const sets=[];
+  // (while a button is held only the values, the chips and the graphs change: the page is rebuilt on release)
+  const light=()=>{const[b,tt,lo,hi]=lv(),cur={b,t:tt,lo,hi};sets.forEach(fn=>fn(cur));
+    [...lL.querySelectorAll(".seg .b")].forEach((x,i)=>x.classList.toggle("on",i===s.strength));
+    const[l1,h1]=loudLift();loudGraphs(l1,h1)};
+  rows.forEach(([n,d,k,st,mn,mx,f])=>{
+    const r=el("div","erow"),v=el("div","v");sets.push(cur=>v.textContent=f(cur[k]));
+    r.append(el("div","k",n+"<small>"+d+"</small>"),v);
+    [-1,1].forEach(sg=>{const x=el("div","b",sg<0?"−":"+");repeat(x,()=>{
+      if(s.strength!==3){const[b,tt,lo,hi]=lv();s.custom={b,t:tt,lo,hi};s.strength=3}
+      const c=s.custom;c[k]=Math.max(mn,Math.min(mx,c[k]+sg*st));
+      if(c.hi-c.lo<2){if(k==="lo")c.hi=Math.min(45,c.lo+2);else c.lo=Math.max(0,c.hi-2)}
+      light()});x.addEventListener("pointerup",()=>render());r.append(x)});
+    ed.append(r)});
+  lL.append(ed);light();
+}
+const gv=el("canvas"),gf=el("canvas");$("gVol").append(gv);$("gFreq").append(gf);
+function prep(c){const p=c.parentNode,W=p.clientWidth,H=p.clientHeight;c.width=W*2;c.height=H*2;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.setTransform(2,0,0,2,0,0);return[g,W,H]}
+let dmax=6;
+function loudGraphs(lo,hi){
+  const acc=css("--accent"),warm=css("--warm"),ink=css("--ink"),ink2=css("--ink2"),ink3=css("--ink3"),line=css("--line");
+  // volume -> lift
+  let[g,W,H]=prep(gv);if(!W)return;const L=62,R=16,T=40,B=50,vmax=20;dmax=Math.max(6,Math.ceil(Math.max(lv()[0],lv()[1])/200)*2);
+  const vx=v=>L+v/vmax*(W-L-R),vy=d=>T+(1-d/dmax)*(H-T-B);
+  g.font="18px -apple-system, sans-serif";g.fillStyle=ink;g.textAlign="left";g.font="bold 20px -apple-system, sans-serif";g.fillText("음량별 보정량",L,24);g.font="18px -apple-system, sans-serif";
+  for(let d=0;d<=dmax;d+=dmax>8?4:2){g.strokeStyle=line;g.globalAlpha=.5;g.beginPath();g.moveTo(L,vy(d));g.lineTo(W-R,vy(d));g.stroke();g.globalAlpha=1;g.fillStyle=ink3;g.textAlign="right";g.fillText("+"+d,L-8,vy(d)+6)}
+  for(let v=0;v<=vmax;v+=3){g.fillStyle=ink3;g.textAlign="center";g.fillText(v,vx(v),H-B+26)}g.fillText("차량 음량",(L+W-R)/2,H-6);
+  const[LB,LT,LLO,LHI]=lv();
+  [[LB,warm,"저음"],[LT,acc,"고음"]].forEach(([mx,c,n])=>{g.beginPath();for(let v=0;v<=vmax;v+=.1){const a=amt(v,LLO,LHI);const y=vy(mx*a/100);v?g.lineTo(vx(v),y):g.moveTo(vx(v),y)}
+    g.strokeStyle=c;g.lineWidth=3;g.globalAlpha=s.loud?1:.35;g.stroke();g.globalAlpha=1;g.fillStyle=c;g.textAlign="left";g.fillText(n+" +"+(mx/100).toFixed(1),vx(.3),vy(mx/100)-10)});
+  g.strokeStyle=ink;g.setLineDash([6,6]);g.beginPath();g.moveTo(vx(s.vol),T);g.lineTo(vx(s.vol),H-B);g.stroke();g.setLineDash([]);
+  gv.onpointerdown=e=>{const r=gv.getBoundingClientRect(),sc=r.width/W;s.vol=clamp(Math.round(((e.clientX-r.left)/sc-L)/(W-L-R)*vmax),0,vmax);render()};
+  // frequency response at this volume
+  [g,W,H]=prep(gf);const FL=62,FR=16,FT=40,FB2=50,fmx=dmax;
+  const fx=f=>FL+Math.log10(f/20)/3*(W-FL-FR),fy=d=>FT+(1-d/fmx)*(H-FT-FB2);
+  g.fillStyle=ink;g.textAlign="left";g.font="bold 20px -apple-system, sans-serif";g.fillText(`음량 ${s.vol}에서 더해지는 양`,FL,24);g.font="18px -apple-system, sans-serif";
+  for(let d=0;d<=fmx;d+=fmx>8?4:2){g.strokeStyle=line;g.globalAlpha=.5;g.beginPath();g.moveTo(FL,fy(d));g.lineTo(W-FR,fy(d));g.stroke();g.globalAlpha=1;g.fillStyle=ink3;g.textAlign="right";g.fillText("+"+d,FL-8,fy(d)+6)}
+  [20,100,1000,10000,20000].forEach(f=>{g.fillStyle=ink3;g.textAlign="center";g.fillText(f<1000?f:f/1000+"k",fx(f),H-FB2+26)});g.fillText("주파수 (Hz)",(FL+W-FR)/2,H-6);
+  g.beginPath();for(let x=FL;x<=W-FR;x+=3){const f=20*1000**((x-FL)/(W-FL-FR));const y=fy(clamp(loudResp(f,lo,hi),0,fmx));x===FL?g.moveTo(x,y):g.lineTo(x,y)}
+  g.strokeStyle=acc;g.lineWidth=3;g.stroke();g.lineTo(W-FR,fy(0));g.lineTo(FL,fy(0));g.closePath();g.fillStyle=acc;g.globalAlpha=.12;g.fill();g.globalAlpha=1;
+  if(!lo&&!hi){g.fillStyle=ink2;g.textAlign="center";g.font="22px -apple-system, sans-serif";g.fillText(s.loud?"이 음량에서는 보정 없음":"라우드니스 꺼짐",(FL+W-FR)/2,fy(fmx/2))}
+}
+
+/* ---------- Settings page (with the status at the right) ---------- */
+(function(){
+  const sp=$("setPage");
+  // (the app's list, in its order: the switches, the converter, then the buttons; the list scrolls)
+  const hd=el("div","sethd");hd.append(el("h2","","설정"),el("span","lang","언어"),Object.assign(el("div","b","한국어 ▾"),{onclick:()=>toast("언어 선택 (시뮬레이터에서는 생략)")}));sp.append(hd);
+  const ls=el("div","setlist");sp.append(ls);
+  [["48 kHz 출력","Android Auto 음악을 변환 없이 재생","rate48"],["CarPlay EQ","CarPlay 음악에도 EQ 적용","cp"],
+   ["통화 음성 다듬기","CarPlay 통화와 Siri에만: 극저음·고음 끝과 피크를 다듬음","voice"],["사운드 스테이지","시동할 때마다 로드. 끄면 순정 오디오","master"]].forEach(([n,d,k])=>{
+    const b=tog(`${n}<small>${d}</small>`,k);b.classList.add("set");ls.append(b)});
+  /* 1.0.12: the look, shared with the split screen and the theme (the bar's selects at the top do the same) */
+  const segRow=(name,sub,opts,sel,pick)=>{const r=el("div","usb");r.append(el("div","k",sub?`${name}<small>${sub}</small>`:name));const g=el("div","seg");
+    const bs=opts.map(([t,v])=>{const b=el("div","b",t);b.dataset.v=v;b.onclick=()=>{pick(v);sync()};g.append(b);return b});
+    const sync=()=>bs.forEach(b=>b.classList.toggle("on",b.dataset.v===sel()));sync();r.sync=sync;r.append(g);ls.append(r);return r};
+  const rs=segRow("스타일","분할화면·테마와 함께 바뀌어요",[["ccNC","ccnc"],["Pleos","pleos"]],()=>$("uistyle").value,v=>{$("uistyle").value=v;setCls();render()});
+  const rm=segRow("화면 모드","",[["자동","auto"],["블랙","night"],["화이트","day"]],()=>$("mode").value,v=>{$("mode").value=v;setCls();render()});
+  $("uistyle").addEventListener("change",()=>rs.sync());$("mode").addEventListener("change",()=>rm.sync());window.syncLook=()=>{rs.sync();rm.sync()};
+  const cv=el("div","usb");cv.append(el("div","k","오디오 변환기<small>48 kHz 출력일 때 다른 샘플레이트를 바꾸는 품질</small>"));
+  ["기본","고품질","초고품질"].forEach((n,i)=>{const b=el("div","b"+(i===2?" on":""),n);b.onclick=()=>{cv.querySelectorAll(".b").forEach(x=>x.classList.remove("on"));b.classList.add("on")};cv.append(b)});ls.append(cv);
+  [["USB 백업","사용자 1~4를 USB에 저장하거나 불러오기","열기"],["Android 오디오 재시작","몇 초간 무음. 주차 상태에서만 하세요","재시작"],["순정 사운드 설정","차량의 사운드 설정 화면 열기","열기"]].forEach(([n,d,bt])=>{
+    const r=el("div","usb");r.append(el("div","k",`${n}<small>${d}</small>`));const b=el("div","b",bt);b.onclick=()=>toast(n+" (시뮬레이터에서는 생략)");r.append(b);ls.append(r)});
+})();
+/* the status of the moment (sample values; the app reads them from the filter and the CarPlay watch) */
+function statPage(){
+  const ok="var(--accent)",off="var(--ink3)",warn="var(--warm)";const[lo,hi]=loudLift();
+  const rows=[
+    ["필터","작동 중 · 사운드 스테이지 1.0.11",ok],
+    ["출력",(s.rate48?"48 kHz, 변환 없음":"44.1 kHz")+" · "+(playing?`Android Auto 음악, 평균 ${meter.toFixed(0)} dBFS`:"무음"),playing?ok:off],
+    ["EQ",s.eq?(s.expert?"전문가 · 밴드 "+s.xb.length+"개":(active()>=0?PRESETS[active()][0]:"사용자 조정")):"꺼짐",s.eq?ok:off],
+    ["Surround Audio",s.surround?"켜짐":"꺼짐",s.surround?ok:off],
+    ["깨짐 방지",s.guard?(playing&&peakHold>-3?"작동 중 (피크 눌러 줌)":"대기"):"꺼짐",s.guard?(playing&&peakHold>-3?warn:ok):off],
+    ["라우드니스",s.loud?`음량 ${s.vol} · 저음 ${db1(lo)} · 고음 ${db1(hi)} dB`:"꺼짐",s.loud?ok:off],
+    ["CarPlay EQ",s.cp?"켜짐 (CarPlay 연결 시)":"꺼짐",s.cp?ok:off],
+    ["통화 음성 다듬기",s.voice?"켜짐 (통화 중에만)":"꺼짐",s.voice?ok:off],
+  ];
+  $("statPage").innerHTML=`<div class="sethd"><h2>상태</h2><div class="b" data-t="로그">로그</div><div class="b" data-t="진단">진단</div></div>`+rows.map(([k,v,c])=>`<div class="st"><span class="dot" style="background:${c}"></span><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+  $("statPage").querySelectorAll(".sethd .b").forEach(b=>b.onclick=()=>toast(b.dataset.t+" 화면 (시뮬레이터에서는 생략)"));
+}
+
+/* ---------- fake music for the live view ----------
+   48 bands, 20 Hz .. 20 kHz, in dBFS: a pink-ish mix with a kick on every beat (120 BPM), a snare on
+   2 and 4, eighth-note hats, a slowly moving voice/melody, and some noise. The EQ (and the loudness
+   lift at the chosen volume) is added on top, so moving a slider moves the shape. Like the app:
+   an instant rise and a slower fall (350 ms). */
+const NB=48,FB=Array.from({length:NB},(_,i)=>20*1000**(i/(NB-1)));
+const SPEC_BOT=-72,SPEC_TOP=-6;
+let disp=Array(NB).fill(SPEC_BOT),meter=-36,peakHold=-36,peakAt=0,lastT=0,noise=Array(NB).fill(0);
+function music(t){
+  const beat=t/500,ph=beat%1,bar=beat%4,eighth=(t/250)%1;
+  const kick=Math.exp(-ph*9),snare=(Math.floor(bar)%2===1)?Math.exp(-ph*7):0,hat=Math.exp(-eighth*18);
+  const sw=Math.sin(t/1900),sw2=Math.sin(t/730+1);const[lo,hi]=loudLift();
+  return FB.map((f,i)=>{const o=Math.log2(f/1000);
+    let v=-24-3.2*Math.max(0,o)-2*Math.max(0,-o-2)**2;
+    v+=11*kick*Math.exp(-(Math.log2(f/60)**2)/0.8);
+    v+=8*snare*Math.exp(-(Math.log2(f/1800)**2)/3);
+    v+=7*hat*Math.exp(-(Math.log2(f/9000)**2)/1.2);
+    v+=5*(.6+.4*sw)*Math.exp(-(Math.log2(f/(500+250*sw2))**2)/1.5);
+    v+=noise[i];
+    if(s.eq)v+=response(f)+s.pre/100;
+    v+=loudResp(f,lo,hi)-Math.max(lo,hi)/100;
+    return v});
+}
+function tick(t){
+  const dt=lastT?Math.min(100,t-lastT):16;lastT=t;
+  for(let i=0;i<NB;i++)noise[i]=noise[i]*.85+(Math.random()-.5)*1.2;
+  if(playing){const m=music(t);
+    for(let i=0;i<NB;i++){const v=m[i];disp[i]=v>disp[i]?v:Math.max(v,disp[i]-dt*(20/350))}
+    let p=0;for(let i=0;i<NB;i++)p+=10**(m[i]/10);const lv=10*Math.log10(p)-4;
+    meter=lv>meter?lv:Math.max(lv,meter-dt*(12/300));
+    if(meter>peakHold||t-peakAt>1200){peakHold=meter;peakAt=t}}
+  if(page===0)(s.expert?xdraw:draw)();
+  if(page===2&&t-(tick.st||0)>1000){tick.st=t;statPage()}
+  requestAnimationFrame(tick);
+}
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"음악 정지":"음악 재생";$("np").textContent=playing?"♪ 가짜 음악 재생 중 (120 BPM)":"♪ 정지됨";if(!playing){disp.fill(SPEC_BOT);meter=-36;peakHold=-36}};
+
+function active(){return s.expert?-1:PRESETS.findIndex(([,c])=>!s.lowShelf&&!s.highShelf&&c.every((v,i)=>v===s.bands[i]))}
+let wasExpert=null,wasPage=-1;
+function render(){
+  tabBtns.forEach((b,i)=>b.classList.toggle("on",i===page));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",+p.dataset.page===page));
+  // (the Loudness page keeps Easy|Expert at the same place; the rest of the row is the EQ's)
+  $("bottom").style.display=page<2?"":"none";
+  [flat,addB,userGrp,presetGrp,...bottom.querySelectorAll(".sep")].forEach(x=>x.style.visibility=page===0?"":"hidden");
+  $("mid").classList.toggle("expert",s.expert);
+  if(wasExpert!==s.expert||wasPage!==page){wasExpert=s.expert;wasPage=page;if(page===0){layout();xlayout()}}
+  document.querySelectorAll(".b").forEach(b=>b.sync&&b.sync());
+  const a=active();presetBtns.forEach((b,i)=>b.classList.toggle("on",i===a));
+  flat.classList.toggle("on",s.expert?s.xb.every(b=>b.type==="lc"||!b.g):!s.lowShelf&&!s.highShelf&&s.bands.every(v=>!v));
+  easyB.classList.toggle("on",!s.expert);expB.classList.toggle("on",s.expert);
+  addB.style.display=s.expert?"":"none";
+  const cur=JSON.stringify([s.bands,s.pre,s.lowShelf,s.highShelf,s.expert?s.xb:null]);
+  let userOn=-1;s.user.forEach((u,i)=>{if(userOn<0&&u&&JSON.stringify([u.bands,u.pre,u.lowShelf,u.highShelf,s.expert?u.xb:null])===cur)userOn=i});
+  userBtns.forEach((b,i)=>{b.classList.toggle("dim",!s.user[i]);b.classList.toggle("on",i===userOn)});
+  if(userOn>=0)presetBtns.forEach(b=>b.classList.remove("on"));
+  const[lo,hi]=loudLift();
+  $("sub").textContent=(s.expert?"전문가 · 밴드 "+s.xb.length+"개":a>=0?PRESETS[a][0]:s.bands.every(v=>!v)?"플랫":"사용자 조정")+(s.eq?"":" · EQ 꺼짐")+(s.surround?" · Surround":"")+(lo||hi?" · 라우드니스 "+db1(lo)+"/"+db1(hi):"");
+  if(!s.expert)cols.forEach((o,c)=>{o.val.textContent=db(value(c));o.val.style.color=s.eq?"":"var(--ink3)";
+    o.lab.innerHTML=c===0?`프리앰프<br><span class="chip">자동</span>`:BANDS[c-1]+(c===1||c===10?`<br><span class="chip${(c===1?s.lowShelf:s.highShelf)?" on":""}">${(c===1?s.lowShelf:s.highShelf)?"셸프":"피크"}</span>`:"<small>Hz</small>");
+    const ch=o.lab.querySelector(".chip");if(ch)ch.onclick=()=>{if(c===0)autoPre();else{push();if(c===1)s.lowShelf=!s.lowShelf;else s.highShelf=!s.highShelf;render()}}});
+  if(s.expert)bandCard();
+  if(page===1)loudPage();
+  if(page===2)statPage();
+  undo.classList.toggle("dim",!s.undo.length);
+  if(s.expert)xdraw();else draw();
+}
+function fit(){
+  const z=$("zoom").value;const sc=z==="fit"?Math.min(1,(window.innerWidth-32)/1920):+z;
+  frame.style.transform=`scale(${sc})`;$("scaler").style.width=1920*sc+"px";$("scaler").style.height=720*sc+"px";
+}
+function modeCls(){const m=$("mode").value;if(m!=="auto")return m;const h=new Date().getHours();return h>=7&&h<19?"day":"night"}
+function setCls(){frame.className="frame "+modeCls()+($("uistyle").value==="pleos"?" pleos":"")}
+$("mode").onchange=e=>{setCls();render()};
+$("uistyle").onchange=e=>{setCls();render()};
+$("accent").onchange=e=>{const v=e.target.value;if(v==="ccnc")frame.style.removeProperty("--accent");else frame.style.setProperty("--accent",v);render()};
+$("zoom").onchange=fit;window.onresize=fit;
+$("reset").onclick=()=>location.reload();
+const q=new URLSearchParams(location.search);
+if(q.get("mode")){$("mode").value=q.get("mode");setCls()}
+if(q.get("style")){$("uistyle").value=q.get("style");setCls()}
+if(window.syncLook)syncLook();
+if(q.get("egg")==="1")page=3;
+if(q.get("accent")){$("accent").value="#"+q.get("accent");frame.style.setProperty("--accent","#"+q.get("accent"))}
+if(q.get("play")==="0"){playing=false;$("play").textContent="음악 재생";$("np").textContent="♪ 정지됨"}
+if(q.get("page"))page=+q.get("page");
+if(q.get("expert")==="1")expB.onclick();
+fit();layout();xlayout();render();requestAnimationFrame(tick);
+
+/* ---------- 1.0.12 easter egg ("실내 공기 점검"): the app's five CC0 recordings (BigSoundBank, see sounds/SOURCES.txt), placed at a seat like CabinCheck.java ---------- */
+{
+const KINDS=[["짧은 신호","cabin_1_ping"],["수줍은 인사","cabin_2_hello"],["긴 여운","cabin_3_goodbye"],["꿀꿀 트럼펫","cabin_4_oink"],["조랑말 부스터","cabin_5_pony"]];
+const SEATS=[["운전석",0,32,84],["조수석",1,405,84],["운전석 뒷자리",2,32,336],["조수석 뒷자리",3,405,336]];
+const R=44100;let kind=0, ac=null, busy=false;
+/* like CabinCheck.java: while this page is open the app holds the car's sound (media paused), at the volume the user set; leaving gives it back */const bufs={};
+async function load(k){if(bufs[k])return bufs[k];ac=ac||new AudioContext({sampleRate:R});const a=await (await fetch("sounds/"+KINDS[k][1]+".wav")).arrayBuffer();return bufs[k]=await ac.decodeAudioData(a)}
+async function play(seat,g){if(busy)return;busy=true;try{const src0=await load(kind),m=src0.getChannelData(0),right=seat===1||seat===3,rear=seat>=2,near=rear?.8:1,far=near*.2,lag=rear?Math.round(src0.sampleRate*.015):0;
+  const b=ac.createBuffer(2,m.length+lag,src0.sampleRate),L=b.getChannelData(0),Rr=b.getChannelData(1);let lp=0;
+  for(let i=0;i<m.length+lag;i++){let x=i>=lag?m[i-lag]:0;if(rear){lp+=(x-lp)*.35;x=lp}L[i]=x*(right?far:near);Rr[i]=x*(right?near:far)}
+  const src=ac.createBufferSource(),gn=ac.createGain();gn.gain.value=1;src.buffer=b;src.connect(gn);gn.connect(ac.destination);src.start();g.classList.add("lit");
+  src.onended=()=>{busy=false;g.classList.remove("lit")}}catch(e){busy=false;toast("소리를 불러오지 못했어요")}}
+const NS="http://www.w3.org/2000/svg";
+/* like SeatMap.java: the cabin from above, front to the left (passenger at the top, driver at the bottom), only the seats,
+   cropped close and centred; a speaker at the front of each door; units of the box 140..900 x 0..560 */
+{const T=60,B=500,MID=(T+B)/2,FX0=190,FX1=430,RX0=540,RX1=780,TOP0=100,TOP1=246,BOT0=314,BOT1=460,CX0=176,CX1=794,W1=520,svg0=$("carsvg");
+ svg0.innerHTML=`<clipPath id="carclip"><rect x="0" y="0" width="480" height="${CX1-CX0}"/></clipPath><g clip-path="url(#carclip)"><g id="carrot" transform="matrix(0,1,-1,0,${W1},${-CX0})"></g></g>`;const svg=svg0.querySelector("#carrot");
+ /* the seat's parts, as SeatMap.PARTS: {fx0, fx1, fy0, fy1, radius, kind} (0 shell, 1 bolster, 2 seam, 3 headrest) */
+ /* as SeatMap.CABIN: [kind, path] in the photo's pixels; kinds 0 shell, 1 backrest (lighter), 2 seam, 4 inset; the front seat
+    is the driver's, mirrored at x 150 for the passenger's */
+ const CABIN_FRONT=[[0,"M 50 84 L 130 84 C 132 100 131 118 126 134 C 121 145 114 149 104 149 L 74 149 C 60 149 50 140 49 124 C 48 110 49 96 50 84 Z"],
+  [2,"M 54 92 C 56 116 62 128 76 130 L 106 130 C 118 128 124 116 127 92"],
+  [0,"M 50 86 L 50 22 C 50 10 58 5 70 5 L 110 5 C 122 5 130 10 130 22 L 130 86 C 110 90 70 90 50 86 Z"],
+  [4,"M 62 12 L 120 12 L 120 64 C 120 76 112 82 100 82 L 82 82 C 70 82 62 76 62 64 Z"],
+  [3,"M 74 120 L 100 120 C 104 120 106 122 106 126 L 106 138 C 106 142 104 144 100 144 L 74 144 C 70 144 68 142 68 138 L 68 126 C 68 122 70 120 74 120 Z"]];
+ const CABIN_REST=[[0,"M 136 52 C 136 47 140 45 150 45 C 160 45 164 47 164 52 L 165 112 C 165 118 160 121 150 121 C 140 121 135 118 135 112 Z"],
+  [0,"M 52 238 L 248 238 L 248 296 C 248 303 243 306 236 306 L 64 306 C 57 306 52 303 52 296 Z"],
+  [2,"M 130 242 C 128 270 128 290 130 304 M 170 242 C 172 270 172 290 170 304"],
+  [0,"M 52 244 L 52 172 C 52 163 57 159 66 159 L 234 159 C 243 159 248 163 248 172 L 248 244 C 200 240 100 240 52 244 Z"],
+  [4,"M 60 166 L 118 166 L 118 220 C 118 231 111 236 100 236 L 78 236 C 67 236 60 231 60 220 Z"],
+  [4,"M 182 166 L 240 166 L 240 220 C 240 231 233 236 222 236 L 200 236 C 189 236 182 231 182 220 Z"],
+  [2,"M 126 166 L 126 238 M 174 166 L 174 238"],
+  [3,"M 74 272 L 104 272 C 108 272 110 274 110 278 L 110 296 C 110 300 108 302 104 302 L 74 302 C 70 302 68 300 68 296 L 68 278 C 68 274 70 272 74 272 Z"],
+  [3,"M 138 274 L 162 274 C 166 274 168 276 168 280 L 168 296 C 168 300 166 302 162 302 L 138 302 C 134 302 132 300 132 296 L 132 280 C 132 276 134 274 138 274 Z"],
+  [3,"M 196 272 L 226 272 C 230 272 232 274 232 278 L 232 296 C 232 300 230 302 226 302 L 196 302 C 192 302 190 300 190 296 L 190 278 C 190 274 192 272 196 272 Z"]];
+ const PARTS=[[0,.56,.08,.92,44,0],[.05,.50,.12,.27,16,1],[.05,.50,.73,.88,16,1],[.06,.50,.27,.73,18,2],[.47,1,0,1,38,0],[.53,.95,.10,.90,30,1],[.60,.90,.30,.70,16,2]];
+ const BENCH=[[0,.56,.02,.98,36,0],[.06,.50,.08,.36,16,2],[.06,.50,.43,.57,12,2],[.06,.50,.64,.92,16,2],[.48,1,0,1,34,0],[.54,.93,.05,.39,24,1],[.54,.93,.42,.58,14,1],[.54,.93,.61,.95,24,1]];
+ const bx=(c,l,t,r,b,rad)=>`<rect class="${c}" x="${l}" y="${t}" width="${r-l}" height="${b-t}" rx="${rad}"/>`;
+ svg.innerHTML=bx("floor",CX0-80,T,CX1+80,B,40);
+ /* 1.0.12: the seats traced over the car's own top view (front up, as on screen), as SeatMap.CABIN: in the photo's
+    pixels (300 x 310, the walls at x 50 and 250) {x0, y0, x1, y1, corner radii tl tr br bl, kind}; kinds 0 shell,
+    1 backrest (lighter), 2 seam, 4 inset; drawn at X = -90 + 2.2 x, Y = 2 y, the front seats mirrored at x 150 */
+ {const sg=document.createElementNS(NS,"g");sg.setAttribute("class","cab");
+  /* drawn at X = -90 + 2.2 x, Y = 2 y (mirrored: x -> 300 - x), then a touch smaller about the middle (SHRINK) */
+  const SHRINK=.92;
+  const pth=(k,d,m)=>{const t=d.split(" ");let o="",xy=0;for(const w of t){if(/^[A-Z]$/.test(w)){o+=w+" ";xy=0;continue}const v=+w;o+=(xy++%2===0?(240+SHRINK*(-330+2.2*(m?300-v:v))).toFixed(1):(310+SHRINK*(2*v-310)).toFixed(1))+" "}
+   return `<path class="${["sb","bol","seam","sh","ins"][k]}" d="${o}"/>`};
+  sg.innerHTML=CABIN_FRONT.map(([k,d])=>pth(k,d,0)).join("")+CABIN_FRONT.map(([k,d])=>pth(k,d,1)).join("")+CABIN_REST.map(([k,d])=>pth(k,d,0)).join("");
+  svg0.querySelector("g[clip-path]").append(sg)}
+ const spks=[];
+ SEATS.forEach(([t,i])=>{const bottom=i===0||i===2,back=i>=2,x0=back?RX0:FX0,x1=back?RX1:FX1,y0=bottom?BOT0:TOP0,y1=bottom?BOT1:TOP1,w=x1-x0,h=y1-y0,bk=x0+w*.62;
+  const g=document.createElementNS(NS,"g");g.setAttribute("class","seat");
+  const cx=x0+w*.31,cy=(y0+y1)/2;
+  g.innerHTML=`<rect class="hit" x="${back?485:CX0}" y="${bottom?MID:40}" width="${back?CX1-485:485-CX0}" height="${MID-40}"/>`+
+   "";
+  const lb=document.createElementNS(NS,"text");lb.setAttribute("class","nm");lb.setAttribute("x",bottom?-27:480+27);lb.setAttribute("y",(x0+x1)/2-CX0+17);
+  lb.setAttribute("text-anchor",bottom?"end":"start");lb.textContent=t;g.lb=lb;
+  {const R=42,cx=W1-(y0+y1)/2,cy=x0+w*.3-CX0,ba=document.createElementNS(NS,"g");ba.setAttribute("class","badge");
+   ba.innerHTML=`<circle class="pulse" cx="${cx}" cy="${cy}" r="${R}"/><circle class="disc" cx="${cx}" cy="${cy}" r="${R}"/>`+
+    `<path class="gl" d="M ${cx-R*.5} ${cy-R*.18} h ${R*.2} l ${R*.28} ${-R*.26} v ${R*.88} l ${-R*.28} ${-R*.26} h ${-R*.2} Z"/>`+
+    `<path class="wv" d="M ${cx+R*.14} ${cy-R*.22} a ${R*.3} ${R*.3} 0 0 1 0 ${R*.44} M ${cx+R*.28} ${cy-R*.42} a ${R*.52} ${R*.52} 0 0 1 0 ${R*.84}"/>`;
+   g.badge=ba;svg0.append(ba)}
+  g.onclick=()=>play(i,g);lb.onclick=()=>play(i,g);svg.append(g);svg0.append(lb);
+  const sx=(back?RX0:FX0)+60,wall=bottom?B:T,dir=bottom?-1:1;
+  const sp=document.createElementNS(NS,"g");sp.setAttribute("class","spk");sp.style.setProperty("--tx","0px");sp.style.setProperty("--ty",dir*50+"px");
+  let ch="";for(let k=0;k<3;k++){const y=wall+dir*20;ch+=`<path d="M ${sx-26} ${y-dir*12} L ${sx} ${y+dir*6} L ${sx+26} ${y-dir*12}"/>`}
+  sp.innerHTML=`<rect x="${sx-34}" y="${wall-9}" width="68" height="18" rx="9"/>`+[-2,-1,0,1,2].map(n=>`<circle cx="${sx+n*12}" cy="${wall}" r="3"/>`).join("")+`<g class="chev">${ch}</g>`;
+  spks[i]=sp;g.spk=sp});
+ {const sv2=document.createElementNS(NS,"g");sv2.setAttribute("transform",svg.getAttribute("transform"));svg0.querySelector("g[clip-path]").append(sv2);SEATS.forEach(([t,i])=>sv2.append(spks[i]))}
+ new MutationObserver(()=>document.querySelectorAll("#carsvg .seat").forEach(g=>{g.spk.classList.toggle("on",g.classList.contains("lit"));g.lb.classList.toggle("lit",g.classList.contains("lit"));g.badge.classList.toggle("on",g.classList.contains("lit"))})).observe(svg,{subtree:true,attributes:true,attributeFilter:["class"]});
+}
+{const lq=new URLSearchParams(location.search).get("lit");if(lq!=null)document.querySelectorAll("#carsvg .seat")[+lq].classList.add("lit")}
+const kb=[];KINDS.forEach(([t],i)=>{const b=el("div","b"+(i===0?" on":""),t);b.onclick=()=>{kind=i;kb.forEach((x,j)=>x.classList.toggle("on",j===i))};kb.push(b);$("kinds").append(b)});
+}
+}
+
+</script>
+</body>
+</html>
