@@ -195,8 +195,7 @@ HMG-API and other add-ons: [EQ on CarPlay](https://github.com/alexkozler/Gen5W-E
 - **NEMESIS** must be installed on the head unit. Its
   [README](https://github.com/xwtk/hmg_nemesis#readme) covers that. EQ Engine needs nothing else.
 - Get `eqengine-stick-<version>.zip` and `eqengine-rescue-stick-<version>.zip` (the same version)
-  from [Releases](https://github.com/alexkozler/Gen5W-EQ-Engine/releases), or build them
-  ([Building from source](#building-from-source)). For installing by hand from a USB stick, always
+  from [Releases](https://github.com/alexkozler/Gen5W-EQ-Engine/releases). For installing by hand from a USB stick, always
   use the **-stick** zip. The release's plain `eqengine-<version>.zip` is the bare package, for the
   NEMESIS Package Store: put on a stick by itself, it does nothing.
 - Use one or two blank USB sticks formatted exFAT or FAT32.
@@ -265,8 +264,7 @@ head unit** (turn the car off and on again).
   the CarPlay app keeps the old version's layer, with your EQ, until then; otherwise EQ on CarPlay
   starts at that restart.
 - NEMESIS removes and reinstalls the app at every update, so a build signed with another key
-  installs too. (The same key matters only for a direct `pm install -r`; see
-  [Building from source](#building-from-source).)
+  installs too. (The same key matters only for a direct `pm install -r`.)
 
 A **head unit software update** (USB or over the air) normally removes NEMESIS itself, and with it
 EQ Engine's start-up step. Reinstall NEMESIS (see its
@@ -334,11 +332,6 @@ Status > Diagnostics > Save to USB has two buttons.
 - **All logs** saves everything for debugging, including the full system log. It contains your
   phone's name, Bluetooth addresses, song titles and possibly navigation details: share it only
   privately, and only when asked. If EQ on CarPlay turned itself off, All logs holds why.
-
-## Building from source
-
-The build runs on Linux x86_64, on Windows with WSL, or in Docker. What it needs, the commands, the
-tests and the repository layout: [Building from source](https://github.com/alexkozler/Gen5W-EQ-Engine/wiki/Building-from-source).
 
 ## License and credits
 
