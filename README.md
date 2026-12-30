@@ -8,7 +8,7 @@
 
 최신 버전은 **1.0.17**입니다. 앱 화면 스타일을 앱에서 따로 고를 수 있고 기본은 Pleos 스타일입니다. 테마와 분할 위젯은 [New Generation Theme for 5W](https://github.com/neev-c5g/new-gen-theme-for-5w)에 있습니다.
 
-**설치 필요조건:** NEMESIS 1.17.3에서 동작 확인
+**설치 필요조건 (작동이 확인된 환경):** NEEV NEMESIS 1.18.0. 다른 NEMESIS 버전에서는 100% 호환을 보장하지 않습니다.
 
 이 프로젝트는 [alexkozler/Gen5W-EQ-Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)의 **포크 및 수정본**입니다. 원본의 0.8.5, 커밋 `6066d382043917066bed16240673ff49cb5e4c73`을 바탕으로 작업했습니다. 원본의 기능, 오디오 엔진, 설치·복구 구조와 제3자 코드를 사용합니다. 원본 설명은 [README-UPSTREAM.md](README-UPSTREAM.md), 원본 변경 이력은 [CHANGELOG.md](CHANGELOG.md)에 보존했습니다.
 
