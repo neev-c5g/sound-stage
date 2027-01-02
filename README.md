@@ -4,7 +4,7 @@
 
 - **웹 시뮬레이터**: <https://neev-c5g.github.io/sound-stage/> 에서 설치 전에 화면을 직접 눌러 볼 수 있습니다.
 - **설치 파일**: [릴리스](https://github.com/neev-c5g/sound-stage/releases/latest)에서 받습니다.
-- **후원하기**: <https://fairy.hada.io/@new-gen-theme-for-5w>
+- **후원하기**: <https://fairy.hada.io/@neev-c5g>
 
 최신 버전은 **1.0.17**입니다. 앱 화면 스타일을 앱에서 따로 고를 수 있고 기본은 Pleos 스타일입니다. 테마와 분할 위젯은 [New Generation Theme for 5W](https://github.com/neev-c5g/new-gen-theme-for-5w)에 있습니다.
 
